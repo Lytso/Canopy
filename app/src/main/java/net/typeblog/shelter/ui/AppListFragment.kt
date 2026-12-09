@@ -144,11 +144,13 @@ class AppListFragment : BaseFragment() {
             val modes = AppSortMode.values()
             val next = modes[(adapter.getSortMode().ordinal + 1) % modes.size]
             adapter.setSortMode(next)
-            sortChip.text = when (next) {
-                AppSortMode.NAME_ASC -> "Sort: A-Z"
-                AppSortMode.STATUS_FIRST -> "Sort: Status"
-                AppSortMode.TARGET_SDK_DESC -> "Sort: SDK"
-            }
+            sortChip.setText(
+                when (next) {
+                    AppSortMode.NAME_ASC -> R.string.sort_name
+                    AppSortMode.STATUS_FIRST -> R.string.sort_status
+                    AppSortMode.TARGET_SDK_DESC -> R.string.sort_sdk
+                }
+            )
         }
     }
 
@@ -263,23 +265,23 @@ class AppListFragment : BaseFragment() {
         actionMode = (requireActivity() as AppCompatActivity).startSupportActionMode(object : ActionMode.Callback {
             override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
                 if (isRemote || hasShell) {
-                    menu.add(Menu.NONE, BATCH_FREEZE, 1, "Freeze Selected")
-                    menu.add(Menu.NONE, BATCH_UNFREEZE, 2, "Unfreeze Selected")
-                    menu.add(Menu.NONE, BATCH_SUSPEND, 3, "Suspend Selected")
-                    menu.add(Menu.NONE, BATCH_UNSUSPEND, 4, "Unsuspend Selected")
-                    menu.add(Menu.NONE, BATCH_TOGGLE_AUTOFREEZE, 5, "Toggle Auto-Freeze")
+                    menu.add(Menu.NONE, BATCH_FREEZE, 1, R.string.batch_freeze)
+                    menu.add(Menu.NONE, BATCH_UNFREEZE, 2, R.string.batch_unfreeze)
+                    menu.add(Menu.NONE, BATCH_SUSPEND, 3, R.string.batch_suspend)
+                    menu.add(Menu.NONE, BATCH_UNSUSPEND, 4, R.string.batch_unsuspend)
+                    menu.add(Menu.NONE, BATCH_TOGGLE_AUTOFREEZE, 5, R.string.batch_toggle_autofreeze)
                 }
                 if (isRemote) {
-                    menu.add(Menu.NONE, BATCH_ADD_GROUP, 6, "Save as Freeze Group")
+                    menu.add(Menu.NONE, BATCH_ADD_GROUP, 6, R.string.batch_save_group)
                     menu.add(Menu.NONE, BATCH_SHORTCUT, 7, R.string.create_unfreeze_shortcut)
                 }
                 if (hasShell) {
-                    menu.add(Menu.NONE, BATCH_FORCE_STOP, 8, "Force Stop All ($modeLabel)")
-                    menu.add(Menu.NONE, BATCH_CLONE_SILENT, 10, "Silent Clone All ($modeLabel)")
-                    menu.add(Menu.NONE, BATCH_UNINSTALL_SILENT, 11, "Silent Uninstall All ($modeLabel)")
+                    menu.add(Menu.NONE, BATCH_FORCE_STOP, 8, getString(R.string.batch_force_stop, modeLabel))
+                    menu.add(Menu.NONE, BATCH_CLONE_SILENT, 10, getString(R.string.batch_silent_clone, modeLabel))
+                    menu.add(Menu.NONE, BATCH_UNINSTALL_SILENT, 11, getString(R.string.batch_silent_uninstall, modeLabel))
                 }
                 if (hasRoot) {
-                    menu.add(Menu.NONE, BATCH_BLOCK_NET, 9, "Block Network All (Root Firewall)")
+                    menu.add(Menu.NONE, BATCH_BLOCK_NET, 9, R.string.batch_block_net)
                 }
                 return menu.size() > 0
             }

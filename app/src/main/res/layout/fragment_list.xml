@@ -10,9 +10,9 @@
         android:layout_height="wrap_content"
         android:clipToPadding="false"
         android:paddingStart="12dp"
-        android:paddingTop="6dp"
+        android:paddingTop="8dp"
         android:paddingEnd="12dp"
-        android:paddingBottom="6dp"
+        android:paddingBottom="8dp"
         android:scrollbars="none">
 
         <LinearLayout
@@ -27,7 +27,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="8dp"
-                android:text="Sort: A-Z" />
+                android:text="@string/sort_name" />
 
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/filter_chip_group"
@@ -43,63 +43,63 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
-                    android:text="All" />
+                    android:text="@string/chip_all" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_filter_running"
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Running" />
+                    android:text="@string/chip_running" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_filter_frozen"
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Frozen" />
+                    android:text="@string/chip_frozen" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_filter_suspended"
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Suspended" />
+                    android:text="@string/chip_suspended" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_filter_autofreeze"
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Auto-Freeze" />
+                    android:text="@string/chip_autofreeze" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_filter_burner"
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Burner" />
+                    android:text="@string/chip_burner" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_filter_nonet"
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="No-Net" />
+                    android:text="@string/chip_nonet" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_filter_user"
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="User" />
+                    android:text="@string/chip_user" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_filter_system"
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="System" />
+                    android:text="@string/chip_system" />
 
             </com.google.android.material.chip.ChipGroup>
         </LinearLayout>

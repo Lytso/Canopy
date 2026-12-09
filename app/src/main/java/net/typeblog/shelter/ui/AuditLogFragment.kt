@@ -23,6 +23,7 @@ class AuditLogFragment : BaseFragment() {
 
     private lateinit var recycler: RecyclerView
     private lateinit var tvTokenInfo: TextView
+    private lateinit var tvEmpty: TextView
     private val adapter = AuditAdapter()
 
     private val exportConfig = registerForActivityResult(
@@ -32,11 +33,11 @@ class AuditLogFragment : BaseFragment() {
         try {
             val json = LocalStorageManager.getInstance().exportAllToJson()
             requireContext().contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) }
-            Toast.makeText(requireContext(), "Configuration exported!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), R.string.toast_config_exported, Toast.LENGTH_SHORT).show()
             AuditLogManager.log("CONFIG", "MAIN", "-", "Exported JSON backup")
             reload()
         } catch (e: Exception) {
-            Toast.makeText(requireContext(), "Export failed: ${e.message}", Toast.LENGTH_LONG).show()
+            Toast.makeText(requireContext(), getString(R.string.toast_failed, e.message ?: ""), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -48,12 +49,12 @@ class AuditLogFragment : BaseFragment() {
             val json = requireContext().contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
             if (!json.isNullOrBlank()) {
                 val count = LocalStorageManager.getInstance().importAllFromJson(json)
-                Toast.makeText(requireContext(), "Imported $count settings!", Toast.LENGTH_LONG).show()
+                Toast.makeText(requireContext(), getString(R.string.toast_config_imported, count), Toast.LENGTH_LONG).show()
                 AuditLogManager.log("CONFIG", "MAIN", "-", "Imported $count settings from JSON")
                 reload()
             }
         } catch (e: Exception) {
-            Toast.makeText(requireContext(), "Import failed: ${e.message}", Toast.LENGTH_LONG).show()
+            Toast.makeText(requireContext(), getString(R.string.toast_failed, e.message ?: ""), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -67,6 +68,7 @@ class AuditLogFragment : BaseFragment() {
         val ctx = requireContext()
         recycler = view.findViewById(R.id.audit_recycler)
         tvTokenInfo = view.findViewById(R.id.tv_automation_token)
+        tvEmpty = view.findViewById(R.id.tv_audit_empty)
 
         recycler.layoutManager = LinearLayoutManager(ctx)
         recycler.adapter = adapter
@@ -87,12 +89,12 @@ class AuditLogFragment : BaseFragment() {
                 "-a net.typeblog.shelter.automation.FREEZE_ALL --es token \"$token\""
             ctx.getSystemService(ClipboardManager::class.java)
                 ?.setPrimaryClip(ClipData.newPlainText("shelter_api", cmd))
-            Toast.makeText(ctx, "Copied ADB / Termux automation command!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(ctx, R.string.toast_cmd_copied, Toast.LENGTH_SHORT).show()
         }
         view.findViewById<MaterialButton>(R.id.btn_regen_token).setOnClickListener {
             AuthenticationUtility.regenerateAutomationToken()
             refreshTokenText()
-            Toast.makeText(ctx, "Automation token rotated", Toast.LENGTH_SHORT).show()
+            Toast.makeText(ctx, R.string.toast_token_rotated, Toast.LENGTH_SHORT).show()
         }
 
         refreshTokenText()
@@ -106,11 +108,15 @@ class AuditLogFragment : BaseFragment() {
 
     private fun refreshTokenText() {
         val token = AuthenticationUtility.getOrCreateAutomationToken()
-        tvTokenInfo.text = "Automation API Token: $token\nActions: FREEZE, UNFREEZE_LAUNCH, FREEZE_ALL, FREEZE_GROUP, WAKE_GROUP, PANIC_LOCK, CLIPBOARD_BRIDGE, WORK_AIRPLANE"
+        tvTokenInfo.text = "Token: $token"
     }
 
     private fun reload() {
-        adapter.submit(AuditLogManager.getEvents())
+        val list = AuditLogManager.getEvents()
+        adapter.submit(list)
+        if (::tvEmpty.isInitialized) {
+            tvEmpty.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
+        }
     }
 
     private class AuditAdapter : RecyclerView.Adapter<AuditAdapter.VH>() {

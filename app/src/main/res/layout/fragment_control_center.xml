@@ -11,7 +11,7 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <!-- Top 3-Segment Didactic Bar: Access | Shield | Vault (LytsoCoder style) -->
+        <!-- Top 3-Segment Didactic Bar: Access | Shield | Vault -->
         <com.google.android.material.button.MaterialButtonToggleGroup
             android:id="@+id/toggle_control_section"
             android:layout_width="match_parent"
@@ -25,38 +25,37 @@
                 android:id="@+id/seg_tab_access"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="48dp"
                 android:layout_weight="1"
-                android:text="Access"
-                android:textSize="12sp" />
+                android:text="@string/ctrl_tab_access"
+                android:textSize="12.5sp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/seg_tab_shield"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="48dp"
                 android:layout_weight="1"
-                android:text="Shield"
-                android:textSize="12sp" />
+                android:text="@string/ctrl_tab_shield"
+                android:textSize="12.5sp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/seg_tab_vault"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="48dp"
                 android:layout_weight="1"
-                android:text="Vault"
-                android:textSize="12sp" />
+                android:text="@string/ctrl_tab_vault"
+                android:textSize="12.5sp" />
         </com.google.android.material.button.MaterialButtonToggleGroup>
 
-        <!-- ================= TAB 0: DEVICE ACCESS & PRIVILEGES ================= -->
+        <!-- ================= TAB 0: DEVICE ACCESS ================= -->
         <LinearLayout
             android:id="@+id/panel_access"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- Hero Device Access Mode Card -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -86,7 +85,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Device Access Mode"
+                                android:text="@string/access_title"
                                 android:textColor="@color/colorTextPrimary"
                                 android:textSize="16sp"
                                 android:textStyle="bold" />
@@ -95,9 +94,9 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="Choose how Shelter controls this phone"
+                                android:text="@string/access_subtitle"
                                 android:textColor="@color/colorTextSecondary"
-                                android:textSize="12sp" />
+                                android:textSize="12.5sp" />
                         </LinearLayout>
 
                         <TextView
@@ -106,12 +105,12 @@
                             android:layout_height="wrap_content"
                             android:background="@drawable/bg_pill_green"
                             android:paddingStart="10dp"
-                            android:paddingTop="4dp"
+                            android:paddingTop="5dp"
                             android:paddingEnd="10dp"
-                            android:paddingBottom="4dp"
-                            android:text="Active"
+                            android:paddingBottom="5dp"
+                            android:text="@string/access_badge_active"
                             android:textColor="@color/colorSuccess"
-                            android:textSize="11sp"
+                            android:textSize="11.5sp"
                             android:textStyle="bold" />
                     </LinearLayout>
 
@@ -127,45 +126,45 @@
                             android:id="@+id/btn_mode_dpm"
                             style="@style/Widget.Material3.Button.OutlinedButton"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="46dp"
                             android:layout_weight="1"
                             android:paddingStart="4dp"
                             android:paddingEnd="4dp"
-                            android:text="DPM"
-                            android:textSize="11.5sp" />
+                            android:text="@string/access_mode_dpm"
+                            android:textSize="12sp" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btn_mode_adb"
                             style="@style/Widget.Material3.Button.OutlinedButton"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="46dp"
                             android:layout_weight="1"
                             android:paddingStart="4dp"
                             android:paddingEnd="4dp"
-                            android:text="ADB"
-                            android:textSize="11.5sp" />
+                            android:text="@string/access_mode_adb"
+                            android:textSize="12sp" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btn_mode_shizuku"
                             style="@style/Widget.Material3.Button.OutlinedButton"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="46dp"
                             android:layout_weight="1"
                             android:paddingStart="4dp"
                             android:paddingEnd="4dp"
-                            android:text="Shizuku"
-                            android:textSize="11.5sp" />
+                            android:text="@string/access_mode_shizuku"
+                            android:textSize="12sp" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btn_mode_root"
                             style="@style/Widget.Material3.Button.OutlinedButton"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="46dp"
                             android:layout_weight="1"
                             android:paddingStart="4dp"
                             android:paddingEnd="4dp"
-                            android:text="Root"
-                            android:textSize="11.5sp" />
+                            android:text="@string/access_mode_root"
+                            android:textSize="12sp" />
                     </com.google.android.material.button.MaterialButtonToggleGroup>
 
                     <TextView
@@ -173,13 +172,13 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:lineSpacingExtra="2dp"
+                        android:lineSpacingExtra="3dp"
                         android:textColor="@color/colorTextSecondary"
-                        android:textSize="12.5sp" />
+                        android:textSize="13sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- CONTEXTUAL CARD: ROOT MODE -->
+            <!-- ROOT MODE CARD -->
             <LinearLayout
                 android:id="@+id/card_mode_root"
                 android:layout_width="match_parent"
@@ -206,6 +205,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:gravity="center_vertical"
+                            android:minHeight="48dp"
                             android:orientation="horizontal">
 
                             <LinearLayout
@@ -217,7 +217,7 @@
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Allow Root (su) for Shelter"
+                                    android:text="@string/root_card_title"
                                     android:textColor="@color/colorTextPrimary"
                                     android:textSize="15sp"
                                     android:textStyle="bold" />
@@ -228,9 +228,9 @@
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
                                     android:fontFamily="monospace"
-                                    android:text="Checking su..."
+                                    android:text="@string/root_checking"
                                     android:textColor="@color/colorTextSecondary"
-                                    android:textSize="11.5sp" />
+                                    android:textSize="12sp" />
                             </LinearLayout>
 
                             <com.google.android.material.switchmaterial.SwitchMaterial
@@ -245,10 +245,10 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
                             android:background="@drawable/bg_pill_green"
-                            android:padding="10dp"
-                            android:text="● su verified — kernel firewall, snapshots &amp; data clone armed"
+                            android:padding="12dp"
+                            android:text="@string/root_banner_active"
                             android:textColor="@color/colorSuccess"
-                            android:textSize="12sp" />
+                            android:textSize="12.5sp" />
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -260,30 +260,30 @@
                                 android:id="@+id/btn_root_recheck"
                                 style="@style/Widget.Material3.Button.OutlinedButton"
                                 android:layout_width="0dp"
-                                android:layout_height="wrap_content"
+                                android:layout_height="48dp"
                                 android:layout_marginEnd="8dp"
                                 android:layout_weight="1"
-                                android:text="Re-check" />
+                                android:text="@string/btn_recheck" />
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btn_root_test_id"
                                 style="@style/Widget.Material3.Button.OutlinedButton"
                                 android:layout_width="0dp"
-                                android:layout_height="wrap_content"
+                                android:layout_height="48dp"
                                 android:layout_weight="1"
-                                android:text="Test (id)" />
+                                android:text="@string/btn_test_id" />
                         </LinearLayout>
 
                         <TextView
                             android:id="@+id/tv_root_test_out"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="10dp"
                             android:background="@drawable/bg_terminal_box"
                             android:fontFamily="monospace"
-                            android:padding="10dp"
+                            android:padding="12dp"
                             android:textColor="@color/colorAccent"
-                            android:textSize="11.5sp"
+                            android:textSize="12sp"
                             android:visibility="gone" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -293,13 +293,14 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:background="@drawable/bg_card_warning"
+                    android:lineSpacingExtra="2dp"
                     android:padding="14dp"
-                    android:text="▲  Root grants full system &amp; kernel control (Magisk, KernelSU, APatch). Toggle off anytime for instant 0ms lockout and automatic UI hiding."
+                    android:text="@string/root_warning_note"
                     android:textColor="@color/colorTextSecondary"
-                    android:textSize="12sp" />
+                    android:textSize="12.5sp" />
             </LinearLayout>
 
-            <!-- CONTEXTUAL CARD: SHIZUKU MODE -->
+            <!-- SHIZUKU MODE CARD -->
             <LinearLayout
                 android:id="@+id/card_mode_shizuku"
                 android:layout_width="match_parent"
@@ -325,7 +326,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Shizuku Guided Setup"
+                            android:text="@string/shizuku_card_title"
                             android:textColor="@color/colorTextPrimary"
                             android:textSize="15sp"
                             android:textStyle="bold" />
@@ -334,11 +335,11 @@
                             android:id="@+id/tv_shizuku_steps"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="10dp"
                             android:fontFamily="monospace"
-                            android:lineSpacingExtra="5dp"
+                            android:lineSpacingExtra="6dp"
                             android:textColor="@color/colorTextPrimary"
-                            android:textSize="12sp" />
+                            android:textSize="12.5sp" />
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -350,17 +351,17 @@
                                 android:id="@+id/btn_shizuku_open"
                                 style="@style/Widget.Material3.Button.OutlinedButton"
                                 android:layout_width="0dp"
-                                android:layout_height="wrap_content"
+                                android:layout_height="48dp"
                                 android:layout_marginEnd="8dp"
                                 android:layout_weight="1"
-                                android:text="Open Shizuku" />
+                                android:text="@string/btn_open_shizuku" />
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btn_shizuku_grant"
                                 android:layout_width="0dp"
-                                android:layout_height="wrap_content"
+                                android:layout_height="48dp"
                                 android:layout_weight="1"
-                                android:text="Grant Shizuku" />
+                                android:text="@string/btn_grant_shizuku" />
                         </LinearLayout>
 
                         <LinearLayout
@@ -373,36 +374,36 @@
                                 android:id="@+id/btn_shizuku_recheck"
                                 style="@style/Widget.Material3.Button.OutlinedButton"
                                 android:layout_width="0dp"
-                                android:layout_height="wrap_content"
+                                android:layout_height="48dp"
                                 android:layout_marginEnd="8dp"
                                 android:layout_weight="1"
-                                android:text="Re-check" />
+                                android:text="@string/btn_recheck" />
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btn_shizuku_test_id"
                                 style="@style/Widget.Material3.Button.OutlinedButton"
                                 android:layout_width="0dp"
-                                android:layout_height="wrap_content"
+                                android:layout_height="48dp"
                                 android:layout_weight="1"
-                                android:text="Test (id)" />
+                                android:text="@string/btn_test_id" />
                         </LinearLayout>
 
                         <TextView
                             android:id="@+id/tv_shizuku_test_out"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="10dp"
                             android:background="@drawable/bg_terminal_box"
                             android:fontFamily="monospace"
-                            android:padding="10dp"
+                            android:padding="12dp"
                             android:textColor="@color/colorAccent"
-                            android:textSize="11.5sp"
+                            android:textSize="12sp"
                             android:visibility="gone" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 
-            <!-- CONTEXTUAL CARD: ADB MODE -->
+            <!-- ADB MODE CARD -->
             <LinearLayout
                 android:id="@+id/card_mode_adb"
                 android:layout_width="match_parent"
@@ -428,7 +429,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="ADB Bridge &amp; Grants"
+                            android:text="@string/adb_card_title"
                             android:textColor="@color/colorTextPrimary"
                             android:textSize="15sp"
                             android:textStyle="bold" />
@@ -439,7 +440,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:textColor="@color/colorTextSecondary"
-                            android:textSize="12.5sp" />
+                            android:textSize="13sp" />
 
                         <TextView
                             android:layout_width="match_parent"
@@ -447,10 +448,10 @@
                             android:layout_marginTop="10dp"
                             android:background="@drawable/bg_terminal_box"
                             android:fontFamily="monospace"
-                            android:padding="10dp"
+                            android:padding="12dp"
                             android:text="adb shell pm grant net.typeblog.shelter android.permission.WRITE_SECURE_SETTINGS\nadb shell appops set net.typeblog.shelter GET_USAGE_STATS allow"
                             android:textColor="@color/colorTextPrimary"
-                            android:textSize="11sp" />
+                            android:textSize="11.5sp" />
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -462,37 +463,37 @@
                                 android:id="@+id/btn_adb_copy"
                                 style="@style/Widget.Material3.Button.TonalButton"
                                 android:layout_width="0dp"
-                                android:layout_height="wrap_content"
+                                android:layout_height="48dp"
                                 android:layout_marginEnd="6dp"
                                 android:layout_weight="1"
-                                android:text="Copy Cmd" />
+                                android:text="@string/btn_copy_cmd" />
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btn_adb_dev_opts"
                                 style="@style/Widget.Material3.Button.OutlinedButton"
                                 android:layout_width="0dp"
-                                android:layout_height="wrap_content"
+                                android:layout_height="48dp"
                                 android:layout_marginEnd="6dp"
                                 android:layout_weight="1"
-                                android:text="Dev Opts" />
+                                android:text="@string/btn_dev_opts" />
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btn_adb_recheck"
                                 style="@style/Widget.Material3.Button.OutlinedButton"
                                 android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Check" />
+                                android:layout_height="48dp"
+                                android:text="@string/btn_check" />
                         </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 
-            <!-- Active Capabilities Checklist Card -->
+            <!-- Capabilities Matrix -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:layout_marginBottom="20dp"
+                android:layout_marginBottom="24dp"
                 app:cardBackgroundColor="@color/colorSurfaceCard"
                 app:cardCornerRadius="16dp"
                 app:strokeColor="@color/colorCardBorder"
@@ -507,9 +508,9 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="UNLOCKED CAPABILITIES MATRIX"
+                        android:text="@string/capabilities_title"
                         android:textColor="@color/colorAccent"
-                        android:textSize="11sp"
+                        android:textSize="11.5sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -517,15 +518,14 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:fontFamily="monospace"
                         android:lineSpacingExtra="5dp"
                         android:textColor="@color/colorTextPrimary"
-                        android:textSize="12sp" />
+                        android:textSize="12.5sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
-        <!-- ================= TAB 1: SHIELD (HARDWARE, ISOLATION & NET) ================= -->
+        <!-- ================= TAB 1: SHIELD ================= -->
         <LinearLayout
             android:id="@+id/panel_shield"
             android:layout_width="match_parent"
@@ -533,7 +533,6 @@
             android:orientation="vertical"
             android:visibility="gone">
 
-            <!-- Telemetry Card -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -553,9 +552,9 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:fontFamily="monospace"
-                        android:text="Sandbox Telemetry"
+                        android:text="@string/telemetry_title"
                         android:textColor="@color/colorAccent"
-                        android:textSize="11sp"
+                        android:textSize="11.5sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -564,108 +563,42 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:fontFamily="monospace"
-                        android:lineSpacingExtra="3dp"
+                        android:lineSpacingExtra="4dp"
                         android:textColor="@color/colorTextPrimary"
-                        android:textSize="12.5sp" />
+                        android:textSize="13sp" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="12dp"
                         android:orientation="horizontal">
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btn_refresh_telemetry"
                             style="@style/Widget.Material3.Button.TonalButton"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="48dp"
                             android:layout_weight="1"
-                            android:text="Refresh Stats" />
+                            android:text="@string/btn_refresh_stats" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btn_live_sockets"
                             style="@style/Widget.Material3.Button.TonalButton"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="48dp"
                             android:layout_marginStart="8dp"
                             android:layout_weight="1"
-                            android:text="Live Telemetry"
+                            android:text="@string/btn_live_sockets"
                             android:visibility="gone" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Hardware Kill-Switches [DPM] -->
+            <!-- Hardware Kill-Switches (ONLY home for these switches — zero duplication!) -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                app:cardBackgroundColor="@color/colorSurfaceCard"
-                app:cardCornerRadius="16dp"
-                app:strokeColor="@color/colorCardBorder"
-                app:strokeWidth="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="6dp"
-                        android:text="HARDWARE &amp; CLIPBOARD ISOLATION [DPM]"
-                        android:textColor="@color/colorAccent"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-
-                    <com.google.android.material.switchmaterial.SwitchMaterial
-                        android:id="@+id/sw_hw_camera"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Kill Camera in Work Profile" />
-
-                    <com.google.android.material.switchmaterial.SwitchMaterial
-                        android:id="@+id/sw_hw_screenshot"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Block Screenshots &amp; Recents Preview" />
-
-                    <com.google.android.material.switchmaterial.SwitchMaterial
-                        android:id="@+id/sw_hw_mute"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Mute All Work Profile Audio" />
-
-                    <com.google.android.material.switchmaterial.SwitchMaterial
-                        android:id="@+id/sw_hw_location"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Disable Location / GPS in Work" />
-
-                    <com.google.android.material.switchmaterial.SwitchMaterial
-                        android:id="@+id/sw_hw_clipboard_fw"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Clipboard Firewall (Block Cross-Profile)" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_clipboard_bridge"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="Send Clipboard → Work Once (30s auto-wipe)" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Network, VPN & Private CA Card -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:layout_marginBottom="20dp"
                 app:cardBackgroundColor="@color/colorSurfaceCard"
                 app:cardCornerRadius="16dp"
                 app:strokeColor="@color/colorCardBorder"
@@ -681,47 +614,178 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="8dp"
-                        android:text="NETWORK, VPN &amp; PRIVATE TRUST STORE"
+                        android:text="@string/hw_section_title"
                         android:textColor="@color/colorAccent"
-                        android:textSize="11sp"
+                        android:textSize="11.5sp"
                         android:textStyle="bold" />
 
                     <com.google.android.material.switchmaterial.SwitchMaterial
-                        android:id="@+id/sw_work_airplane"
+                        android:id="@+id/sw_hw_camera"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="6dp"
-                        android:text="Work Profile Airplane Mode (Kernel Firewall)"
-                        android:visibility="gone" />
+                        android:minHeight="48dp"
+                        android:text="@string/hw_camera"
+                        android:textSize="14.5sp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="10dp"
+                        android:text="@string/hw_camera_desc"
+                        android:textColor="@color/colorTextSecondary"
+                        android:textSize="12.5sp" />
+
+                    <com.google.android.material.switchmaterial.SwitchMaterial
+                        android:id="@+id/sw_hw_screenshot"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:text="@string/hw_screenshot"
+                        android:textSize="14.5sp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="10dp"
+                        android:text="@string/hw_screenshot_desc"
+                        android:textColor="@color/colorTextSecondary"
+                        android:textSize="12.5sp" />
+
+                    <com.google.android.material.switchmaterial.SwitchMaterial
+                        android:id="@+id/sw_hw_mute"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:text="@string/hw_mute"
+                        android:textSize="14.5sp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="10dp"
+                        android:text="@string/hw_mute_desc"
+                        android:textColor="@color/colorTextSecondary"
+                        android:textSize="12.5sp" />
+
+                    <com.google.android.material.switchmaterial.SwitchMaterial
+                        android:id="@+id/sw_hw_location"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:text="@string/hw_location"
+                        android:textSize="14.5sp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="10dp"
+                        android:text="@string/hw_location_desc"
+                        android:textColor="@color/colorTextSecondary"
+                        android:textSize="12.5sp" />
+
+                    <com.google.android.material.switchmaterial.SwitchMaterial
+                        android:id="@+id/sw_hw_clipboard_fw"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:text="@string/hw_clipboard_fw"
+                        android:textSize="14.5sp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="10dp"
+                        android:text="@string/hw_clipboard_fw_desc"
+                        android:textColor="@color/colorTextSecondary"
+                        android:textSize="12.5sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_clipboard_bridge"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:text="@string/btn_clipboard_bridge" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Network, VPN & Private CA -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="24dp"
+                app:cardBackgroundColor="@color/colorSurfaceCard"
+                app:cardCornerRadius="16dp"
+                app:strokeColor="@color/colorCardBorder"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="10dp"
+                        android:text="@string/net_section_title"
+                        android:textColor="@color/colorAccent"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:id="@+id/group_work_airplane"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="10dp"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <com.google.android.material.switchmaterial.SwitchMaterial
+                            android:id="@+id/sw_work_airplane"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp"
+                            android:text="@string/net_work_airplane"
+                            android:textSize="14.5sp" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/net_work_airplane_desc"
+                            android:textColor="@color/colorTextSecondary"
+                            android:textSize="12.5sp" />
+                    </LinearLayout>
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_vpn_lockdown"
                         style="@style/Widget.Material3.Button.TonalButton"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Always-On VPN + Kill-Switch Lockdown" />
+                        android:layout_height="48dp"
+                        android:text="@string/btn_vpn_lockdown" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_ca_certs"
                         style="@style/Widget.Material3.Button.TonalButton"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text="Private CA Certificates (MITM / RE)" />
+                        android:layout_height="48dp"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/btn_ca_certs" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_work_proxy"
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text="Work Profile Dedicated HTTP Proxy"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/btn_work_proxy"
                         android:visibility="gone" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
-        <!-- ================= TAB 2: VAULT (GROUPS, SANDBOXES & PANIC) ================= -->
+        <!-- ================= TAB 2: VAULT ================= -->
         <LinearLayout
             android:id="@+id/panel_vault"
             android:layout_width="match_parent"
@@ -746,34 +810,34 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="GROUPS &amp; MULTI-SANDBOX"
+                        android:text="@string/vault_groups_title"
                         android:textColor="@color/colorAccent"
-                        android:textSize="11sp"
+                        android:textSize="11.5sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:layout_marginBottom="10dp"
-                        android:text="Long-press apps in the Work list to bundle them into Freeze Groups."
+                        android:layout_marginTop="6dp"
+                        android:layout_marginBottom="12dp"
+                        android:text="@string/vault_groups_hint"
                         android:textColor="@color/colorTextSecondary"
-                        android:textSize="12sp" />
+                        android:textSize="13sp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_freeze_groups"
                         style="@style/Widget.Material3.Button.TonalButton"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Manage Freeze Groups / Presets" />
+                        android:layout_height="48dp"
+                        android:text="@string/btn_manage_groups" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_multi_profiles"
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
+                        android:layout_height="48dp"
                         android:layout_marginTop="8dp"
-                        android:text="Multi-Profile Sandbox Manager"
+                        android:text="@string/btn_multi_profiles"
                         android:visibility="gone" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -797,35 +861,35 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="EMERGENCY SECURITY [DPM]"
+                        android:text="@string/vault_emergency_title"
                         android:textColor="@color/colorDanger"
-                        android:textSize="11sp"
+                        android:textSize="11.5sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="6dp"
                         android:layout_marginBottom="12dp"
-                        android:text="Panic Lock freezes all tracked apps, wipes Burner apps, and evicts the Work Profile encryption key from RAM."
+                        android:text="@string/vault_emergency_hint"
                         android:textColor="@color/colorTextSecondary"
-                        android:textSize="12sp" />
+                        android:textSize="13sp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_panic_lock"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
+                        android:layout_height="50dp"
                         android:backgroundTint="@color/colorDanger"
-                        android:text="PANIC LOCK + EVICT ENCRYPTION KEY"
+                        android:text="@string/btn_panic_lock"
                         android:textColor="@android:color/white" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_nuke_sandbox"
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
+                        android:layout_height="48dp"
                         android:layout_marginTop="8dp"
-                        android:text="NUKE WORK PROFILE (IRREVERSIBLE)"
+                        android:text="@string/btn_nuke_sandbox"
                         android:textColor="@color/colorDanger"
                         app:strokeColor="@color/colorDanger" />
                 </LinearLayout>

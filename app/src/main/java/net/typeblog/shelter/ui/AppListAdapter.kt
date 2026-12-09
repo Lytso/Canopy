@@ -235,20 +235,21 @@ class AppListAdapter(
             title.text = info.label
             pkgText.text = "${info.packageName}  •  SDK ${info.targetSdk}"
 
+            val ctx = itemView.context
             val pills = mutableListOf<String>()
-            if (info.isRunning) pills.add("RUN")
-            if (frozen) pills.add("FROZEN")
-            if (info.isSuspended) pills.add("SUSP")
-            if (info.packageName in autoFreezeSet) pills.add("AUTO")
-            if (info.packageName in burnerSet) pills.add("BURNER")
-            if (info.isUninstallBlocked) pills.add("LOCK")
+            if (info.isRunning) pills.add(ctx.getString(R.string.badge_running))
+            if (frozen) pills.add(ctx.getString(R.string.badge_frozen))
+            if (info.isSuspended) pills.add(ctx.getString(R.string.badge_suspended))
+            if (info.packageName in autoFreezeSet) pills.add(ctx.getString(R.string.badge_auto))
+            if (info.packageName in burnerSet) pills.add(ctx.getString(R.string.badge_burner))
+            if (info.isUninstallBlocked) pills.add(ctx.getString(R.string.badge_locked))
             val fw = firewallRules[info.uid]
             if (fw != null && fw != FirewallMode.ALLOW) {
                 pills.add(fw.name.replace("BLOCK_", "NO-"))
             } else if (info.isMeteredDataDisabled) {
-                pills.add("NO-4G")
+                pills.add(ctx.getString(R.string.badge_no_mobile))
             }
-            if (info.packageName in crossProfileSet) pills.add("X-PROF")
+            if (info.packageName in crossProfileSet) pills.add(ctx.getString(R.string.badge_xprof))
 
             if (pills.isNotEmpty()) {
                 badges.visibility = View.VISIBLE

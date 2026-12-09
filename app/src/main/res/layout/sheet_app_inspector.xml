@@ -22,21 +22,21 @@
             android:id="@+id/inspector_package"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
+            android:layout_marginTop="3dp"
             android:fontFamily="monospace"
             android:textColor="@color/colorAccent"
-            android:textSize="12sp" />
+            android:textSize="12.5sp" />
 
         <TextView
             android:id="@+id/inspector_meta"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:layout_marginBottom="14dp"
+            android:layout_marginBottom="16dp"
             android:textColor="@color/colorTextSecondary"
-            android:textSize="12sp" />
+            android:textSize="12.5sp" />
 
-        <!-- Primary Action Row (strictly hides unavailable actions) -->
+        <!-- Accessible 2-Column Primary Actions (no cramped 3-across text wrap!) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -45,66 +45,139 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_inspector_launch"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="48dp"
                 android:layout_weight="1"
-                android:text="Launch" />
+                android:text="@string/insp_launch" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_inspector_freeze"
                 style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
                 android:layout_weight="1"
-                android:text="Freeze" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_inspector_suspend"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:layout_weight="1"
-                android:text="Suspend" />
+                android:text="@string/insp_freeze" />
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="8dp"
             android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_inspector_suspend"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:text="@string/insp_suspend" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_inspector_clone"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
                 android:layout_weight="1"
-                android:text="Clone" />
+                android:text="@string/insp_clone_work" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/row_inspector_secondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_inspector_force_stop"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
+                android:layout_height="48dp"
                 android:layout_weight="1"
-                android:text="Force Stop" />
+                android:text="@string/insp_force_stop" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_inspector_uninstall"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
                 android:layout_weight="1"
-                android:text="Uninstall"
+                android:text="@string/insp_uninstall"
                 android:textColor="@color/colorDanger" />
         </LinearLayout>
 
-        <!-- Containment Policies Section (hidden if no policies apply) -->
+        <!-- Containment Policies -->
         <LinearLayout
             android:id="@+id/section_policies"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="6dp"
+                android:text="@string/insp_sec_policies"
+                android:textColor="@color/colorAccent"
+                android:textSize="11.5sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/sw_inspector_autofreeze"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/insp_sw_autofreeze"
+                android:textSize="14.5sp" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/sw_inspector_burner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/insp_sw_burner"
+                android:textSize="14.5sp" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/sw_inspector_uninstall_block"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/insp_sw_lock_uninstall"
+                android:textSize="14.5sp" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/sw_inspector_metered_block"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/insp_sw_no_mobile"
+                android:textSize="14.5sp" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/sw_inspector_cross_widget"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/insp_sw_cross_widget"
+                android:textSize="14.5sp" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/sw_inspector_cross_interact"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/insp_sw_cross_interact"
+                android:textSize="14.5sp" />
+        </LinearLayout>
+
+        <!-- Work Profile DPM Tools -->
+        <LinearLayout
+            android:id="@+id/section_dpm_tools"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
@@ -113,114 +186,59 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="4dp"
-                android:text="CONTAINMENT POLICIES"
+                android:layout_marginBottom="8dp"
+                android:text="@string/insp_sec_dpm"
                 android:textColor="@color/colorAccent"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-
-            <com.google.android.material.switchmaterial.SwitchMaterial
-                android:id="@+id/sw_inspector_autofreeze"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Auto-Freeze on screen off / inactivity" />
-
-            <com.google.android.material.switchmaterial.SwitchMaterial
-                android:id="@+id/sw_inspector_burner"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Ephemeral Burner (auto-wipe data on freeze)" />
-
-            <com.google.android.material.switchmaterial.SwitchMaterial
-                android:id="@+id/sw_inspector_uninstall_block"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Lock Uninstall Protection" />
-
-            <com.google.android.material.switchmaterial.SwitchMaterial
-                android:id="@+id/sw_inspector_metered_block"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Block Mobile Data (Metered)" />
-
-            <com.google.android.material.switchmaterial.SwitchMaterial
-                android:id="@+id/sw_inspector_cross_widget"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Allow Cross-Profile Widgets" />
-
-            <com.google.android.material.switchmaterial.SwitchMaterial
-                android:id="@+id/sw_inspector_cross_interact"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Allow Cross-Profile Interaction" />
-        </LinearLayout>
-
-        <!-- DPM Profile Owner Tools (Work Profile only) -->
-        <LinearLayout
-            android:id="@+id/section_dpm_tools"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="6dp"
-                android:text="WORK PROFILE CONTROLS [DPM]"
-                android:textColor="@color/colorAccent"
-                android:textSize="11sp"
+                android:textSize="11.5sp"
                 android:textStyle="bold" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_tool_permissions"
                 style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Runtime Permissions Matrix" />
+                android:layout_height="48dp"
+                android:text="@string/insp_btn_perms" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_tool_managed_cfg"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Managed Configurations JSON" />
+                android:layout_height="48dp"
+                android:layout_marginTop="6dp"
+                android:text="@string/insp_btn_managed_cfg" />
         </LinearLayout>
 
-        <!-- Shell / Shizuku / ADB Tools (ONLY visible if hasShellAccess) -->
+        <!-- Shell / Shizuku Tools (ONLY visible if hasShellAccess) -->
         <LinearLayout
             android:id="@+id/section_shell_tools"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="16dp"
             android:orientation="vertical">
 
             <TextView
                 android:id="@+id/tv_shell_tools_header"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="6dp"
-                android:text="DEEP SYSTEM CONTROLS [SHIZUKU / SHELL]"
+                android:layout_marginBottom="8dp"
                 android:textColor="@color/colorAccent"
-                android:textSize="11sp"
+                android:textSize="11.5sp"
                 android:textStyle="bold" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_tool_appops"
                 style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="AppOps &amp; Standby Bucket" />
+                android:layout_height="48dp"
+                android:text="@string/insp_btn_appops" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_tool_components"
                 style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Component Manager (Receivers / Services)" />
+                android:layout_height="48dp"
+                android:layout_marginTop="6dp"
+                android:text="@string/insp_btn_components" />
         </LinearLayout>
 
         <!-- Kernel Root Tools (ONLY visible if hasRootAccess) -->
@@ -228,43 +246,43 @@
             android:id="@+id/section_root_tools"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="16dp"
             android:orientation="vertical">
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="6dp"
-                android:text="KERNEL &amp; DATA VAULT [ROOT]"
+                android:layout_marginBottom="8dp"
+                android:text="@string/insp_sec_root"
                 android:textColor="@color/colorSuccess"
-                android:textSize="11sp"
+                android:textSize="11.5sp"
                 android:textStyle="bold" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_tool_firewall"
                 style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Kernel Firewall (iptables)" />
+                android:layout_height="48dp"
+                android:text="@string/insp_btn_firewall" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_tool_snapshots"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Data Snapshots (Backup / Restore)" />
+                android:layout_height="48dp"
+                android:layout_marginTop="6dp"
+                android:text="@string/insp_btn_snapshots" />
         </LinearLayout>
 
-        <!-- Utilities -->
+        <!-- Utilities (clean 2-column grid) -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:layout_marginBottom="6dp"
-            android:text="UTILITIES"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="8dp"
+            android:text="@string/insp_sec_utils"
             android:textColor="@color/colorTextSecondary"
-            android:textSize="11sp"
+            android:textSize="11.5sp"
             android:textStyle="bold" />
 
         <LinearLayout
@@ -276,53 +294,52 @@
                 android:id="@+id/btn_tool_add_group"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="8dp"
                 android:layout_weight="1"
-                android:text="Add Group" />
+                android:text="@string/insp_btn_group" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_tool_export_apk"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="48dp"
                 android:layout_weight="1"
-                android:text="Export APK" />
+                android:text="@string/insp_btn_export" />
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="8dp"
             android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_tool_shortcut"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="8dp"
                 android:layout_weight="1"
-                android:text="Shortcut" />
+                android:text="@string/insp_btn_shortcut" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_tool_app_info"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="48dp"
                 android:layout_weight="1"
-                android:text="App Info" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_tool_wipe_data"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:layout_weight="1"
-                android:text="Wipe"
-                android:textColor="@color/colorDanger" />
+                android:text="@string/insp_btn_info" />
         </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_tool_wipe_data"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:text="@string/insp_btn_wipe"
+            android:textColor="@color/colorDanger" />
 
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

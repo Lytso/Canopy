@@ -1,12 +1,279 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Navigation & Wizard -->
     <string name="wizard_next">Next</string>
     <string name="wizard_provision">Create Work Profile</string>
     <string name="panic_lock_short">Panic Lock</string>
     <string name="tab_control">Control</string>
-    <string name="tab_audit">Audit</string>
+    <string name="tab_audit">Logs</string>
+
+    <!-- Quick Settings Tiles -->
     <string name="tile_freeze_all">Shelter Freeze All</string>
     <string name="tile_panic_lock">Shelter Panic Lock</string>
     <string name="tile_clipboard_bridge">Clipboard → Work</string>
     <string name="tile_work_airplane">Work Net Cut</string>
+
+    <!-- App List Filter Chips & Sorting -->
+    <string name="chip_all">All</string>
+    <string name="chip_running">Running</string>
+    <string name="chip_frozen">Frozen</string>
+    <string name="chip_suspended">Paused</string>
+    <string name="chip_autofreeze">Auto-Freeze</string>
+    <string name="chip_burner">Burner</string>
+    <string name="chip_nonet">No Net</string>
+    <string name="chip_user">User</string>
+    <string name="chip_system">System</string>
+    <string name="sort_name">Sort: A-Z</string>
+    <string name="sort_status">Sort: Status</string>
+    <string name="sort_sdk">Sort: SDK</string>
+
+    <!-- App Row Badges -->
+    <string name="badge_running">RUN</string>
+    <string name="badge_frozen">FROZEN</string>
+    <string name="badge_suspended">PAUSED</string>
+    <string name="badge_auto">AUTO</string>
+    <string name="badge_burner">BURNER</string>
+    <string name="badge_locked">LOCKED</string>
+    <string name="badge_no_mobile">NO-4G</string>
+    <string name="badge_xprof">X-PROF</string>
+
+    <!-- Batch Multi-Select Actions -->
+    <string name="batch_freeze">Freeze selected</string>
+    <string name="batch_unfreeze">Unfreeze selected</string>
+    <string name="batch_suspend">Pause selected</string>
+    <string name="batch_unsuspend">Resume selected</string>
+    <string name="batch_toggle_autofreeze">Toggle Auto-Freeze</string>
+    <string name="batch_save_group">Save as Freeze Group</string>
+    <string name="batch_force_stop">Force Stop all (%s)</string>
+    <string name="batch_silent_clone">Silent Clone all (%s)</string>
+    <string name="batch_silent_uninstall">Silent Uninstall all (%s)</string>
+    <string name="batch_block_net">Block Network all (Firewall)</string>
+
+    <!-- Control Center Tabs -->
+    <string name="ctrl_tab_access">Access</string>
+    <string name="ctrl_tab_shield">Shield</string>
+    <string name="ctrl_tab_vault">Vault</string>
+
+    <!-- Control Center: Access Tab -->
+    <string name="access_title">Device Access Mode</string>
+    <string name="access_subtitle">Choose how Shelter controls this device</string>
+    <string name="access_mode_dpm">DPM</string>
+    <string name="access_mode_adb">ADB</string>
+    <string name="access_mode_shizuku">Shizuku</string>
+    <string name="access_mode_root">Root</string>
+    <string name="access_badge_dpm">DPM Active</string>
+    <string name="access_badge_active">Active</string>
+    <string name="access_badge_ready_shell">Ready (Shell)</string>
+    <string name="access_badge_ready_root">Active (Root)</string>
+    <string name="access_badge_connected">Connected</string>
+    <string name="access_badge_grant_needed">Grant needed</string>
+    <string name="access_badge_setup_needed">Setup needed</string>
+    <string name="access_badge_locked_out">Locked out</string>
+    <string name="access_badge_checking">Checking…</string>
+    <string name="access_badge_not_granted">Not granted</string>
+
+    <string name="access_hint_dpm">Uses native Work Profile Owner (DPM) only. Zero root or Shizuku required — keeps the interface clean and minimal.</string>
+    <string name="access_hint_adb">Uses Wireless ADB or ADB-granted permissions for shell-level app controls without rooting.</string>
+    <string name="access_hint_shizuku">Connects through the Shizuku app with zero pairing. Unlocks Main Profile Freeze/Pause, Silent Install, AppOps, Components, Proxy &amp; Multi-Profiles.</string>
+    <string name="access_hint_root">Runs as root via su (Magisk / KernelSU / APatch) with instant 0ms lockout. Unlocks Kernel Firewall, Data Clone, Snapshots &amp; Live Sockets.</string>
+
+    <string name="root_card_title">Allow Root (su) for Shelter</string>
+    <string name="root_verified_path">Verified · %s</string>
+    <string name="root_checking">Checking su binary…</string>
+    <string name="root_not_found">su binary not found (not rooted or hidden)</string>
+    <string name="root_tap_recheck">Tap Re-check to verify su access</string>
+    <string name="root_banner_active">● su active (uid 0) — kernel firewall, snapshots &amp; data clone armed</string>
+    <string name="root_banner_locked">● Root locked out (0ms guard) — root menus hidden across the app</string>
+    <string name="root_banner_inactive">● Root not active — tap Re-check to prompt Magisk / KernelSU / APatch</string>
+    <string name="root_warning_note">Root grants full kernel control (Magisk, KernelSU, APatch). Toggle off anytime for instant 0ms lockout and automatic UI hiding.</string>
+    <string name="btn_recheck">Re-check</string>
+    <string name="btn_test_id">Test (id)</string>
+
+    <string name="shizuku_card_title">Shizuku Guided Setup</string>
+    <string name="shizuku_step_1_ok">[✓] 1. Shizuku installed</string>
+    <string name="shizuku_step_1_todo">[ ] 1. Install Shizuku app</string>
+    <string name="shizuku_step_2_ok">[✓] 2. Service running (v%1$d · %2$s)</string>
+    <string name="shizuku_step_2_todo">[ ] 2. Start Shizuku service</string>
+    <string name="shizuku_step_3_ok">[✓] 3. Permission granted to Shelter</string>
+    <string name="shizuku_step_3_todo">[ ] 3. Tap Grant Shizuku below</string>
+    <string name="shizuku_denied_note">Permission denied — tap Grant again or allow inside Shizuku.</string>
+    <string name="btn_open_shizuku">Open Shizuku</string>
+    <string name="btn_grant_shizuku">Grant Shizuku</string>
+
+    <string name="adb_card_title">ADB Bridge &amp; Grants</string>
+    <string name="adb_default_detail">Connect Wireless Debugging or run the adb grant commands below, then tap Check.</string>
+    <string name="btn_copy_cmd">Copy Cmd</string>
+    <string name="btn_dev_opts">Dev Options</string>
+    <string name="btn_check">Check</string>
+
+    <string name="capabilities_title">UNLOCKED CAPABILITIES</string>
+    <string name="cap_dpm_ok">[✓] DPM Sandbox: Freeze, Pause, VPN Lockdown, CA Certs, Hardware Kills, Permissions, Burners &amp; Panic Lock</string>
+    <string name="cap_shell_ok">[✓] Shell Layer (%s): Main Profile Freeze/Pause, Silent Install, AppOps, Components, Proxy &amp; Multi-Profiles</string>
+    <string name="cap_shell_locked">[—] Shell Layer: Locked (connect Shizuku, ADB, or Root)</string>
+    <string name="cap_root_ok">[✓] Kernel Root (UID 0): iptables Firewall, Work Net Cut, Data Clone, Snapshots &amp; Live Sockets</string>
+    <string name="cap_root_locked">[—] Kernel Root: Locked (requires Root su or Shizuku-as-Root)</string>
+
+    <!-- Control Center: Shield Tab -->
+    <string name="telemetry_title">SANDBOX TELEMETRY</string>
+    <string name="btn_refresh_stats">Refresh</string>
+    <string name="btn_live_sockets">Live Sockets &amp; Procs</string>
+    <string name="btn_live_procs">Live Processes</string>
+    <string name="hw_section_title">HARDWARE &amp; CLIPBOARD ISOLATION</string>
+    <string name="hw_camera">Disable Camera in Work Profile</string>
+    <string name="hw_camera_desc">Blocks camera access for every app inside the sandbox</string>
+    <string name="hw_screenshot">Block Screenshots &amp; Recents</string>
+    <string name="hw_screenshot_desc">Prevents screen capture and hides Work previews in Recents</string>
+    <string name="hw_mute">Mute Work Profile Audio</string>
+    <string name="hw_mute_desc">Silences all sound output from sandbox apps</string>
+    <string name="hw_location">Disable GPS / Location</string>
+    <string name="hw_location_desc">Blocks location sharing across the entire Work Profile</string>
+    <string name="hw_clipboard_fw">Clipboard Firewall</string>
+    <string name="hw_clipboard_fw_desc">Stops Work apps from reading text copied in your Main Profile</string>
+    <string name="btn_clipboard_bridge">Send Clipboard → Work Once (30s)</string>
+
+    <string name="net_section_title">NETWORK, VPN &amp; PRIVATE CERTS</string>
+    <string name="net_work_airplane">Work Profile Airplane Mode</string>
+    <string name="net_work_airplane_desc">Cuts all network traffic for Work UIDs in kernel firewall</string>
+    <string name="btn_vpn_lockdown">Always-On VPN + Kill-Switch</string>
+    <string name="btn_ca_certs">Private CA Certificates (MITM / RE)</string>
+    <string name="btn_work_proxy">Dedicated Work HTTP Proxy</string>
+
+    <!-- Control Center: Vault Tab -->
+    <string name="vault_groups_title">GROUPS &amp; MULTI-SANDBOX</string>
+    <string name="vault_groups_hint">Long-press apps in the Work list to bundle them into Freeze Groups for 1-tap control.</string>
+    <string name="btn_manage_groups">Manage Freeze Groups</string>
+    <string name="btn_multi_profiles">Multi-Profile Sandbox Manager</string>
+    <string name="vault_emergency_title">EMERGENCY SECURITY</string>
+    <string name="vault_emergency_hint">Panic Lock freezes tracked apps, wipes Burner apps, and evicts the Work Profile encryption key from RAM.</string>
+    <string name="btn_panic_lock">PANIC LOCK + EVICT KEY</string>
+    <string name="btn_nuke_sandbox">DESTROY WORK PROFILE (NUKE)</string>
+
+    <!-- App Inspector Bottom Sheet -->
+    <string name="insp_launch">Open</string>
+    <string name="insp_freeze">Freeze</string>
+    <string name="insp_unfreeze">Unfreeze</string>
+    <string name="insp_suspend">Pause</string>
+    <string name="insp_unsuspend">Resume</string>
+    <string name="insp_clone_work">Clone → Work</string>
+    <string name="insp_clone_main">Clone → Main</string>
+    <string name="insp_force_stop">Force Stop</string>
+    <string name="insp_uninstall">Uninstall</string>
+    <string name="insp_sec_policies">CONTAINMENT POLICIES</string>
+    <string name="insp_sw_autofreeze">Auto-Freeze</string>
+    <string name="insp_sw_autofreeze_desc">Freeze automatically on screen off or inactivity</string>
+    <string name="insp_sw_burner">Ephemeral Burner</string>
+    <string name="insp_sw_burner_desc">Auto-wipe all app data every time it freezes</string>
+    <string name="insp_sw_lock_uninstall">Protect from Uninstall</string>
+    <string name="insp_sw_no_mobile">Block Mobile Data (4G/5G)</string>
+    <string name="insp_sw_cross_widget">Allow Home Screen Widgets</string>
+    <string name="insp_sw_cross_interact">Allow Cross-Profile Interaction</string>
+    <string name="insp_sec_dpm">WORK PROFILE TOOLS</string>
+    <string name="insp_btn_perms">Runtime Permissions Matrix</string>
+    <string name="insp_btn_managed_cfg">Managed Configurations (JSON)</string>
+    <string name="insp_sec_shell">SYSTEM CONTROLS (%s)</string>
+    <string name="insp_btn_appops">AppOps &amp; Standby Bucket</string>
+    <string name="insp_btn_components">Component Manager (Receivers / Services)</string>
+    <string name="insp_sec_root">KERNEL &amp; DATA VAULT (ROOT)</string>
+    <string name="insp_btn_firewall">Kernel Firewall: %s</string>
+    <string name="insp_btn_snapshots">Data Snapshots (Backup / Restore)</string>
+    <string name="insp_sec_utils">UTILITIES</string>
+    <string name="insp_btn_group">Add to Group</string>
+    <string name="insp_btn_export">Export APK</string>
+    <string name="insp_btn_shortcut">Home Shortcut</string>
+    <string name="insp_btn_info">App Info</string>
+    <string name="insp_btn_wipe">Clear Data</string>
+
+    <!-- Audit & Automation Tab -->
+    <string name="audit_automation_title">AUTOMATION API &amp; BACKUP</string>
+    <string name="audit_automation_hint">Use this token from Termux, Tasker, or ADB to automate freezing, groups, clipboard bridge, or panic lock.</string>
+    <string name="btn_copy_adb">Copy ADB Command</string>
+    <string name="btn_rotate_token">Rotate Token</string>
+    <string name="btn_export_json">Export JSON</string>
+    <string name="btn_import_json">Import JSON</string>
+    <string name="btn_clear_log">Clear</string>
+    <string name="audit_history_title">RECENT ACTIVITY LOG</string>
+    <string name="audit_empty">No events recorded yet.</string>
+
+    <!-- Redesigned Settings Tabs & Cards -->
+    <string name="set_tab_auto">Automation</string>
+    <string name="set_tab_isolation">Isolation</string>
+    <string name="set_tab_lockdown">Lockdown</string>
+
+    <string name="set_cat_autofreeze">AUTO-FREEZE ENGINE</string>
+    <string name="set_af_enable">Enable Auto-Freeze Service</string>
+    <string name="set_af_enable_desc">Automatically freezes tracked apps when screen locks or after inactivity</string>
+    <string name="set_af_suspend">Use Soft Pause Instead of Hard Freeze</string>
+    <string name="set_af_suspend_desc">Keeps icons and widgets visible while pausing background execution</string>
+    <string name="set_af_skip_fg">Skip Foreground App</string>
+    <string name="set_af_skip_fg_desc">Do not freeze the app currently open on screen when locking</string>
+    <string name="set_af_delay">Screen-Off Freeze Delay</string>
+    <string name="set_af_inactivity">Inactivity Auto-Freeze Timeout</string>
+    <string name="set_disabled">Disabled</string>
+
+    <string name="set_cat_shell">SHELL ACCELERATION (%s)</string>
+    <string name="set_silent_install">Silent Install / Clone / Uninstall</string>
+    <string name="set_silent_install_desc">Bypass system installer dialogs automatically using %s</string>
+
+    <string name="set_cat_about">APP &amp; ACCESS STATUS</string>
+    <string name="set_access_hint">Switch between DPM, ADB, Shizuku, and Root in the Control → Access tab.</string>
+
+    <string name="set_cat_files_share">FILES &amp; SHARING MATRIX</string>
+    <string name="set_file_shuttle">Cross-Profile File Shuttle</string>
+    <string name="set_file_shuttle_desc">Browse Work Profile files safely through Android Documents UI</string>
+    <string name="set_block_share_work">Block Sharing Main → Work</string>
+    <string name="set_block_share_work_desc">Prevent apps in Main Profile from sending data into Work</string>
+    <string name="set_allow_send">Allow Share Work → Main</string>
+    <string name="set_allow_send_desc">Permit ACTION_SEND sharing out of the Work Profile</string>
+    <string name="set_allow_browser">Open Web Links in Main Browser</string>
+    <string name="set_allow_browser_desc">Forward HTTP/HTTPS links clicked in Work apps to Main Profile</string>
+    <string name="set_allow_applink">Parent App Linking</string>
+    <string name="set_allow_applink_desc">Allow Work Profile to resolve deep links in Main Profile</string>
+
+    <string name="set_cat_contacts_nfc">CONTACTS &amp; NFC</string>
+    <string name="set_block_contacts">Block Cross-Profile Contact Search</string>
+    <string name="set_block_contacts_desc">Prevent Main Profile from searching Work Profile contacts</string>
+    <string name="set_block_caller_id">Block Cross-Profile Caller ID</string>
+    <string name="set_block_caller_id_desc">Hide Work contacts from the Main dialer</string>
+    <string name="set_block_bt_contacts">Block Bluetooth Contact Sharing</string>
+    <string name="set_block_bt_contacts_desc">Stop Work contacts from syncing over Bluetooth</string>
+    <string name="set_payment_stub">NFC Payment Stub</string>
+    <string name="set_payment_stub_desc">Workaround for NFC tap-and-pay apps inside Work Profile</string>
+
+    <string name="set_cat_perms_id">PERMISSIONS &amp; PROFILE IDENTITY</string>
+    <string name="set_default_perm">Default Runtime Permission Policy</string>
+    <string name="perm_policy_prompt">Prompt User (Default)</string>
+    <string name="perm_policy_deny">Auto-Deny Everything (Hardened)</string>
+    <string name="perm_policy_grant">Auto-Grant Everything</string>
+    <string name="set_btn_ime">Permitted Keyboards (IME)</string>
+    <string name="set_btn_a11y">Permitted Accessibility Services</string>
+    <string name="set_btn_identity">Customize Profile Name &amp; Color</string>
+
+    <string name="set_cat_restrictions">WORK PROFILE LOCKDOWN RESTRICTIONS</string>
+    <string name="set_lock_install">Block App Installation</string>
+    <string name="set_lock_uninstall">Block App Uninstallation</string>
+    <string name="set_lock_unknown">Block Sideloading (Unknown Sources)</string>
+    <string name="set_lock_accounts">Lock Account Changes</string>
+    <string name="set_lock_autofill">Disable Autofill Services</string>
+    <string name="set_lock_bt">Disable Bluetooth in Work</string>
+    <string name="set_lock_usb">Block USB File Transfer</string>
+    <string name="set_lock_debug">Block Debugging Features</string>
+    <string name="set_lock_calls">Block Outgoing Calls &amp; SMS</string>
+
+    <!-- Common Toast & Dialog Strings -->
+    <string name="toast_copied">Copied: %s</string>
+    <string name="toast_clipboard_empty">Main clipboard is empty</string>
+    <string name="toast_clipboard_sent">Sent to Work clipboard (auto-clears in 30s)</string>
+    <string name="toast_updated">Updated</string>
+    <string name="toast_failed">Failed: %s</string>
+    <string name="toast_config_exported">Configuration exported!</string>
+    <string name="toast_config_imported">Imported %d settings!</string>
+    <string name="toast_token_rotated">Automation token rotated</string>
+    <string name="toast_cmd_copied">ADB / Termux command copied!</string>
+    <string name="toast_root_enabled">Root access enabled</string>
+    <string name="toast_root_locked">Root locked out (0ms instant guard)</string>
+    <string name="dialog_apply">Apply</string>
+    <string name="dialog_create">Create</string>
+    <string name="dialog_save">Save</string>
+    <string name="dialog_remove">Remove</string>
+    <string name="dialog_restore">Restore</string>
 </resources>
