@@ -237,7 +237,8 @@ class SettingsFragment : Fragment() {
             getString(R.string.perm_policy_grant)
         )
         fun updatePermPolicyLabel() {
-            val cur = runCatching { serviceWork?.permissionPolicy }.getOrDefault(DevicePolicyManager.PERMISSION_POLICY_PROMPT)
+            val cur = runCatching { serviceWork?.permissionPolicy }.getOrNull()
+                ?: DevicePolicyManager.PERMISSION_POLICY_PROMPT
             val idx = policyValues.indexOf(cur).coerceAtLeast(0)
             btnDefaultPerm.text = "${getString(R.string.set_default_perm)}: ${policyLabels[idx]}"
         }
