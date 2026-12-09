@@ -11,3 +11,4 @@
 -keep class net.typeblog.shelter.tiles.** { *; }
 -keep class net.typeblog.shelter.util.ShelterShellService { *; }
 -keep class rikka.shizuku.** { *; }
+-keep class rikka.sui.** { *; }

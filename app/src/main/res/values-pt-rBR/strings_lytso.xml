@@ -91,7 +91,9 @@
 
     <string name="shizuku_card_title">Configuração Guiada do Shizuku</string>
     <string name="shizuku_step_1_ok">[✓] 1. Shizuku instalado</string>
-    <string name="shizuku_step_1_todo">[ ] 1. Instalar o app Shizuku</string>
+    <string name="shizuku_step_1_provider_ok">[✓] 1. Provedor detectado: %s</string>
+    <string name="shizuku_step_1_todo">[ ] 1. Instalar Shizuku ou ativar Sui</string>
+    <string name="btn_open_provider">Abrir %s</string>
     <string name="shizuku_step_2_ok">[✓] 2. Serviço ativo (v%1$d · %2$s)</string>
     <string name="shizuku_step_2_todo">[ ] 2. Iniciar o serviço no Shizuku</string>
     <string name="shizuku_step_3_ok">[✓] 3. Permissão concedida ao Shelter</string>

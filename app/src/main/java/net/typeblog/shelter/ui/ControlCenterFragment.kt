@@ -54,6 +54,7 @@ class ControlCenterFragment : BaseFragment() {
     private lateinit var tvRootLiveBanner: TextView
     private lateinit var tvRootTestOut: TextView
     private lateinit var tvShizukuSteps: TextView
+    private lateinit var btnShizukuOpen: MaterialButton
     private lateinit var btnShizukuGrant: MaterialButton
     private lateinit var btnShizukuTestId: MaterialButton
     private lateinit var tvShizukuTestOut: TextView
@@ -129,6 +130,7 @@ class ControlCenterFragment : BaseFragment() {
         tvRootLiveBanner = view.findViewById(R.id.tv_root_live_banner)
         tvRootTestOut = view.findViewById(R.id.tv_root_test_out)
         tvShizukuSteps = view.findViewById(R.id.tv_shizuku_steps)
+        btnShizukuOpen = view.findViewById(R.id.btn_shizuku_open)
         btnShizukuGrant = view.findViewById(R.id.btn_shizuku_grant)
         btnShizukuTestId = view.findViewById(R.id.btn_shizuku_test_id)
         tvShizukuTestOut = view.findViewById(R.id.tv_shizuku_test_out)
@@ -166,7 +168,7 @@ class ControlCenterFragment : BaseFragment() {
         view.findViewById<MaterialButton>(R.id.btn_root_recheck).setOnClickListener { runRecheckAsync() }
         view.findViewById<MaterialButton>(R.id.btn_root_test_id).setOnClickListener { runTestId(tvRootTestOut) }
 
-        view.findViewById<MaterialButton>(R.id.btn_shizuku_open).setOnClickListener {
+        btnShizukuOpen.setOnClickListener {
             ShizukuShell.openShizuku(ctx)
         }
         btnShizukuGrant.setOnClickListener {
@@ -391,14 +393,25 @@ class ControlCenterFragment : BaseFragment() {
         }
 
         val sh = snap.shizukuStatus
+        val step1Text = when {
+            sh.isSui || (sh.running && !sh.shizukuAppInstalled) ->
+                getString(R.string.shizuku_step_1_provider_ok, sh.providerLabel)
+            sh.installed -> getString(R.string.shizuku_step_1_provider_ok, sh.providerLabel)
+            else -> getString(R.string.shizuku_step_1_todo)
+        }
         tvShizukuSteps.text = buildString {
-            append(getString(if (sh.installed) R.string.shizuku_step_1_ok else R.string.shizuku_step_1_todo)).append("\n")
+            append(step1Text).append("\n")
             append(
                 if (sh.running) getString(R.string.shizuku_step_2_ok, sh.version, sh.userLabel)
                 else getString(R.string.shizuku_step_2_todo)
             ).append("\n")
             append(getString(if (sh.granted) R.string.shizuku_step_3_ok else R.string.shizuku_step_3_todo))
             if (sh.denied) append("\n").append(getString(R.string.shizuku_denied_note))
+        }
+        btnShizukuOpen.text = if (sh.folkPatchInstalled && (sh.isSui || !sh.shizukuAppInstalled)) {
+            getString(R.string.btn_open_provider, "FolkPatch")
+        } else {
+            getString(R.string.btn_open_shizuku)
         }
         btnShizukuGrant.visibility = if (sh.granted) View.GONE else View.VISIBLE
         btnShizukuGrant.isEnabled = sh.running && !sh.tooOld

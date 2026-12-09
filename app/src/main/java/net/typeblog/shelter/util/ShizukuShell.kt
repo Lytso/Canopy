@@ -16,22 +16,28 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import net.typeblog.shelter.BuildConfig
 import rikka.shizuku.Shizuku
+import rikka.sui.Sui
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 
 /**
- * Shizuku bridge for Shelter (adapted from LytsoCoder).
- * Runs privileged commands via Shizuku UserService as shell (UID 2000) or root (UID 0).
+ * Unified Shizuku & Sui (FolkPatch / Magisk-Sui) bridge for Shelter.
+ * Works natively both with the standalone Shizuku app AND with built-in Sui providers
+ * like FolkPatch (me.yuki.folk) where moe.shizuku.privileged.api is NOT installed.
  */
 object ShizukuShell {
     const val PACKAGE = "moe.shizuku.privileged.api"
+    const val FOLKPATCH_PACKAGE = "me.yuki.folk"
     const val DOWNLOAD_URL = "https://shizuku.rikka.app/download/"
     private const val PERMISSION_REQUEST = 4321
 
     data class Status(
         val installed: Boolean = false,
+        val shizukuAppInstalled: Boolean = false,
+        val folkPatchInstalled: Boolean = false,
+        val isSui: Boolean = false,
         val running: Boolean = false,
         val tooOld: Boolean = false,
         val granted: Boolean = false,
@@ -41,6 +47,14 @@ object ShizukuShell {
     ) {
         val ready: Boolean get() = running && !tooOld && granted
         val isRootUid: Boolean get() = ready && uid == 0
+        val providerLabel: String
+            get() = when {
+                folkPatchInstalled && (isSui || (running && !shizukuAppInstalled)) -> "FolkPatch (Sui)"
+                isSui || (running && !shizukuAppInstalled) -> "Sui"
+                shizukuAppInstalled -> "Shizuku"
+                folkPatchInstalled -> "FolkPatch"
+                else -> "Shizuku / Sui"
+            }
         val userLabel: String
             get() = when (uid) {
                 0 -> "root (uid 0)"
@@ -61,6 +75,8 @@ object ShizukuShell {
     fun init(context: Context) {
         if (::appContext.isInitialized) return
         appContext = context.applicationContext
+        // Proactively handshake with built-in Sui (FolkPatch / Magisk-Sui) before checking Shizuku
+        runCatching { Sui.init(appContext.packageName) }
         runCatching {
             Shizuku.addBinderReceivedListenerSticky { refresh() }
             Shizuku.addBinderDeadListener {
@@ -76,19 +92,37 @@ object ShizukuShell {
         refresh()
     }
 
+    fun isPackageInstalled(pkg: String, context: Context = appContext): Boolean =
+        runCatching { context.packageManager.getPackageInfo(pkg, 0); true }.getOrDefault(false)
+
     fun isInstalled(context: Context = appContext): Boolean =
-        runCatching { context.packageManager.getPackageInfo(PACKAGE, 0); true }.getOrDefault(false)
+        runCatching { Shizuku.pingBinder() }.getOrDefault(false) ||
+            runCatching { Sui.isSui() }.getOrDefault(false) ||
+            isPackageInstalled(PACKAGE, context) ||
+            isPackageInstalled(FOLKPATCH_PACKAGE, context)
 
     fun refresh(denied: Boolean? = null) {
         if (!::appContext.isInitialized) return
-        val running = runCatching { Shizuku.pingBinder() }.getOrDefault(false)
+        // Retry Sui handshake if binder isn't live yet (e.g. user just toggled Sui in FolkPatch)
+        var running = runCatching { Shizuku.pingBinder() }.getOrDefault(false)
+        if (!running) {
+            runCatching { Sui.init(appContext.packageName) }
+            running = runCatching { Shizuku.pingBinder() }.getOrDefault(false)
+        }
+        val isSui = runCatching { Sui.isSui() }.getOrDefault(false)
+        val shizukuApk = isPackageInstalled(PACKAGE)
+        val folkPatch = isPackageInstalled(FOLKPATCH_PACKAGE)
         val tooOld = running && runCatching { Shizuku.isPreV11() }.getOrDefault(false)
         val usable = running && !tooOld
         val granted = usable && runCatching {
             Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
         }.getOrDefault(false)
+
         _status.value = Status(
-            installed = isInstalled(),
+            installed = running || isSui || shizukuApk || folkPatch,
+            shizukuAppInstalled = shizukuApk,
+            folkPatchInstalled = folkPatch,
+            isSui = isSui,
             running = running,
             tooOld = tooOld,
             granted = granted,
@@ -110,20 +144,32 @@ object ShizukuShell {
     }
 
     fun openShizuku(context: Context) {
-        val launch = context.packageManager.getLaunchIntentForPackage(PACKAGE)
+        val s = _status.value
+        val targetPkg = when {
+            s.folkPatchInstalled && (s.isSui || !s.shizukuAppInstalled) -> FOLKPATCH_PACKAGE
+            s.shizukuAppInstalled -> PACKAGE
+            s.folkPatchInstalled -> FOLKPATCH_PACKAGE
+            else -> null
+        }
+        val launch = targetPkg?.let { context.packageManager.getLaunchIntentForPackage(it) }
         val intent = launch ?: Intent(Intent.ACTION_VIEW, Uri.parse(DOWNLOAD_URL))
         runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
 
+    /**
+     * Checks live binder FIRST so built-in Sui providers (FolkPatch / Magisk-Sui)
+     * NEVER fail with "Shizuku is not installed" when the standalone APK isn't present.
+     */
     fun notReadyMessage(): String? {
         refresh()
         val s = _status.value
         return when {
-            !s.installed -> "Shizuku is not installed."
-            !s.running -> "Shizuku is installed but not running. Start it in the Shizuku app."
-            s.tooOld -> "Shizuku v11+ is required."
-            !s.granted -> "Permission not granted yet. Tap Grant Shizuku below."
-            else -> null
+            s.running && s.tooOld -> "Shizuku / Sui v11+ is required."
+            s.running && !s.granted -> "Permission not granted yet. Allow Shelter in ${s.providerLabel} or tap Grant below."
+            s.running -> null
+            s.folkPatchInstalled -> "Sui service in FolkPatch is not running. Open FolkPatch and enable Shizuku/Sui."
+            s.shizukuAppInstalled -> "Shizuku is installed but not running. Start it in the Shizuku app."
+            else -> "No Shizuku or Sui provider detected."
         }
     }
 
@@ -174,10 +220,10 @@ object ShizukuShell {
             }
 
             if (!latch.await(15, TimeUnit.SECONDS)) {
-                throw IllegalStateException("Shizuku helper did not respond within 15s")
+                throw IllegalStateException("Shizuku/Sui helper did not respond within 15s")
             }
-            errorRef.get()?.let { throw IllegalStateException("Shizuku bind failed: ${it.message}") }
-            return resultRef.get() ?: throw IllegalStateException("Shizuku helper unavailable")
+            errorRef.get()?.let { throw IllegalStateException("Shizuku/Sui bind failed: ${it.message}") }
+            return resultRef.get() ?: throw IllegalStateException("Shizuku/Sui helper unavailable")
         }
     }
 
@@ -195,18 +241,17 @@ object ShizukuShell {
                 reply.readException()
                 cmdId = reply.readInt()
                 fds = reply.createTypedArray(ParcelFileDescriptor.CREATOR)
-                    ?: return ShellResult(-1, "", "No pipes returned by Shizuku helper")
+                    ?: return ShellResult(-1, "", "No pipes returned by Shizuku/Sui helper")
             } finally {
                 data.recycle()
                 reply.recycle()
             }
 
-            // Close stdin immediately for non-interactive command
             runCatching { ParcelFileDescriptor.AutoCloseOutputStream(fds[0]).close() }
 
             val outBytes = ByteArrayOutputStream()
             val outLatch = CountDownLatch(1)
-            val readerThread = Thread {
+            Thread {
                 try {
                     ParcelFileDescriptor.AutoCloseInputStream(fds[1]).use { input ->
                         val buf = ByteArray(16 * 1024)
@@ -220,12 +265,11 @@ object ShizukuShell {
                 } finally {
                     outLatch.countDown()
                 }
-            }
-            readerThread.start()
+            }.start()
 
             val exitCodeRef = AtomicReference(-1)
             val statusLatch = CountDownLatch(1)
-            val statusThread = Thread {
+            Thread {
                 try {
                     ParcelFileDescriptor.AutoCloseInputStream(fds[2]).bufferedReader().use { br ->
                         exitCodeRef.set(br.readLine()?.trim()?.toIntOrNull() ?: -1)
@@ -234,8 +278,7 @@ object ShizukuShell {
                 } finally {
                     statusLatch.countDown()
                 }
-            }
-            statusThread.start()
+            }.start()
 
             val finished = statusLatch.await(timeoutSec, TimeUnit.SECONDS)
             if (!finished) {

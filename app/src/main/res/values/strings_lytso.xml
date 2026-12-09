@@ -91,7 +91,9 @@
 
     <string name="shizuku_card_title">Shizuku Guided Setup</string>
     <string name="shizuku_step_1_ok">[✓] 1. Shizuku installed</string>
-    <string name="shizuku_step_1_todo">[ ] 1. Install Shizuku app</string>
+    <string name="shizuku_step_1_provider_ok">[✓] 1. Provider detected: %s</string>
+    <string name="shizuku_step_1_todo">[ ] 1. Install Shizuku or enable Sui</string>
+    <string name="btn_open_provider">Open %s</string>
     <string name="shizuku_step_2_ok">[✓] 2. Service running (v%1$d · %2$s)</string>
     <string name="shizuku_step_2_todo">[ ] 2. Start Shizuku service</string>
     <string name="shizuku_step_3_ok">[✓] 3. Permission granted to Shelter</string>
