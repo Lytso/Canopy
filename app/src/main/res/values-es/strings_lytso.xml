@@ -298,4 +298,16 @@
     <string name="crash_btn_close">Cerrar</string>
     <string name="crash_copied">¡Registro completo copiado al portapapeles!</string>
     <string name="btn_view_last_crash">Ver Último Error</string>
+
+    <!-- Gestor Multi-Perfil Sandbox -->
+    <string name="mp_choose_type_title">Elegir Tipo de Sandbox</string>
+    <string name="mp_type_clone">Perfil Clon (Junto al Perfil de Trabajo)</string>
+    <string name="mp_type_secondary">Usuario Secundario Aislado (Sandbox Completa)</string>
+    <string name="mp_type_guest">Usuario Invitado (Temporal)</string>
+    <string name="mp_type_managed">Perfil de Trabajo (Managed, máx. 1)</string>
+    <string name="mp_action_start">Iniciar</string>
+    <string name="mp_action_stop">Detener</string>
+    <string name="mp_action_switch">Cambiar a Usuario</string>
+    <string name="mp_why_one_work">¿Por qué solo 1 Perfil de Trabajo?</string>
+    <string name="mp_one_work_explain">Android limita cada dispositivo a un máximo de 1 Perfil de Trabajo (MANAGED) por usuario principal (maxAllowedPerParent=1). Para crear sandboxes adicionales sin borrar tu Perfil de Trabajo, usa un Perfil Clon o un Usuario Secundario Aislado.</string>
 </resources>

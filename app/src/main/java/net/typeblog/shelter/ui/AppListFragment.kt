@@ -125,7 +125,9 @@ class AppListFragment : BaseFragment() {
         recyclerView = view.findViewById(R.id.fragment_list_recycler_view)
         swipeRefresh = view.findViewById(R.id.fragment_swipe_refresh)
 
-        adapter = AppListAdapter(service!!, defaultIcon, isRemote).apply {
+        val act = activity as? MainActivity
+        if (service == null) service = act?.getService(isRemote)
+        adapter = AppListAdapter(service, defaultIcon, isRemote).apply {
             onItemClick = { info, _ -> openAppInspector(info) }
             allowMultiSelect()
             onActionModeStart = { createMultiSelectActionMode() }
@@ -195,7 +197,12 @@ class AppListFragment : BaseFragment() {
             return
         }
         val act = activity as? MainActivity ?: return
-        val svc = service
+        var svc = service
+        if (svc == null || !svc.asBinder().isBinderAlive) {
+            svc = act.getService(isRemote)
+            service = svc
+            adapter.updateService(svc)
+        }
         if (svc == null || !svc.asBinder().isBinderAlive) {
             swipeRefresh.isRefreshing = false
             act.ensureServicesAlive()

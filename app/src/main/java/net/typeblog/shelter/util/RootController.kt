@@ -94,12 +94,57 @@ object RootController {
         return users.firstOrNull { it.userId != 0 }?.userId ?: 10
     }
 
+    /**
+     * Detects an extra side-by-side Clone Profile user-type supported by this ROM
+     * (e.g., motorola.usertype.profile.appclone or android.os.usertype.profile.CLONE).
+     */
+    fun detectCloneProfileUserType(): String? {
+        val res = exec("dumpsys user | grep -E 'profile\\.appclone|profile\\.CLONE'")
+        if (!res.ok) return null
+        val text = res.stdout
+        return when {
+            text.contains("motorola.usertype.profile.appclone") -> "motorola.usertype.profile.appclone"
+            text.contains("android.os.usertype.profile.CLONE") -> "android.os.usertype.profile.CLONE"
+            else -> null
+        }
+    }
+
+    fun hasManagedWorkProfile(users: List<UserProfileInfo> = listUsers()): Boolean {
+        val res = exec("dumpsys user | grep -c 'Type: android.os.usertype.profile.MANAGED'")
+        val count = res.stdout.trim().toIntOrNull()
+        if (count != null) return count > 0
+        return users.any { it.userId != 0 }
+    }
+
     fun createManagedProfile(name: String): ShellResult {
         val safeName = name.ifBlank { "Sandbox" }
         val res = exec("pm create-user --profileOf 0 --managed ${q(safeName)}")
-        AuditLogManager.log("MULTI_PROFILE", "ROOT", "-", "Create profile '$safeName': ${res.stdout}")
+        AuditLogManager.log("MULTI_PROFILE", "SHELL", "-", "Create managed profile '$safeName': ${res.stdout.ifBlank { res.stderr }}")
         return res
     }
+
+    fun createCloneProfile(name: String, userType: String): ShellResult {
+        val safeName = name.ifBlank { "CloneSandbox" }
+        val res = exec("pm create-user --profileOf 0 --user-type ${q(userType)} ${q(safeName)}")
+        AuditLogManager.log("MULTI_PROFILE", "SHELL", "-", "Create clone profile '$safeName' ($userType): ${res.stdout.ifBlank { res.stderr }}")
+        return res
+    }
+
+    fun createSecondaryUser(name: String): ShellResult {
+        val safeName = name.ifBlank { "Sandbox" }
+        val res = exec("pm create-user ${q(safeName)}")
+        AuditLogManager.log("MULTI_PROFILE", "SHELL", "-", "Create secondary user '$safeName': ${res.stdout.ifBlank { res.stderr }}")
+        return res
+    }
+
+    fun createGuestUser(name: String): ShellResult {
+        val safeName = name.ifBlank { "GuestSandbox" }
+        val res = exec("pm create-user --guest ${q(safeName)}")
+        AuditLogManager.log("MULTI_PROFILE", "SHELL", "-", "Create guest user '$safeName': ${res.stdout.ifBlank { res.stderr }}")
+        return res
+    }
+
+    fun switchUser(userId: Int): ShellResult = exec("am switch-user $userId")
 
     fun startUser(userId: Int): ShellResult = exec("am start-user $userId")
 
@@ -108,7 +153,7 @@ object RootController {
     fun removeUser(userId: Int): ShellResult {
         if (userId == 0) return ShellResult(-1, "", "Refusing to remove primary user 0")
         val res = exec("pm remove-user $userId")
-        AuditLogManager.log("MULTI_PROFILE", "ROOT", "-", "Remove profile $userId: ${res.ok}")
+        AuditLogManager.log("MULTI_PROFILE", "SHELL", "-", "Remove profile $userId: ${res.ok}")
         return res
     }
 

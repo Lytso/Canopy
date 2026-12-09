@@ -64,6 +64,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var storage: LocalStorageManager
     private var restarting = false
+    private var viewBuilt = false
     private var serviceMain: IShelterService? = null
     private var serviceWork: IShelterService? = null
     var showAll = false
@@ -112,11 +113,25 @@ class MainActivity : AppCompatActivity() {
         (application as ShelterApplication).bindShelterService(object : ServiceConnection {
             override fun onServiceConnected(name: ComponentName, service: IBinder) {
                 serviceMain = IShelterService.Stub.asInterface(service)
-                tryStartWork()
+                if (serviceWork != null && serviceWork?.asBinder()?.isBinderAlive == true) {
+                    finalizeServiceBinding()
+                } else {
+                    tryStartWork()
+                }
             }
 
             override fun onServiceDisconnected(name: ComponentName) = Unit
         }, false)
+    }
+
+    private fun finalizeServiceBinding() {
+        val main = serviceMain ?: return
+        val work = serviceWork ?: return
+        if (viewBuilt) return
+        viewBuilt = true
+        registerStartActivityProxies()
+        startKiller(main, work)
+        buildView(main, work)
     }
 
     private fun tryStartWork() {
@@ -153,37 +168,40 @@ class MainActivity : AppCompatActivity() {
 
     private fun bindWorkServiceCb(result: ActivityResult) {
         if (result.resultCode == RESULT_OK && result.data != null) {
-            val extra = result.data!!.getBundleExtra("extra")
+            val extra = result.data?.getBundleExtra("extra")
             val binder = extra?.getBinder("service")
             if (binder != null) {
                 serviceWork = IShelterService.Stub.asInterface(binder)
-                registerStartActivityProxies()
-                startKiller()
-                buildView()
+                if (serviceMain != null && serviceMain?.asBinder()?.isBinderAlive == true) {
+                    finalizeServiceBinding()
+                } else {
+                    // Activity was recreated while DummyActivity was running — rebind serviceMain first
+                    bindServices()
+                }
             }
         }
     }
 
-    private fun startKiller() {
+    private fun startKiller(main: IShelterService, work: IShelterService) {
         val intent = Intent(this, KillerService::class.java).apply {
             putExtra("extra", Bundle().apply {
-                putBinder("main", serviceMain!!.asBinder())
-                putBinder("work", serviceWork!!.asBinder())
+                putBinder("main", main.asBinder())
+                putBinder("work", work.asBinder())
             })
         }
         startService(intent)
     }
 
-    private fun buildView() {
+    private fun buildView(main: IShelterService, work: IShelterService) {
         val pager = findViewById<ViewPager2>(R.id.main_pager)
         val nav = findViewById<BottomNavigationView>(R.id.main_bottom_navigation)
         pager.offscreenPageLimit = 3
 
         pager.adapter = object : FragmentStateAdapter(this) {
             override fun createFragment(position: Int): Fragment = when (position) {
-                0 -> AppListFragment.newInstance(serviceMain!!, false)
-                1 -> AppListFragment.newInstance(serviceWork!!, true)
-                2 -> ControlCenterFragment.newInstance(serviceWork!!)
+                0 -> AppListFragment.newInstance(main, false)
+                1 -> AppListFragment.newInstance(work, true)
+                2 -> ControlCenterFragment.newInstance(work)
                 3 -> AuditLogFragment()
                 else -> throw IllegalStateException("Unexpected tab $position")
             }
@@ -210,6 +228,9 @@ class MainActivity : AppCompatActivity() {
             true
         }
     }
+
+    fun getService(isRemote: Boolean): IShelterService? =
+        if (isRemote) serviceWork else serviceMain
 
     fun getOtherService(isRemote: Boolean): IShelterService? =
         if (isRemote) serviceMain else serviceWork

@@ -40,10 +40,14 @@ enum class AppSortMode {
 }
 
 class AppListAdapter(
-    private val service: IShelterService,
+    private var service: IShelterService?,
     private val defaultIcon: Drawable,
     private val isRemote: Boolean
 ) : RecyclerView.Adapter<AppListAdapter.ViewHolder>() {
+
+    fun updateService(newService: IShelterService?) {
+        service = newService
+    }
 
     var onItemClick: ((ApplicationInfoWrapper, View) -> Unit)? = null
     var onActionModeStart: (() -> Boolean)? = null
@@ -281,7 +285,7 @@ class AppListAdapter(
                 icon.setImageDrawable(defaultIcon)
                 val targetPkg = info.packageName
                 try {
-                    service.loadIcon(info, object : ILoadIconCallback.Stub() {
+                    service?.loadIcon(info, object : ILoadIconCallback.Stub() {
                         override fun callback(bmp: Bitmap?) {
                             if (bmp == null) return
                             synchronized(iconCache) { iconCache[targetPkg] = bmp }

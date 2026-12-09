@@ -298,4 +298,16 @@
     <string name="crash_btn_close">Close</string>
     <string name="crash_copied">Full error log copied to clipboard!</string>
     <string name="btn_view_last_crash">View Last Crash Log</string>
+
+    <!-- Multi-Profile Sandbox Manager -->
+    <string name="mp_choose_type_title">Choose Sandbox Type</string>
+    <string name="mp_type_clone">Clone Profile (Side-by-Side with Work)</string>
+    <string name="mp_type_secondary">Secondary Isolated User (Full Sandbox)</string>
+    <string name="mp_type_guest">Guest Sandbox (Temporary)</string>
+    <string name="mp_type_managed">Work Profile (Managed, max 1)</string>
+    <string name="mp_action_start">Start</string>
+    <string name="mp_action_stop">Stop</string>
+    <string name="mp_action_switch">Switch to User</string>
+    <string name="mp_why_one_work">Why only 1 Work Profile?</string>
+    <string name="mp_one_work_explain">Android restricts every device to at most 1 Managed Work Profile per primary user (maxAllowedPerParent=1). To run additional sandboxes alongside your Work Profile without deleting it, create a Clone Profile or a Secondary Isolated User instead.</string>
 </resources>

@@ -655,6 +655,8 @@ class ControlCenterFragment : BaseFragment() {
         val ctx = requireContext()
         Thread {
             val users = RootController.listUsers()
+            val cloneType = RootController.detectCloneProfileUserType()
+            val hasManaged = RootController.hasManagedWorkProfile(users)
             runOnUiThread {
                 val items = (listOf("+ ${getString(R.string.dialog_create)}") + users.map {
                     "User ${it.userId}: ${it.name} [${if (it.running) "ON" else "OFF"}]"
@@ -663,34 +665,33 @@ class ControlCenterFragment : BaseFragment() {
                     .setTitle(R.string.btn_multi_profiles)
                     .setItems(items) { _, idx ->
                         if (idx == 0) {
-                            val input = EditText(ctx).apply { hint = "Sandbox" }
-                            AlertDialog.Builder(ctx)
-                                .setTitle(R.string.dialog_create)
-                                .setView(input)
-                                .setPositiveButton(R.string.dialog_create) { _, _ ->
-                                    Thread {
-                                        val r = RootController.createManagedProfile(input.text.toString())
-                                        runOnUiThread {
-                                            Toast.makeText(ctx, if (r.ok) r.stdout else r.stderr, Toast.LENGTH_LONG).show()
-                                        }
-                                    }.start()
-                                }
-                                .setNegativeButton(android.R.string.cancel, null)
-                                .show()
+                            showCreateSandboxDialog(cloneType, hasManaged)
                         } else {
                             val u = users[idx - 1]
                             if (u.userId == 0) return@setItems
                             AlertDialog.Builder(ctx)
                                 .setTitle("User ${u.userId}: ${u.name}")
-                                .setItems(arrayOf("Start", "Stop", getString(R.string.dialog_remove))) { _, act ->
+                                .setItems(
+                                    arrayOf(
+                                        getString(R.string.mp_action_start),
+                                        getString(R.string.mp_action_stop),
+                                        getString(R.string.mp_action_switch),
+                                        getString(R.string.dialog_remove)
+                                    )
+                                ) { _, act ->
                                     Thread {
                                         val r = when (act) {
                                             0 -> RootController.startUser(u.userId)
                                             1 -> RootController.stopUser(u.userId)
+                                            2 -> RootController.switchUser(u.userId)
                                             else -> RootController.removeUser(u.userId)
                                         }
                                         runOnUiThread {
-                                            Toast.makeText(ctx, if (r.ok) getString(R.string.toast_updated) else r.stderr, Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(
+                                                ctx,
+                                                if (r.ok) getString(R.string.toast_updated) else r.stderr.ifBlank { r.stdout },
+                                                Toast.LENGTH_LONG
+                                            ).show()
                                         }
                                     }.start()
                                 }
@@ -700,6 +701,64 @@ class ControlCenterFragment : BaseFragment() {
                     .show()
             }
         }.start()
+    }
+
+    private fun showCreateSandboxDialog(cloneType: String?, hasManaged: Boolean) {
+        val ctx = requireContext()
+        val options = mutableListOf<Pair<String, String>>()
+        if (cloneType != null) {
+            options.add("CLONE" to getString(R.string.mp_type_clone))
+        }
+        options.add("SECONDARY" to getString(R.string.mp_type_secondary))
+        options.add("GUEST" to getString(R.string.mp_type_guest))
+        if (!hasManaged) {
+            options.add("MANAGED" to getString(R.string.mp_type_managed))
+        }
+
+        val labels = options.map { it.second }.toTypedArray()
+        val builder = AlertDialog.Builder(ctx)
+            .setTitle(R.string.mp_choose_type_title)
+            .setItems(labels) { _, which ->
+                val kind = options[which].first
+                val input = EditText(ctx).apply { hint = "Sandbox" }
+                val box = LinearLayout(ctx).apply {
+                    setPadding(48, 24, 48, 8)
+                    addView(input)
+                }
+                AlertDialog.Builder(ctx)
+                    .setTitle(options[which].second)
+                    .setView(box)
+                    .setPositiveButton(R.string.dialog_create) { _, _ ->
+                        val name = input.text.toString().trim()
+                        Thread {
+                            val r = when (kind) {
+                                "CLONE" -> RootController.createCloneProfile(name, cloneType!!)
+                                "SECONDARY" -> RootController.createSecondaryUser(name)
+                                "GUEST" -> RootController.createGuestUser(name)
+                                else -> RootController.createManagedProfile(name)
+                            }
+                            runOnUiThread {
+                                Toast.makeText(
+                                    ctx,
+                                    if (r.ok) r.stdout.ifBlank { getString(R.string.toast_updated) } else r.stderr.ifBlank { r.stdout },
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
+                        }.start()
+                    }
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show()
+            }
+        if (hasManaged) {
+            builder.setNeutralButton(R.string.mp_why_one_work) { _, _ ->
+                AlertDialog.Builder(ctx)
+                    .setTitle(R.string.mp_why_one_work)
+                    .setMessage(R.string.mp_one_work_explain)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show()
+            }
+        }
+        builder.show()
     }
 
     companion object {
