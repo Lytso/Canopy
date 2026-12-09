@@ -244,8 +244,8 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    override fun onResume() {
-        super.onResume()
+    fun ensureServicesAlive() {
+        if (restarting) return
         if (serviceMain != null && serviceWork != null && !servicesAlive()) {
             doOnDestroy()
             restarting = true
@@ -253,6 +253,11 @@ class MainActivity : AppCompatActivity() {
             finish()
             startActivity(i)
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        ensureServicesAlive()
     }
 
     override fun onDestroy() {

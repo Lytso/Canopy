@@ -104,8 +104,12 @@
                             android:layout_width="0dp"
                             android:layout_height="46dp"
                             android:layout_weight="1"
+                            android:insetLeft="0dp"
+                            android:insetRight="0dp"
+                            android:paddingStart="4dp"
+                            android:paddingEnd="4dp"
                             android:text="@string/lang_auto"
-                            android:textSize="12sp" />
+                            android:textSize="11.5sp" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btn_lang_en"
@@ -113,8 +117,12 @@
                             android:layout_width="0dp"
                             android:layout_height="46dp"
                             android:layout_weight="1"
+                            android:insetLeft="0dp"
+                            android:insetRight="0dp"
+                            android:paddingStart="4dp"
+                            android:paddingEnd="4dp"
                             android:text="@string/lang_en"
-                            android:textSize="12sp" />
+                            android:textSize="11.5sp" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btn_lang_pt"
@@ -122,8 +130,25 @@
                             android:layout_width="0dp"
                             android:layout_height="46dp"
                             android:layout_weight="1"
+                            android:insetLeft="0dp"
+                            android:insetRight="0dp"
+                            android:paddingStart="4dp"
+                            android:paddingEnd="4dp"
                             android:text="@string/lang_pt"
-                            android:textSize="12sp" />
+                            android:textSize="11.5sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_lang_es"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="46dp"
+                            android:layout_weight="1"
+                            android:insetLeft="0dp"
+                            android:insetRight="0dp"
+                            android:paddingStart="4dp"
+                            android:paddingEnd="4dp"
+                            android:text="@string/lang_es"
+                            android:textSize="11.5sp" />
                     </com.google.android.material.button.MaterialButtonToggleGroup>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

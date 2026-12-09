@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Navegación y Asistente -->
+    <string name="wizard_next">Siguiente</string>
+    <string name="wizard_provision">Crear Perfil de Trabajo</string>
+    <string name="panic_lock_short">Bloqueo de Pánico</string>
+    <string name="tab_control">Control</string>
+    <string name="tab_audit">Registros</string>
+
+    <!-- Accesos Rápidos (Quick Settings) -->
+    <string name="tile_freeze_all">Shelter Congelar Todo</string>
+    <string name="tile_panic_lock">Shelter Bloqueo Pánico</string>
+    <string name="tile_clipboard_bridge">Portapapeles → Trabajo</string>
+    <string name="tile_work_airplane">Cortar Red Trabajo</string>
+
+    <!-- Filtros y Orden de Lista de Apps -->
+    <string name="chip_all">Todos</string>
+    <string name="chip_running">Activos</string>
+    <string name="chip_frozen">Congelados</string>
+    <string name="chip_suspended">Pausados</string>
+    <string name="chip_autofreeze">Auto-Congelar</string>
+    <string name="chip_burner">Desechable</string>
+    <string name="chip_nonet">Sin Red</string>
+    <string name="chip_user">Usuario</string>
+    <string name="chip_system">Sistema</string>
+    <string name="sort_name">Orden: A-Z</string>
+    <string name="sort_status">Orden: Estado</string>
+    <string name="sort_sdk">Orden: SDK</string>
+
+    <!-- Etiquetas de Fila -->
+    <string name="badge_running">ACTIVO</string>
+    <string name="badge_frozen">CONGELADO</string>
+    <string name="badge_suspended">PAUSADO</string>
+    <string name="badge_auto">AUTO</string>
+    <string name="badge_burner">DESECHABLE</string>
+    <string name="badge_locked">PROTEGIDO</string>
+    <string name="badge_no_mobile">SIN-4G</string>
+    <string name="badge_xprof">X-PERF</string>
+
+    <!-- Acciones en Lote -->
+    <string name="batch_freeze">Congelar seleccionados</string>
+    <string name="batch_unfreeze">Descongelar seleccionados</string>
+    <string name="batch_suspend">Pausar seleccionados</string>
+    <string name="batch_unsuspend">Reanudar seleccionados</string>
+    <string name="batch_toggle_autofreeze">Alternar Auto-Congelar</string>
+    <string name="batch_save_group">Guardar como Grupo</string>
+    <string name="batch_force_stop">Forzar detención (%s)</string>
+    <string name="batch_silent_clone">Clonar en silencio (%s)</string>
+    <string name="batch_silent_uninstall">Desinstalar en silencio (%s)</string>
+    <string name="batch_block_net">Bloquear red en lote (Firewall)</string>
+
+    <!-- Pestañas del Centro de Control -->
+    <string name="ctrl_tab_access">Acceso</string>
+    <string name="ctrl_tab_shield">Escudo</string>
+    <string name="ctrl_tab_vault">Bóveda</string>
+
+    <!-- Centro de Control: Acceso -->
+    <string name="access_title">Modo de Acceso del Dispositivo</string>
+    <string name="access_subtitle">Elige cómo Shelter controla este teléfono</string>
+    <string name="access_mode_dpm">DPM</string>
+    <string name="access_mode_adb">ADB</string>
+    <string name="access_mode_shizuku">Shizuku</string>
+    <string name="access_mode_root">Root</string>
+    <string name="access_badge_dpm">DPM Activo</string>
+    <string name="access_badge_active">Activo</string>
+    <string name="access_badge_ready_shell">Listo (Shell)</string>
+    <string name="access_badge_ready_root">Activo (Root)</string>
+    <string name="access_badge_connected">Conectado</string>
+    <string name="access_badge_grant_needed">Permiso pendiente</string>
+    <string name="access_badge_setup_needed">Requiere ajuste</string>
+    <string name="access_badge_locked_out">Bloqueado</string>
+    <string name="access_badge_checking">Verificando…</string>
+    <string name="access_badge_not_granted">Sin permiso</string>
+
+    <string name="access_hint_dpm">Usa solo el Perfil de Trabajo nativo (DPM). Sin root ni Shizuku — mantiene la interfaz limpia y mínima.</string>
+    <string name="access_hint_adb">Usa Depuración Inalámbrica o permisos ADB para controles de shell sin necesidad de root.</string>
+    <string name="access_hint_shizuku">Conecta mediante Shizuku o Sui integrado sin emparejamiento. Desbloquea Congelar/Pausar en Principal, Instalación Silenciosa, AppOps, Componentes, Proxy y Multi-Perfil.</string>
+    <string name="access_hint_root">Ejecuta como root vía su (Magisk / KernelSU / APatch / FolkPatch) con corte instantáneo 0ms. Desbloquea Firewall del Kernel, Clonado de Datos, Instantáneas y Sockets en Vivo.</string>
+
+    <string name="root_card_title">Permitir Root (su) para Shelter</string>
+    <string name="root_verified_path">Verificado · %s</string>
+    <string name="root_checking">Verificando binario su…</string>
+    <string name="root_not_found">Binario su no encontrado (sin root u oculto)</string>
+    <string name="root_tap_recheck">Toca Verificar para comprobar acceso su</string>
+    <string name="root_banner_active">● su activo (uid 0) — firewall del kernel, instantáneas y clonado listos</string>
+    <string name="root_banner_locked">● Root pausado (bloqueo 0ms) — menús root ocultos en toda la app</string>
+    <string name="root_banner_inactive">● Root inactivo — toca Verificar para solicitar en Magisk / KernelSU / APatch</string>
+    <string name="root_warning_note">Root otorga control total del kernel (Magisk, KernelSU, APatch). Desactívalo en cualquier momento para bloqueo instantáneo de 0ms.</string>
+    <string name="btn_recheck">Verificar</string>
+    <string name="btn_test_id">Probar (id)</string>
+
+    <string name="shizuku_card_title">Configuración Guiada de Shizuku</string>
+    <string name="shizuku_step_1_ok">[✓] 1. Shizuku instalado</string>
+    <string name="shizuku_step_1_provider_ok">[✓] 1. Proveedor detectado: %s</string>
+    <string name="shizuku_step_1_todo">[ ] 1. Instala Shizuku o activa Sui</string>
+    <string name="btn_open_provider">Abrir %s</string>
+    <string name="shizuku_step_2_ok">[✓] 2. Servicio activo (v%1$d · %2$s)</string>
+    <string name="shizuku_step_2_todo">[ ] 2. Inicia el servicio de Shizuku</string>
+    <string name="shizuku_step_3_ok">[✓] 3. Permiso concedido a Shelter</string>
+    <string name="shizuku_step_3_todo">[ ] 3. Toca Autorizar Shizuku abajo</string>
+    <string name="shizuku_denied_note">Permiso denegado — toca Autorizar de nuevo o permítelo dentro de Shizuku.</string>
+    <string name="btn_open_shizuku">Abrir Shizuku</string>
+    <string name="btn_grant_shizuku">Autorizar Shizuku</string>
+
+    <string name="adb_card_title">Puente y Permisos ADB</string>
+    <string name="adb_default_detail">Conecta Depuración Inalámbrica o ejecuta los comandos adb de abajo y toca Comprobar.</string>
+    <string name="btn_copy_cmd">Copiar Cmd</string>
+    <string name="btn_dev_opts">Opciones Des.</string>
+    <string name="btn_check">Comprobar</string>
+
+    <string name="capabilities_title">CAPACIDADES DESBLOQUEADAS</string>
+    <string name="cap_dpm_ok">[✓] Sandbox DPM: Congelar, Pausar, VPN Lockdown, Certs CA, Cortes de Hardware, Permisos, Desechables y Bloqueo Pánico</string>
+    <string name="cap_shell_ok">[✓] Capa Shell (%s): Congelar/Pausar Principal, Instalación Silenciosa, AppOps, Componentes, Proxy y Multi-Perfil</string>
+    <string name="cap_shell_locked">[—] Capa Shell: Bloqueada (conecta Shizuku, ADB o Root)</string>
+    <string name="cap_root_ok">[✓] Root del Kernel (UID 0): Firewall iptables, Corte Red Trabajo, Clonar Datos, Instantáneas y Sockets en Vivo</string>
+    <string name="cap_root_locked">[—] Root del Kernel: Bloqueado (requiere Root su o Shizuku como Root)</string>
+
+    <!-- Centro de Control: Escudo -->
+    <string name="telemetry_title">TELEMETRÍA DEL SANDBOX</string>
+    <string name="btn_refresh_stats">Actualizar</string>
+    <string name="btn_live_sockets">Sockets y Procesos</string>
+    <string name="btn_live_procs">Procesos Activos</string>
+    <string name="hw_section_title">AISLAMIENTO DE HARDWARE Y PORTAPAPELES</string>
+    <string name="hw_camera">Desactivar Cámara en Trabajo</string>
+    <string name="hw_camera_desc">Bloquea el acceso a la cámara para todas las apps dentro del sandbox</string>
+    <string name="hw_screenshot">Bloquear Capturas y Recientes</string>
+    <string name="hw_screenshot_desc">Impide capturas de pantalla y oculta miniaturas del perfil de trabajo</string>
+    <string name="hw_mute">Silenciar Audio de Trabajo</string>
+    <string name="hw_mute_desc">Silencia toda salida de audio de las apps aisladas</string>
+    <string name="hw_location">Desactivar GPS / Ubicación</string>
+    <string name="hw_location_desc">Bloquea el acceso a ubicación en todo el Perfil de Trabajo</string>
+    <string name="hw_clipboard_fw">Firewall de Portapapeles</string>
+    <string name="hw_clipboard_fw_desc">Impide que apps de Trabajo lean lo copiado en tu Perfil Principal</string>
+    <string name="btn_clipboard_bridge">Enviar Portapapeles → Trabajo 1x (30s)</string>
+
+    <string name="net_section_title">RED, VPN Y CERTIFICADOS PRIVADOS</string>
+    <string name="net_work_airplane">Modo Avión del Perfil de Trabajo</string>
+    <string name="net_work_airplane_desc">Corta todo el tráfico de red de los UIDs de Trabajo vía kernel</string>
+    <string name="btn_vpn_lockdown">VPN Siempre Activa + Kill-Switch</string>
+    <string name="btn_ca_certs">Certificados CA Privados (MITM / RE)</string>
+    <string name="btn_work_proxy">Proxy HTTP Dedicado de Trabajo</string>
+
+    <!-- Centro de Control: Bóveda -->
+    <string name="vault_groups_title">GRUPOS Y MULTI-SANDBOX</string>
+    <string name="vault_groups_hint">Mantén presionadas apps en Trabajo para agruparlas en Grupos de Congelado con 1 toque.</string>
+    <string name="btn_manage_groups">Gestionar Grupos de Congelado</string>
+    <string name="btn_multi_profiles">Gestor Multi-Perfil Sandbox</string>
+    <string name="vault_emergency_title">SEGURIDAD DE EMERGENCIA</string>
+    <string name="vault_emergency_hint">El Bloqueo de Pánico congela apps vigiladas, borra apps Desechables y expulsa la clave cifrada del Trabajo de la RAM.</string>
+    <string name="btn_panic_lock">BLOQUEO PÁNICO + EXPULSAR CLAVE</string>
+    <string name="btn_nuke_sandbox">DESTRUIR PERFIL DE TRABAJO (NUKE)</string>
+
+    <!-- Inspector de App -->
+    <string name="insp_launch">Abrir</string>
+    <string name="insp_freeze">Congelar</string>
+    <string name="insp_unfreeze">Descongelar</string>
+    <string name="insp_suspend">Pausar</string>
+    <string name="insp_unsuspend">Reanudar</string>
+    <string name="insp_clone_work">Clonar → Trabajo</string>
+    <string name="insp_clone_main">Clonar → Principal</string>
+    <string name="insp_force_stop">Forzar Detención</string>
+    <string name="insp_uninstall">Desinstalar</string>
+    <string name="insp_sec_policies">POLÍTICAS DE CONTENCIÓN</string>
+    <string name="insp_sw_autofreeze">Auto-Congelar</string>
+    <string name="insp_sw_autofreeze_desc">Congela automáticamente al apagar pantalla o por inactividad</string>
+    <string name="insp_sw_burner">App Desechable (Burner)</string>
+    <string name="insp_sw_burner_desc">Borra todos los datos de la app cada vez que se congela</string>
+    <string name="insp_sw_lock_uninstall">Proteger contra Desinstalación</string>
+    <string name="insp_sw_no_mobile">Bloquear Datos Móviles (4G/5G)</string>
+    <string name="insp_sw_cross_widget">Permitir Widgets en Inicio</string>
+    <string name="insp_sw_cross_interact">Permitir Interacción Entre Perfiles</string>
+    <string name="insp_sec_dpm">HERRAMIENTAS DEL PERFIL DE TRABAJO</string>
+    <string name="insp_btn_perms">Matriz de Permisos en Ejecución</string>
+    <string name="insp_btn_managed_cfg">Configuraciones Administradas (JSON)</string>
+    <string name="insp_sec_shell">CONTROLES DEL SISTEMA (%s)</string>
+    <string name="insp_btn_appops">AppOps y Bucket de Espera</string>
+    <string name="insp_btn_components">Gestor de Componentes (Receivers / Services)</string>
+    <string name="insp_sec_root">KERNEL Y BÓVEDA DE DATOS (ROOT)</string>
+    <string name="insp_btn_firewall">Firewall del Kernel: %s</string>
+    <string name="insp_btn_snapshots">Instantáneas de Datos (Respaldar / Restaurar)</string>
+    <string name="insp_sec_utils">UTILIDADES</string>
+    <string name="insp_btn_group">Añadir a Grupo</string>
+    <string name="insp_btn_export">Exportar APK</string>
+    <string name="insp_btn_shortcut">Acceso Directo</string>
+    <string name="insp_btn_info">Info de la App</string>
+    <string name="insp_btn_wipe">Borrar Datos</string>
+
+    <!-- Pestaña de Auditoría y Automatización -->
+    <string name="audit_automation_title">API DE AUTOMATIZACIÓN Y RESPALDO</string>
+    <string name="audit_automation_hint">Usa este token desde Termux, Tasker o ADB para automatizar congelado, grupos, portapapeles o bloqueo de pánico.</string>
+    <string name="btn_copy_adb">Copiar Comando ADB</string>
+    <string name="btn_rotate_token">Rotar Token</string>
+    <string name="btn_export_json">Exportar JSON</string>
+    <string name="btn_import_json">Importar JSON</string>
+    <string name="btn_clear_log">Limpiar</string>
+    <string name="audit_history_title">HISTORIAL DE ACTIVIDAD</string>
+    <string name="audit_empty">Aún no hay eventos registrados.</string>
+
+    <!-- Pestañas y Tarjetas de Ajustes -->
+    <string name="set_tab_auto">Automatizar</string>
+    <string name="set_tab_isolation">Aislamiento</string>
+    <string name="set_tab_lockdown">Bloqueo</string>
+
+    <string name="set_cat_autofreeze">MOTOR DE AUTO-CONGELADO</string>
+    <string name="set_af_enable">Activar Servicio Auto-Congelar</string>
+    <string name="set_af_enable_desc">Congela automáticamente apps vigiladas al bloquear la pantalla o tras inactividad</string>
+    <string name="set_af_suspend">Usar Pausa Suave en vez de Congelado Total</string>
+    <string name="set_af_suspend_desc">Mantiene íconos y widgets visibles mientras pausa la ejecución en segundo plano</string>
+    <string name="set_af_skip_fg">Omitir App en Primer Plano</string>
+    <string name="set_af_skip_fg_desc">No congelar la app abierta en pantalla al apagar el teléfono</string>
+    <string name="set_af_delay">Retraso al Apagar Pantalla</string>
+    <string name="set_af_inactivity">Tiempo de Inactividad</string>
+    <string name="set_disabled">Desactivado</string>
+
+    <string name="set_cat_shell">ACELERACIÓN SHELL (%s)</string>
+    <string name="set_silent_install">Instalar / Clonar / Desinstalar en Silencio</string>
+    <string name="set_silent_install_desc">Omite los diálogos del instalador del sistema usando %s</string>
+
+    <string name="set_cat_about">ESTADO DE LA APP Y ACCESO</string>
+    <string name="set_access_hint">Cambia entre DPM, ADB, Shizuku y Root en la pestaña Control → Acceso.</string>
+
+    <string name="set_cat_files_share">ARCHIVOS Y MATRIZ DE COMPARTICIÓN</string>
+    <string name="set_file_shuttle">Puente de Archivos (File Shuttle)</string>
+    <string name="set_file_shuttle_desc">Explora archivos del Perfil de Trabajo de forma segura en el gestor de Android</string>
+    <string name="set_block_share_work">Bloquear Compartir Principal → Trabajo</string>
+    <string name="set_block_share_work_desc">Impide que apps del Perfil Principal envíen datos al Perfil de Trabajo</string>
+    <string name="set_allow_send">Permitir Compartir Trabajo → Principal</string>
+    <string name="set_allow_send_desc">Permite compartir con ACTION_SEND hacia fuera del Perfil de Trabajo</string>
+    <string name="set_allow_browser">Abrir Enlaces Web en Navegador Principal</string>
+    <string name="set_allow_browser_desc">Redirige enlaces HTTP/HTTPS de apps de Trabajo al Perfil Principal</string>
+    <string name="set_allow_applink">Enlaces Profundos al Perfil Principal</string>
+    <string name="set_allow_applink_desc">Permite que el Perfil de Trabajo resuelva enlaces de apps del Perfil Principal</string>
+
+    <string name="set_cat_contacts_nfc">CONTACTOS Y NFC</string>
+    <string name="set_block_contacts">Bloquear Búsqueda de Contactos</string>
+    <string name="set_block_contacts_desc">Impide que el Perfil Principal busque contactos del Perfil de Trabajo</string>
+    <string name="set_block_caller_id">Bloquear Identificador de Llamadas</string>
+    <string name="set_block_caller_id_desc">Oculta contactos de Trabajo en el marcador del Perfil Principal</string>
+    <string name="set_block_bt_contacts">Bloquear Contactos por Bluetooth</string>
+    <string name="set_block_bt_contacts_desc">Impide sincronizar contactos de Trabajo vía Bluetooth</string>
+    <string name="set_payment_stub">Stub de Pago NFC</string>
+    <string name="set_payment_stub_desc">Solución para habilitar pagos sin contacto NFC dentro del Perfil de Trabajo</string>
+
+    <string name="set_cat_perms_id">PERMISOS E IDENTIDAD DEL PERFIL</string>
+    <string name="set_default_perm">Política Predeterminada de Permisos</string>
+    <string name="perm_policy_prompt">Preguntar al Usuario (Predeterminado)</string>
+    <string name="perm_policy_deny">Denegar Todo Automáticamente (Blindado)</string>
+    <string name="perm_policy_grant">Conceder Todo Automáticamente</string>
+    <string name="set_btn_ime">Teclados Permitidos (IME)</string>
+    <string name="set_btn_a11y">Servicios de Accesibilidad Permitidos</string>
+    <string name="set_btn_identity">Personalizar Nombre y Color del Perfil</string>
+
+    <string name="set_cat_restrictions">RESTRICCIONES DE BLOQUEO EN TRABAJO</string>
+    <string name="set_lock_install">Bloquear Instalación de Apps</string>
+    <string name="set_lock_uninstall">Bloquear Desinstalación de Apps</string>
+    <string name="set_lock_unknown">Bloquear Fuentes Desconocidas</string>
+    <string name="set_lock_accounts">Bloquear Cambios de Cuentas</string>
+    <string name="set_lock_autofill">Desactivar Autocompletado</string>
+    <string name="set_lock_bt">Desactivar Bluetooth en Trabajo</string>
+    <string name="set_lock_usb">Bloquear Transferencia USB</string>
+    <string name="set_lock_debug">Bloquear Funciones de Depuración</string>
+    <string name="set_lock_calls">Bloquear Llamadas Salientes y SMS</string>
+
+    <!-- Mensajes y Diálogos Comunes -->
+    <string name="toast_copied">Copiado: %s</string>
+    <string name="toast_clipboard_empty">El portapapeles principal está vacío</string>
+    <string name="toast_clipboard_sent">Enviado al portapapeles de Trabajo (se borra en 30s)</string>
+    <string name="toast_updated">Actualizado</string>
+    <string name="toast_failed">Error: %s</string>
+    <string name="toast_config_exported">¡Configuración exportada!</string>
+    <string name="toast_config_imported">¡Se importaron %d ajustes!</string>
+    <string name="toast_token_rotated">Token de automatización rotado</string>
+    <string name="toast_cmd_copied">¡Comando ADB / Termux copiado!</string>
+    <string name="toast_root_enabled">Acceso Root activado</string>
+    <string name="toast_root_locked">Root bloqueado (corte instantáneo 0ms)</string>
+    <string name="dialog_apply">Aplicar</string>
+    <string name="dialog_create">Crear</string>
+    <string name="dialog_save">Guardar</string>
+    <string name="dialog_remove">Eliminar</string>
+    <string name="dialog_restore">Restaurar</string>
+
+    <!-- Selector de Idioma y Diagnóstico de Errores -->
+    <string name="set_cat_language">IDIOMA DE LA APLICACIÓN</string>
+    <string name="set_lang_desc">Sigue el idioma del teléfono automáticamente o elige uno fijo.</string>
+    <string name="lang_auto">Auto</string>
+    <string name="lang_en">EN</string>
+    <string name="lang_pt">PT</string>
+    <string name="lang_es">ES</string>
+
+    <string name="toast_file_shuttle_ready">¡Puente de Archivos activado y sincronizado en ambos perfiles!</string>
+    <string name="file_shuttle_perm_status">Estado del permiso: Principal [%1$s] · Trabajo [%2$s]</string>
+
+    <string name="crash_badge">INFORME DE DIAGNÓSTICO</string>
+    <string name="crash_default_title">Ocurrió un error en Shelter</string>
+    <string name="crash_subtitle">El error fue interceptado limpiamente para que puedas leer o copiar el registro completo abajo.</string>
+    <string name="crash_btn_copy">Copiar Registro Completo</string>
+    <string name="crash_btn_restart">Reiniciar Shelter</string>
+    <string name="crash_btn_close">Cerrar</string>
+    <string name="crash_copied">¡Registro completo copiado al portapapeles!</string>
+    <string name="btn_view_last_crash">Ver Último Error</string>
+</resources>

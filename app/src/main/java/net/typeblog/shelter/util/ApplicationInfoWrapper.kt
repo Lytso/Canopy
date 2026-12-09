@@ -6,9 +6,19 @@ import android.os.Build
 import android.os.Parcel
 import android.os.Parcelable
 
+/**
+ * Compact Parcelable app descriptor (~180 bytes per app instead of ~6 KB for full ApplicationInfo).
+ * Eliminates Binder TransactionTooLargeException when listing 250+ Work Profile apps.
+ */
 class ApplicationInfoWrapper : Parcelable {
-    var info: ApplicationInfo
-        private set
+    val packageName: String
+    val sourceDir: String
+    val splitApks: Array<String>?
+    val flags: Int
+    val enabled: Boolean
+    val uid: Int
+    val targetSdk: Int
+
     var label: String = ""
         private set
     var isHidden: Boolean = false
@@ -25,17 +35,24 @@ class ApplicationInfoWrapper : Parcelable {
         private set
 
     constructor(info: ApplicationInfo) {
-        this.info = info
+        packageName = info.packageName
+        sourceDir = info.sourceDir ?: ""
+        splitApks = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) info.splitSourceDirs else null
+        flags = info.flags
+        enabled = info.enabled
+        uid = info.uid
+        targetSdk = info.targetSdkVersion
     }
 
-    @Suppress("DEPRECATION")
     private constructor(source: Parcel) {
-        info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            source.readParcelable(ApplicationInfo::class.java.classLoader, ApplicationInfo::class.java)!!
-        } else {
-            source.readParcelable(ApplicationInfo::class.java.classLoader)!!
-        }
-        label = source.readString() ?: info.packageName
+        packageName = source.readString() ?: ""
+        sourceDir = source.readString() ?: ""
+        splitApks = source.createStringArray()
+        flags = source.readInt()
+        enabled = source.readByte().toInt() != 0
+        uid = source.readInt()
+        targetSdk = source.readInt()
+        label = source.readString() ?: packageName
         isHidden = source.readByte().toInt() != 0
         isSuspended = source.readByte().toInt() != 0
         isUninstallBlocked = source.readByte().toInt() != 0
@@ -44,11 +61,11 @@ class ApplicationInfoWrapper : Parcelable {
         versionName = source.readString() ?: ""
     }
 
-    fun loadLabel(pm: PackageManager): ApplicationInfoWrapper {
+    fun loadLabel(pm: PackageManager, appInfo: ApplicationInfo): ApplicationInfoWrapper {
         label = try {
-            pm.getApplicationLabel(info).toString()
+            pm.getApplicationLabel(appInfo).toString()
         } catch (_: Exception) {
-            info.packageName
+            packageName
         }
         return this
     }
@@ -83,16 +100,16 @@ class ApplicationInfoWrapper : Parcelable {
         return this
     }
 
-    val packageName: String get() = info.packageName
-    val sourceDir: String get() = info.sourceDir
-    val splitApks: Array<String>? get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) info.splitSourceDirs else null
-    val enabled: Boolean get() = info.enabled
-    val isSystem: Boolean get() = (info.flags and ApplicationInfo.FLAG_SYSTEM) != 0
-    val uid: Int get() = info.uid
-    val targetSdk: Int get() = info.targetSdkVersion
+    val isSystem: Boolean get() = (flags and ApplicationInfo.FLAG_SYSTEM) != 0
 
     override fun writeToParcel(dest: Parcel, flags: Int) {
-        dest.writeParcelable(info, flags)
+        dest.writeString(packageName)
+        dest.writeString(sourceDir)
+        dest.writeStringArray(splitApks)
+        dest.writeInt(this.flags)
+        dest.writeByte(if (enabled) 1 else 0)
+        dest.writeInt(uid)
+        dest.writeInt(targetSdk)
         dest.writeString(label)
         dest.writeByte(if (isHidden) 1 else 0)
         dest.writeByte(if (isSuspended) 1 else 0)
@@ -102,7 +119,7 @@ class ApplicationInfoWrapper : Parcelable {
         dest.writeString(versionName)
     }
 
-    override fun describeContents(): Int = info.packageName.hashCode()
+    override fun describeContents(): Int = packageName.hashCode()
 
     companion object {
         @JvmField

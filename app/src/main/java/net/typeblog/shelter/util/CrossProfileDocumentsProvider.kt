@@ -31,7 +31,7 @@ class CrossProfileDocumentsProvider : DocumentsProvider() {
         val intent = Intent(DummyActivity.START_FILE_SHUTTLE).apply {
             val extra = Bundle()
             extra.putBinder("callback", object : IFileShuttleServiceCallback.Stub() {
-                override fun callback(s: IFileShuttleService) {
+                override fun callback(s: IFileShuttleService?) {
                     service = s
                     synchronized(lock) { lock.notifyAll() }
                 }
@@ -43,12 +43,12 @@ class CrossProfileDocumentsProvider : DocumentsProvider() {
             Utility.transferIntentToProfile(ctx, intent)
         } catch (_: IllegalStateException) {
             intent.action = DummyActivity.START_FILE_SHUTTLE_2
-            Utility.transferIntentToProfile(ctx, intent)
+            runCatching { Utility.transferIntentToProfile(ctx, intent) }.onFailure { return }
         }
-        ctx.startActivity(intent)
+        runCatching { ctx.startActivity(intent) }.onFailure { return }
         synchronized(lock) {
             try {
-                lock.wait(5000)
+                lock.wait(4000)
             } catch (_: InterruptedException) {
             }
         }
@@ -58,12 +58,14 @@ class CrossProfileDocumentsProvider : DocumentsProvider() {
         val s = service
         if (s == null) {
             doBindService()
+            if (service == null) doBindService() // 1 automatic retry if profile just woke up
         } else {
             try {
                 s.ping()
                 handler.removeCallbacks(releaseServiceTask)
                 handler.postDelayed(releaseServiceTask, FileShuttleService.TIMEOUT / 2)
             } catch (_: RemoteException) {
+                service = null
                 doBindService()
             }
         }

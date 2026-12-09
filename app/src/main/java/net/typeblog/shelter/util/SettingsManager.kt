@@ -76,6 +76,11 @@ class SettingsManager private constructor(private val context: Context) {
             if (enabled) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
             PackageManager.DONT_KILL_APP
         )
+        // Force Android DocumentsUI to immediately refresh roots (fixes upstream toggle-10-times bug!)
+        runCatching {
+            val rootsUri = android.provider.DocumentsContract.buildRootsUri("net.typeblog.shelter.documents")
+            context.contentResolver.notifyChange(rootsUri, null)
+        }
     }
 
     var crossProfileFileChooserEnabled: Boolean

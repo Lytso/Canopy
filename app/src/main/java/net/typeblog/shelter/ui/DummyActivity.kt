@@ -451,9 +451,16 @@ class DummyActivity : Activity() {
                 requestPermissions(arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE), REQUEST_PERMISSION_EXTERNAL_STORAGE)
             }
         } else {
-            if (Utility.checkAllFileAccessPermission() && Utility.checkSystemAlertPermission(this)) {
+            // Check both Environment and AppOps so newly-granted permissions take effect immediately
+            if (Utility.checkAllFileAccessPermission(this) && Utility.checkSystemAlertPermission(this)) {
                 doStartFileShuttle()
-            } else finish()
+            } else {
+                // Always wake waiting DocumentsProvider callback instead of letting it hang 5s
+                val callback = intent.getBundleExtra("extra")?.getBinder("callback")
+                    ?.let { IFileShuttleServiceCallback.Stub.asInterface(it) }
+                runCatching { callback?.callback(null) }
+                finish()
+            }
         }
     }
 

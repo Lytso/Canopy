@@ -123,4 +123,9 @@
 \nSe você não vê a notificação, certifique-se de que seu dispositivo não está no modo \"Não Perturbe\" e tente recuperar ela da área de notificações deslizando de cima para baixo.
 \n
 \nPara reiniciar o Shelter e começar de novo, você pode limpar os dados em Configurações do app.</string>
+    <string name="allow_cross_profile_interaction">Permitir Interação Entre Perfis</string>
+    <string name="format_minutes">%d min</string>
+    <string name="payment_stub_description">Serviço de Pagamento Fictício (NÃO USAR)</string>
+    <string name="settings_payment_stub">Stub de Pagamento NFC</string>
+    <string name="settings_payment_stub_desc">Ativa um serviço fictício de pagamento NFC no perfil principal para liberar a opção de pagamentos por aproximação nas Configurações de NFC e permitir escolher um app de pagamento do perfil de trabalho.</string>
 </resources>

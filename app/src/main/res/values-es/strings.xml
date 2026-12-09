@@ -112,4 +112,9 @@
     <string name="settings_auto_freeze_service_desc">Cuando la pantalla esta bloqueada, automáticamente suspende las aplicaciones iniciadas con \"Acceso directo a Reanudar e iniciar\".</string>
     <string name="settings_dont_freeze_foreground">Omitir aplicaciones de fondo</string>
     <string name="settings_about">Acerca de</string>
+    <string name="allow_cross_profile_interaction">Permitir Interacción Entre Perfiles</string>
+    <string name="format_minutes">%d min</string>
+    <string name="payment_stub_description">Servicio de Pago Ficticio (NO USAR)</string>
+    <string name="settings_payment_stub">Stub de Pago NFC</string>
+    <string name="settings_payment_stub_desc">Activa un servicio ficticio de pago NFC en el perfil principal para habilitar los pagos sin contacto en Ajustes de NFC y poder elegir una app de pagos dentro del perfil de trabajo.</string>
 </resources>

@@ -283,8 +283,12 @@
     <string name="set_cat_language">IDIOMA DO APLICATIVO</string>
     <string name="set_lang_desc">Segue automaticamente o idioma do sistema, ou escolha um idioma fixo.</string>
     <string name="lang_auto">Auto</string>
-    <string name="lang_en">English</string>
-    <string name="lang_pt">Português</string>
+    <string name="lang_en">EN</string>
+    <string name="lang_pt">PT</string>
+    <string name="lang_es">ES</string>
+
+    <string name="toast_file_shuttle_ready">Ponte de Arquivos ativada e sincronizada nos dois perfis!</string>
+    <string name="file_shuttle_perm_status">Status da permissão: Principal [%1$s] · Trabalho [%2$s]</string>
 
     <string name="crash_badge">DEPURAÇÃO DE ERRO</string>
     <string name="crash_default_title">Ocorreu um erro no Shelter</string>

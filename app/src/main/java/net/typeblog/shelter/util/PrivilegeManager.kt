@@ -119,14 +119,14 @@ object PrivilegeManager {
         val savedRootGranted = storage.getBoolean(PREF_ROOT_GRANTED, false)
         val savedSuPath = storage.getString(PREF_SU_PATH, "") ?: ""
 
-        // Smart initial default: if never chosen yet, pick Root if su binary exists,
-        // else Shizuku if installed, else Standard DPM.
+        // Smart initial default: never claim Root unless explicitly granted.
+        // Prefer active Shizuku/Sui first, then saved granted Root, else Standard DPM.
         val initialMode = if (savedModeStr != null) {
             DeviceAccessMode.of(savedModeStr)
         } else {
             when {
-                findSuCandidates().isNotEmpty() -> DeviceAccessMode.ROOT
-                ShizukuShell.isInstalled(ctx) -> DeviceAccessMode.SHIZUKU
+                ShizukuShell.status.value.running || ShizukuShell.isInstalled(ctx) -> DeviceAccessMode.SHIZUKU
+                savedRootGranted -> DeviceAccessMode.ROOT
                 else -> DeviceAccessMode.STANDARD
             }
         }
@@ -256,7 +256,13 @@ object PrivilegeManager {
         refreshShizukuQuick()
         when (_state.value.mode) {
             DeviceAccessMode.ROOT -> checkRootSync()
-            DeviceAccessMode.SHIZUKU -> ShizukuShell.refresh()
+            DeviceAccessMode.SHIZUKU -> {
+                ShizukuShell.refresh(forceReprobeUid = true)
+                if (ShizukuShell.status.value.ready) {
+                    runCatching { ShizukuShell.queryHelperUidSync() }
+                }
+                refreshShizukuQuick()
+            }
             DeviceAccessMode.ADB -> checkAdbSync()
             DeviceAccessMode.STANDARD -> Unit
         }

@@ -20,12 +20,16 @@ import rikka.sui.Sui
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
 /**
  * Unified Shizuku & Sui (FolkPatch / Magisk-Sui) bridge for Shelter.
- * Works natively both with the standalone Shizuku app AND with built-in Sui providers
- * like FolkPatch (me.yuki.folk) where moe.shizuku.privileged.api is NOT installed.
+ *
+ * IMPORTANT: On Sui (including FolkPatch), Shizuku.getUid() returns the daemon's UID (0)
+ * even when the user granted SHELL-only (UID 2000) to Shelter!
+ * Therefore we ALWAYS probe the REAL effective UID inside our bound ShelterShellService
+ * via TRANSACTION_PING (Process.myUid()), and NEVER assume UID 0 / Root unless confirmed.
  */
 object ShizukuShell {
     const val PACKAGE = "moe.shizuku.privileged.api"
@@ -42,11 +46,14 @@ object ShizukuShell {
         val tooOld: Boolean = false,
         val granted: Boolean = false,
         val denied: Boolean = false,
+        /** Effective UID inside ShelterShellService: 2000 = shell, 0 = root, -1 = unknown. */
         val uid: Int = -1,
+        val uidVerified: Boolean = false,
         val version: Int = 0
     ) {
         val ready: Boolean get() = running && !tooOld && granted
-        val isRootUid: Boolean get() = ready && uid == 0
+        /** ONLY true when the real UserService process itself confirmed UID 0! */
+        val isRootUid: Boolean get() = ready && uidVerified && uid == 0
         val providerLabel: String
             get() = when {
                 folkPatchInstalled && (isSui || (running && !shizukuAppInstalled)) -> "FolkPatch (Sui)"
@@ -56,11 +63,12 @@ object ShizukuShell {
                 else -> "Shizuku / Sui"
             }
         val userLabel: String
-            get() = when (uid) {
-                0 -> "root (uid 0)"
-                2000 -> "shell (uid 2000)"
-                -1 -> "unknown"
-                else -> "uid $uid"
+            get() = when {
+                uidVerified && uid == 0 -> "root (uid 0)"
+                uidVerified && uid == 2000 -> "shell (uid 2000)"
+                uidVerified && uid >= 0 -> "uid $uid"
+                uid == 2000 -> "shell (uid 2000)"
+                else -> "shell"
             }
     }
 
@@ -69,22 +77,28 @@ object ShizukuShell {
 
     private lateinit var appContext: Context
     private val bindLock = Any()
+    private val probingUid = AtomicBoolean(false)
     @Volatile private var serviceBinder: IBinder? = null
+    @Volatile private var verifiedRealUid: Int = -1
     private var connection: ServiceConnection? = null
 
     fun init(context: Context) {
         if (::appContext.isInitialized) return
         appContext = context.applicationContext
-        // Proactively handshake with built-in Sui (FolkPatch / Magisk-Sui) before checking Shizuku
         runCatching { Sui.init(appContext.packageName) }
         runCatching {
-            Shizuku.addBinderReceivedListenerSticky { refresh() }
+            Shizuku.addBinderReceivedListenerSticky {
+                verifiedRealUid = -1
+                refresh()
+            }
             Shizuku.addBinderDeadListener {
                 serviceBinder = null
+                verifiedRealUid = -1
                 refresh()
             }
             Shizuku.addRequestPermissionResultListener { requestCode, result ->
                 if (requestCode == PERMISSION_REQUEST) {
+                    verifiedRealUid = -1
                     refresh(denied = result != PackageManager.PERMISSION_GRANTED)
                 }
             }
@@ -101,9 +115,8 @@ object ShizukuShell {
             isPackageInstalled(PACKAGE, context) ||
             isPackageInstalled(FOLKPATCH_PACKAGE, context)
 
-    fun refresh(denied: Boolean? = null) {
+    fun refresh(denied: Boolean? = null, forceReprobeUid: Boolean = false) {
         if (!::appContext.isInitialized) return
-        // Retry Sui handshake if binder isn't live yet (e.g. user just toggled Sui in FolkPatch)
         var running = runCatching { Shizuku.pingBinder() }.getOrDefault(false)
         if (!running) {
             runCatching { Sui.init(appContext.packageName) }
@@ -118,6 +131,22 @@ object ShizukuShell {
             Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
         }.getOrDefault(false)
 
+        if (!granted || forceReprobeUid) {
+            if (forceReprobeUid) {
+                // Unbind cached helper so FolkPatch's latest SHELL vs ROOT toggle takes effect immediately
+                unbindHelperLocked()
+            }
+            verifiedRealUid = -1
+        }
+
+        val serverUid = if (usable) runCatching { Shizuku.getUid() }.getOrDefault(-1) else -1
+        // On Sui / FolkPatch, NEVER treat serverUid==0 as root until verifiedRealUid confirms UID 0!
+        val effectiveUid = when {
+            verifiedRealUid >= 0 -> verifiedRealUid
+            isSui || (running && !shizukuApk) -> 2000
+            else -> serverUid
+        }
+
         _status.value = Status(
             installed = running || isSui || shizukuApk || folkPatch,
             shizukuAppInstalled = shizukuApk,
@@ -127,9 +156,64 @@ object ShizukuShell {
             tooOld = tooOld,
             granted = granted,
             denied = !granted && (denied ?: _status.value.denied),
-            uid = if (usable) runCatching { Shizuku.getUid() }.getOrDefault(-1) else -1,
+            uid = effectiveUid,
+            uidVerified = verifiedRealUid >= 0,
             version = if (usable) runCatching { Shizuku.getVersion() }.getOrDefault(0) else 0
         )
+
+        if (granted && verifiedRealUid < 0) {
+            probeRealUidAsync()
+        }
+    }
+
+    /** Probes the real effective UID inside ShelterShellService without blocking the UI thread. */
+    fun probeRealUidAsync() {
+        if (!probingUid.compareAndSet(false, true)) return
+        Thread {
+            try {
+                val uid = queryHelperUidSync()
+                if (uid >= 0) {
+                    verifiedRealUid = uid
+                    val cur = _status.value
+                    _status.value = cur.copy(uid = uid, uidVerified = true)
+                    PrivilegeManager.refreshShizukuQuick()
+                }
+            } catch (_: Exception) {
+            } finally {
+                probingUid.set(false)
+            }
+        }.start()
+    }
+
+    fun queryHelperUidSync(): Int {
+        val binder = ensureHelperBinder()
+        val data = Parcel.obtain()
+        val reply = Parcel.obtain()
+        return try {
+            data.writeInterfaceToken(ShelterShellService.DESCRIPTOR)
+            binder.transact(ShelterShellService.TRANSACTION_PING, data, reply, 0)
+            reply.readException()
+            val uid = reply.readInt()
+            if (uid >= 0) {
+                verifiedRealUid = uid
+                _status.value = _status.value.copy(uid = uid, uidVerified = true)
+            }
+            uid
+        } finally {
+            data.recycle()
+            reply.recycle()
+        }
+    }
+
+    private fun unbindHelperLocked() {
+        synchronized(bindLock) {
+            val conn = connection
+            connection = null
+            serviceBinder = null
+            if (conn != null) {
+                runCatching { Shizuku.unbindUserService(serviceArgs(), conn, true) }
+            }
+        }
     }
 
     fun requestPermission(): Boolean {
@@ -156,12 +240,7 @@ object ShizukuShell {
         runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
 
-    /**
-     * Checks live binder FIRST so built-in Sui providers (FolkPatch / Magisk-Sui)
-     * NEVER fail with "Shizuku is not installed" when the standalone APK isn't present.
-     */
     fun notReadyMessage(): String? {
-        refresh()
         val s = _status.value
         return when {
             s.running && s.tooOld -> "Shizuku / Sui v11+ is required."

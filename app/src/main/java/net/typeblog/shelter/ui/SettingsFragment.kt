@@ -5,6 +5,7 @@ import android.app.admin.DevicePolicyManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.RemoteException
@@ -31,6 +32,7 @@ import net.typeblog.shelter.services.IShelterService
 import net.typeblog.shelter.util.DeviceAccessMode
 import net.typeblog.shelter.util.LocalStorageManager
 import net.typeblog.shelter.util.PrivilegeManager
+import net.typeblog.shelter.util.RootController
 import net.typeblog.shelter.util.SettingsManager
 import net.typeblog.shelter.util.Utility
 
@@ -87,6 +89,7 @@ class SettingsFragment : Fragment() {
         val initialLangBtn = when {
             currentTags.startsWith("en") -> R.id.btn_lang_en
             currentTags.startsWith("pt") -> R.id.btn_lang_pt
+            currentTags.startsWith("es") -> R.id.btn_lang_es
             else -> R.id.btn_lang_auto
         }
         langToggle.check(initialLangBtn)
@@ -95,6 +98,7 @@ class SettingsFragment : Fragment() {
             val targetTag = when (checkedId) {
                 R.id.btn_lang_en -> "en"
                 R.id.btn_lang_pt -> "pt-BR"
+                R.id.btn_lang_es -> "es"
                 else -> ""
             }
             if (AppCompatDelegate.getApplicationLocales().toLanguageTags() != targetTag) {
@@ -214,26 +218,106 @@ class SettingsFragment : Fragment() {
         if (Build.VERSION.SDK_INT == Build.VERSION_CODES.Q || am.isLowRamDevice) {
             swFileShuttle.visibility = View.GONE
         }
+        var updatingFileShuttle = false
         swFileShuttle.setOnCheckedChangeListener { btn, checked ->
+            if (updatingFileShuttle) return@setOnCheckedChangeListener
             if (!checked) {
                 manager.crossProfileFileChooserEnabled = false
                 return@setOnCheckedChangeListener
             }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                val hasFiles = ensureSpecialAccessPermission(
-                    { runCatching { (serviceWork?.hasAllFileAccessPermission() == true) && Utility.checkAllFileAccessPermission() }.getOrDefault(false) },
-                    R.string.request_storage_manager,
-                    Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION
-                )
-                if (!hasFiles) { btn.isChecked = false; return@setOnCheckedChangeListener }
-                val hasOverlay = ensureSpecialAccessPermission(
-                    { runCatching { (serviceWork?.hasSystemAlertPermission() == true) && Utility.checkSystemAlertPermission(ctx) }.getOrDefault(false) },
-                    R.string.request_system_alert,
-                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION
-                )
-                if (!hasOverlay) { btn.isChecked = false; return@setOnCheckedChangeListener }
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+                manager.crossProfileFileChooserEnabled = true
+                Toast.makeText(ctx, R.string.toast_file_shuttle_ready, Toast.LENGTH_SHORT).show()
+                return@setOnCheckedChangeListener
             }
-            manager.crossProfileFileChooserEnabled = true
+
+            fun evaluateAndPrompt(): Boolean {
+                val mainFiles = Utility.checkAllFileAccessPermission(ctx)
+                val workFiles = runCatching { serviceWork?.hasAllFileAccessPermission() == true }.getOrDefault(false)
+                val mainOverlay = Utility.checkSystemAlertPermission(ctx)
+                val workOverlay = runCatching { serviceWork?.hasSystemAlertPermission() == true }.getOrDefault(false)
+
+                if (mainFiles && workFiles && mainOverlay && workOverlay) {
+                    manager.crossProfileFileChooserEnabled = true
+                    Toast.makeText(ctx, R.string.toast_file_shuttle_ready, Toast.LENGTH_SHORT).show()
+                    return true
+                }
+
+                if (!mainFiles || !workFiles) {
+                    val statusLine = getString(
+                        R.string.file_shuttle_perm_status,
+                        if (mainFiles) "OK" else "X",
+                        if (workFiles) "OK" else "X"
+                    )
+                    AlertDialog.Builder(ctx)
+                        .setMessage("${getString(R.string.request_storage_manager)}\n\n$statusLine")
+                        .setPositiveButton(android.R.string.ok) { _, _ ->
+                            val targetIntent = if (!mainFiles) {
+                                Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:${ctx.packageName}"))
+                            } else {
+                                Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
+                            }
+                            runCatching { startActivity(targetIntent) }
+                                .onFailure { runCatching { startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) } }
+                        }
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show()
+                } else {
+                    val statusLine = getString(
+                        R.string.file_shuttle_perm_status,
+                        if (mainOverlay) "OK" else "X",
+                        if (workOverlay) "OK" else "X"
+                    )
+                    AlertDialog.Builder(ctx)
+                        .setMessage("${getString(R.string.request_system_alert)}\n\n$statusLine")
+                        .setPositiveButton(android.R.string.ok) { _, _ ->
+                            val targetIntent = if (!mainOverlay) {
+                                Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${ctx.packageName}"))
+                            } else {
+                                Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
+                            }
+                            runCatching { startActivity(targetIntent) }
+                                .onFailure { runCatching { startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)) } }
+                        }
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show()
+                }
+                return false
+            }
+
+            // Fast path: already have all 4 permissions across Main + Work
+            val alreadyFiles = Utility.checkAllFileAccessPermission(ctx) &&
+                runCatching { serviceWork?.hasAllFileAccessPermission() == true }.getOrDefault(false)
+            val alreadyOverlay = Utility.checkSystemAlertPermission(ctx) &&
+                runCatching { serviceWork?.hasSystemAlertPermission() == true }.getOrDefault(false)
+            if (alreadyFiles && alreadyOverlay) {
+                manager.crossProfileFileChooserEnabled = true
+                Toast.makeText(ctx, R.string.toast_file_shuttle_ready, Toast.LENGTH_SHORT).show()
+                return@setOnCheckedChangeListener
+            }
+
+            // Privileged fast-grant path: if Shizuku / ADB / Root is active, auto-grant all 4 AppOps in one shot
+            if (PrivilegeManager.hasShellAccess()) {
+                btn.isEnabled = false
+                Thread {
+                    RootController.grantFileShuttlePermissions(ctx.packageName)
+                    activity?.runOnUiThread {
+                        if (!isAdded) return@runOnUiThread
+                        btn.isEnabled = true
+                        if (!evaluateAndPrompt()) {
+                            updatingFileShuttle = true
+                            btn.isChecked = false
+                            updatingFileShuttle = false
+                        }
+                    }
+                }.start()
+            } else {
+                if (!evaluateAndPrompt()) {
+                    updatingFileShuttle = true
+                    btn.isChecked = false
+                    updatingFileShuttle = false
+                }
+            }
         }
 
         bindPolicySwitch(view, R.id.sw_set_block_share_work, LocalStorageManager.PREF_BLOCK_SHARE_INTO_WORK, false)

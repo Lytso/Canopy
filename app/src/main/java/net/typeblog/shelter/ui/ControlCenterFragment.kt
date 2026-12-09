@@ -150,7 +150,7 @@ class ControlCenterFragment : BaseFragment() {
             renderAccessUi()
             if (mode == DeviceAccessMode.ROOT && PrivilegeManager.state.value.rootCheck == RootCheckState.UNKNOWN) {
                 runRecheckAsync()
-            } else if (mode == DeviceAccessMode.ADB) {
+            } else if (mode == DeviceAccessMode.ADB || mode == DeviceAccessMode.SHIZUKU) {
                 runRecheckAsync()
             }
         }

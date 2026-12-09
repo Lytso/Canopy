@@ -382,6 +382,23 @@ object RootController {
         return res
     }
 
+    /**
+     * Grants both MANAGE_EXTERNAL_STORAGE and SYSTEM_ALERT_WINDOW to Shelter
+     * in BOTH User 0 (Main) and the Work Profile user in one shot via Shizuku / ADB / Root.
+     */
+    fun grantFileShuttlePermissions(pkg: String = "net.typeblog.shelter"): ShellResult {
+        val workUid = getWorkUserId()
+        val cmd = buildString {
+            append("appops set --user 0 ${q(pkg)} MANAGE_EXTERNAL_STORAGE allow; ")
+            append("appops set --user 0 ${q(pkg)} SYSTEM_ALERT_WINDOW allow; ")
+            append("appops set --user $workUid ${q(pkg)} MANAGE_EXTERNAL_STORAGE allow; ")
+            append("appops set --user $workUid ${q(pkg)} SYSTEM_ALERT_WINDOW allow")
+        }
+        val res = exec(cmd)
+        AuditLogManager.log("FILE_SHUTTLE", "U0+U$workUid", pkg, "Auto-granted File Shuttle AppOps (${res.ok})")
+        return res
+    }
+
     fun setStandbyBucket(userId: Int, pkg: String, bucket: String): ShellResult {
         val res = exec("am set-standby-bucket --user $userId ${q(pkg)} ${q(bucket)}")
         AuditLogManager.log("STANDBY", "U$userId", pkg, "Bucket -> $bucket (${res.ok})")

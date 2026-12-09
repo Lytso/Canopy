@@ -11,6 +11,8 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.RemoteException
 import android.view.LayoutInflater
 import android.view.Menu
@@ -48,6 +50,14 @@ class AppListFragment : BaseFragment() {
     private var service: IShelterService? = null
     private var isRemote = false
     private var refreshing = false
+    private var loadedOnce = false
+    private val refreshHandler = Handler(Looper.getMainLooper())
+    private val refreshTimeout = Runnable {
+        if (refreshing) {
+            refreshing = false
+            if (::swipeRefresh.isInitialized) swipeRefresh.isRefreshing = false
+        }
+    }
     private lateinit var defaultIcon: Drawable
 
     private val crossProfileWidgetProviders = HashSet<String>()
@@ -76,6 +86,14 @@ class AppListFragment : BaseFragment() {
         isRemote = requireArguments().getBoolean("is_remote")
     }
 
+    override fun onStart() {
+        super.onStart()
+        // Preload both Main & Work lists immediately so switching to Work tab is instant
+        if (!loadedOnce) {
+            refresh()
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         val lbm = LocalBroadcastManager.getInstance(requireContext())
@@ -90,6 +108,12 @@ class AppListFragment : BaseFragment() {
         val lbm = LocalBroadcastManager.getInstance(requireContext())
         lbm.unregisterReceiver(refreshReceiver)
         lbm.unregisterReceiver(searchReceiver)
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        refreshHandler.removeCallbacks(refreshTimeout)
+        refreshing = false
     }
 
     override fun onCreateView(
@@ -171,42 +195,64 @@ class AppListFragment : BaseFragment() {
             return
         }
         val act = activity as? MainActivity ?: return
+        val svc = service
+        if (svc == null || !svc.asBinder().isBinderAlive) {
+            swipeRefresh.isRefreshing = false
+            act.ensureServicesAlive()
+            return
+        }
         refreshing = true
         swipeRefresh.isRefreshing = true
+        refreshHandler.removeCallbacks(refreshTimeout)
+        refreshHandler.postDelayed(refreshTimeout, 10_000L)
 
         try {
-            service?.getApps(object : IGetAppsCallback.Stub() {
+            svc.getApps(object : IGetAppsCallback.Stub() {
                 override fun callback(apps: MutableList<ApplicationInfoWrapper>) {
-                    if (isRemote) {
-                        crossProfileWidgetProviders.clear()
-                        crossProfilePackages.clear()
-                        runCatching {
-                            service?.crossProfileWidgetProviders?.let { crossProfileWidgetProviders.addAll(it) }
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                                service?.crossProfilePackages?.let { crossProfilePackages.addAll(it) }
+                    try {
+                        if (isRemote) {
+                            crossProfileWidgetProviders.clear()
+                            crossProfilePackages.clear()
+                            runCatching {
+                                svc.crossProfileWidgetProviders?.let { crossProfileWidgetProviders.addAll(it) }
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                                    svc.crossProfilePackages?.let { crossProfilePackages.addAll(it) }
+                                }
+                            }
+                            Utility.deleteMissingApps(LocalStorageManager.PREF_AUTO_FREEZE_LIST_WORK_PROFILE, apps)
+                        }
+
+                        val storage = LocalStorageManager.getInstance()
+                        val autoKey = if (isRemote) LocalStorageManager.PREF_AUTO_FREEZE_LIST_WORK_PROFILE
+                        else LocalStorageManager.PREF_AUTO_FREEZE_LIST_MAIN_PROFILE
+                        val autoSet = storage.getStringSet(autoKey)
+                        val burnerSet = storage.getStringSet(LocalStorageManager.PREF_EPHEMERAL_BURNER_LIST)
+                        val fwRules = RootController.getSavedFirewallRules()
+
+                        refreshHandler.post {
+                            refreshHandler.removeCallbacks(refreshTimeout)
+                            refreshing = false
+                            loadedOnce = true
+                            if (::swipeRefresh.isInitialized) swipeRefresh.isRefreshing = false
+                            if (::adapter.isInitialized) {
+                                adapter.setMetadata(autoSet, burnerSet, crossProfilePackages, fwRules)
+                                adapter.setData(apps)
                             }
                         }
-                        Utility.deleteMissingApps(LocalStorageManager.PREF_AUTO_FREEZE_LIST_WORK_PROFILE, apps)
-                    }
-
-                    val storage = LocalStorageManager.getInstance()
-                    val autoKey = if (isRemote) LocalStorageManager.PREF_AUTO_FREEZE_LIST_WORK_PROFILE
-                    else LocalStorageManager.PREF_AUTO_FREEZE_LIST_MAIN_PROFILE
-                    val autoSet = storage.getStringSet(autoKey)
-                    val burnerSet = storage.getStringSet(LocalStorageManager.PREF_EPHEMERAL_BURNER_LIST)
-                    val fwRules = RootController.getSavedFirewallRules()
-
-                    runOnUiThread {
-                        swipeRefresh.isRefreshing = false
-                        adapter.setMetadata(autoSet, burnerSet, crossProfilePackages, fwRules)
-                        adapter.setData(apps)
-                        refreshing = false
+                    } catch (_: Exception) {
+                        refreshHandler.post {
+                            refreshHandler.removeCallbacks(refreshTimeout)
+                            refreshing = false
+                            if (::swipeRefresh.isInitialized) swipeRefresh.isRefreshing = false
+                        }
                     }
                 }
             }, act.showAll)
-        } catch (_: RemoteException) {
+        } catch (_: Exception) {
+            refreshHandler.removeCallbacks(refreshTimeout)
             swipeRefresh.isRefreshing = false
             refreshing = false
+            act.ensureServicesAlive()
         }
     }
 

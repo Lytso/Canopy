@@ -204,15 +204,29 @@ object Utility {
         checkSpecialAccessPermission(context, AppOpsManager.OPSTR_GET_USAGE_STATS)
 
     fun checkSystemAlertPermission(context: Context): Boolean =
-        checkSpecialAccessPermission(context, AppOpsManager.OPSTR_SYSTEM_ALERT_WINDOW)
+        (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && android.provider.Settings.canDrawOverlays(context)) ||
+            checkSpecialAccessPermission(context, AppOpsManager.OPSTR_SYSTEM_ALERT_WINDOW)
 
     @TargetApi(Build.VERSION_CODES.R)
-    fun checkAllFileAccessPermission(): Boolean = Environment.isExternalStorageManager()
+    fun checkAllFileAccessPermission(context: Context? = null): Boolean {
+        if (Environment.isExternalStorageManager()) return true
+        // Android 11 Work Profile fallback: Environment.isExternalStorageManager() can lag behind AppOps right after grant
+        if (context != null) {
+            return runCatching {
+                checkSpecialAccessPermission(context, "android:manage_external_storage")
+            }.getOrDefault(false)
+        }
+        return false
+    }
 
     @Suppress("DEPRECATION")
     fun checkSpecialAccessPermission(context: Context, name: String): Boolean {
         val appops = context.getSystemService(AppOpsManager::class.java)
-        val mode = appops.checkOpNoThrow(name, Process.myUid(), context.packageName)
+        val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            appops.unsafeCheckOpNoThrow(name, Process.myUid(), context.packageName)
+        } else {
+            appops.checkOpNoThrow(name, Process.myUid(), context.packageName)
+        }
         return mode == AppOpsManager.MODE_ALLOWED
     }
 
