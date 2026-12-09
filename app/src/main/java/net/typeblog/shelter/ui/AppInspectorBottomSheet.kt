@@ -27,13 +27,15 @@ import net.typeblog.shelter.util.ApplicationInfoWrapper
 import net.typeblog.shelter.util.FirewallMode
 import net.typeblog.shelter.util.FreezeGroupManager
 import net.typeblog.shelter.util.LocalStorageManager
+import net.typeblog.shelter.util.PrivilegeManager
 import net.typeblog.shelter.util.RootController
 import net.typeblog.shelter.util.SettingsManager
 import net.typeblog.shelter.util.SplitApkHelper
 
 /**
- * Full surgical App Inspector Bottom Sheet.
- * Replaces the bare legacy context menu with granular DPM + Root controls.
+ * Strictly capability-gated App Inspector Bottom Sheet.
+ * Only displays controls that the current profile & active access mode (DPM / ADB / Shizuku / Root)
+ * can actually execute — zero disabled clutter.
  */
 class AppInspectorBottomSheet : BottomSheetDialogFragment() {
 
@@ -58,8 +60,10 @@ class AppInspectorBottomSheet : BottomSheetDialogFragment() {
         val target = app ?: run { dismiss(); return }
         val ctx = requireContext()
         val storage = LocalStorageManager.getInstance()
-        val hasRoot = RootController.isRootAvailable()
-        val targetUserId = if (isRemote) RootController.getWorkUserId() else 0
+        val hasShell = PrivilegeManager.hasShellAccess()
+        val hasRoot = PrivilegeManager.hasRootAccess()
+        val modeLabel = PrivilegeManager.state.value.mode.label.uppercase()
+        val targetUserId = if (isRemote) (if (hasShell) RootController.getWorkUserId() else 10) else 0
 
         view.findViewById<TextView>(R.id.inspector_title).text = target.label
         val pkgView = view.findViewById<TextView>(R.id.inspector_package)
@@ -80,7 +84,7 @@ class AppInspectorBottomSheet : BottomSheetDialogFragment() {
         if (target.isSuspended) statusFlags.add("SUSPENDED")
         view.findViewById<TextView>(R.id.inspector_meta).text = statusFlags.joinToString("  •  ")
 
-        // Quick action buttons
+        // Quick action buttons — strictly hide unavailable ones!
         val btnLaunch = view.findViewById<MaterialButton>(R.id.btn_inspector_launch)
         val btnFreeze = view.findViewById<MaterialButton>(R.id.btn_inspector_freeze)
         val btnSuspend = view.findViewById<MaterialButton>(R.id.btn_inspector_suspend)
@@ -92,6 +96,11 @@ class AppInspectorBottomSheet : BottomSheetDialogFragment() {
         btnFreeze.text = if (isFrozen) "Unfreeze" else "Freeze"
         btnSuspend.text = if (target.isSuspended) "Unsuspend" else "Suspend"
         btnClone.text = if (isRemote) "Clone → Main" else "Clone → Work"
+
+        btnFreeze.visibility = if (isRemote || hasShell) View.VISIBLE else View.GONE
+        btnSuspend.visibility = if (isRemote || hasShell) View.VISIBLE else View.GONE
+        btnForceStop.visibility = if (hasShell) View.VISIBLE else View.GONE
+        btnUninstall.visibility = if (!target.isSystem || isRemote) View.VISIBLE else View.GONE
 
         btnLaunch.setOnClickListener {
             if (isRemote) {
@@ -110,7 +119,6 @@ class AppInspectorBottomSheet : BottomSheetDialogFragment() {
             dismiss()
         }
 
-        btnFreeze.isEnabled = isRemote || hasRoot
         btnFreeze.setOnClickListener {
             if (isRemote) {
                 runCatching {
@@ -119,11 +127,11 @@ class AppInspectorBottomSheet : BottomSheetDialogFragment() {
                 Toast.makeText(ctx, if (isFrozen) "Unfrozen" else "Frozen", Toast.LENGTH_SHORT).show()
                 onActionCompleted?.invoke()
                 dismiss()
-            } else if (hasRoot) {
+            } else if (hasShell) {
                 Thread {
                     val res = RootController.setAppDisabled(0, target.packageName, !isFrozen)
                     activity?.runOnUiThread {
-                        Toast.makeText(ctx, if (res.ok) "Updated (Root)" else "Failed: ${res.stderr}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(ctx, if (res.ok) "Updated ($modeLabel)" else "Failed: ${res.stderr}", Toast.LENGTH_SHORT).show()
                         onActionCompleted?.invoke()
                         dismiss()
                     }
@@ -131,14 +139,13 @@ class AppInspectorBottomSheet : BottomSheetDialogFragment() {
             }
         }
 
-        btnSuspend.isEnabled = isRemote || hasRoot
         btnSuspend.setOnClickListener {
             if (isRemote) {
                 runCatching { service?.suspendApp(target.packageName, !target.isSuspended) }
                 Toast.makeText(ctx, if (target.isSuspended) "Unsuspended" else "Suspended", Toast.LENGTH_SHORT).show()
                 onActionCompleted?.invoke()
                 dismiss()
-            } else if (hasRoot) {
+            } else if (hasShell) {
                 Thread {
                     val res = RootController.setAppSuspended(0, target.packageName, !target.isSuspended)
                     activity?.runOnUiThread {
@@ -151,24 +158,30 @@ class AppInspectorBottomSheet : BottomSheetDialogFragment() {
         }
 
         btnClone.setOnClickListener {
-            if (hasRoot && !target.isSystem) {
+            if (!target.isSystem && (hasRoot || hasShell)) {
+                val options = mutableListOf("Clone APK (Standard)")
+                val actions = mutableListOf<() -> Unit>({ onCloneRequested?.invoke(target, false) })
+                if (hasShell) {
+                    options.add("Silent Clone APK ($modeLabel)")
+                    actions.add {
+                        Thread {
+                            val dst = if (isRemote) 0 else RootController.getWorkUserId()
+                            val r = RootController.installExistingToUser(dst, target.packageName)
+                            activity?.runOnUiThread {
+                                Toast.makeText(ctx, if (r.ok) "Silent clone OK" else r.stderr, Toast.LENGTH_SHORT).show()
+                                onActionCompleted?.invoke()
+                            }
+                        }.start()
+                    }
+                }
+                if (hasRoot) {
+                    options.add("Clone APK + App Data (Root)")
+                    actions.add { onCloneRequested?.invoke(target, true) }
+                }
                 AlertDialog.Builder(ctx)
                     .setTitle("Clone ${target.label}")
-                    .setItems(arrayOf("Clone APK only", "Clone APK + App Data (Root)", "Silent Clone APK (Root)")) { _, which ->
-                        when (which) {
-                            0 -> onCloneRequested?.invoke(target, false)
-                            1 -> onCloneRequested?.invoke(target, true)
-                            2 -> {
-                                Thread {
-                                    val dst = if (isRemote) 0 else RootController.getWorkUserId()
-                                    val r = RootController.installExistingToUser(dst, target.packageName)
-                                    activity?.runOnUiThread {
-                                        Toast.makeText(ctx, if (r.ok) "Silent clone OK" else r.stderr, Toast.LENGTH_SHORT).show()
-                                        onActionCompleted?.invoke()
-                                    }
-                                }.start()
-                            }
-                        }
+                    .setItems(options.toTypedArray()) { _, which ->
+                        actions[which].invoke()
                         dismiss()
                     }
                     .show()
@@ -178,7 +191,6 @@ class AppInspectorBottomSheet : BottomSheetDialogFragment() {
             }
         }
 
-        btnForceStop.isEnabled = hasRoot
         btnForceStop.setOnClickListener {
             Thread {
                 val res = RootController.forceStop(targetUserId, target.packageName)
@@ -189,19 +201,31 @@ class AppInspectorBottomSheet : BottomSheetDialogFragment() {
             }.start()
         }
 
-        btnUninstall.isEnabled = !target.isSystem || isRemote
         btnUninstall.setOnClickListener {
             onUninstallRequested?.invoke(target)
             dismiss()
         }
 
-        // Granular switches
+        // Containment Policies Section (strictly hide switches not applicable)
+        val sectionPolicies = view.findViewById<View>(R.id.section_policies)
         val swAutoFreeze = view.findViewById<SwitchMaterial>(R.id.sw_inspector_autofreeze)
         val swBurner = view.findViewById<SwitchMaterial>(R.id.sw_inspector_burner)
         val swUninstallBlock = view.findViewById<SwitchMaterial>(R.id.sw_inspector_uninstall_block)
         val swMeteredBlock = view.findViewById<SwitchMaterial>(R.id.sw_inspector_metered_block)
         val swCrossWidget = view.findViewById<SwitchMaterial>(R.id.sw_inspector_cross_widget)
         val swCrossInteract = view.findViewById<SwitchMaterial>(R.id.sw_inspector_cross_interact)
+
+        val showAutoFreeze = isRemote || hasShell
+        val showMetered = isRemote && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+        val showCrossInteract = isRemote && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+
+        swAutoFreeze.visibility = if (showAutoFreeze) View.VISIBLE else View.GONE
+        swBurner.visibility = if (isRemote) View.VISIBLE else View.GONE
+        swUninstallBlock.visibility = if (isRemote) View.VISIBLE else View.GONE
+        swMeteredBlock.visibility = if (showMetered) View.VISIBLE else View.GONE
+        swCrossWidget.visibility = if (isRemote) View.VISIBLE else View.GONE
+        swCrossInteract.visibility = if (showCrossInteract) View.VISIBLE else View.GONE
+        sectionPolicies.visibility = if (showAutoFreeze || isRemote) View.VISIBLE else View.GONE
 
         val autoFreezeKey = if (isRemote) LocalStorageManager.PREF_AUTO_FREEZE_LIST_WORK_PROFILE
         else LocalStorageManager.PREF_AUTO_FREEZE_LIST_MAIN_PROFILE
@@ -213,7 +237,6 @@ class AppInspectorBottomSheet : BottomSheetDialogFragment() {
             onActionCompleted?.invoke()
         }
 
-        swBurner.isEnabled = isRemote
         swBurner.isChecked = storage.stringListContains(LocalStorageManager.PREF_EPHEMERAL_BURNER_LIST, target.packageName)
         swBurner.setOnCheckedChangeListener { _, checked ->
             if (checked) storage.appendStringList(LocalStorageManager.PREF_EPHEMERAL_BURNER_LIST, target.packageName)
@@ -222,28 +245,24 @@ class AppInspectorBottomSheet : BottomSheetDialogFragment() {
             onActionCompleted?.invoke()
         }
 
-        swUninstallBlock.isEnabled = isRemote
         swUninstallBlock.isChecked = target.isUninstallBlocked
         swUninstallBlock.setOnCheckedChangeListener { _, checked ->
             runCatching { service?.setUninstallBlocked(target.packageName, checked) }
             onActionCompleted?.invoke()
         }
 
-        swMeteredBlock.isEnabled = isRemote && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
         swMeteredBlock.isChecked = target.isMeteredDataDisabled
         swMeteredBlock.setOnCheckedChangeListener { _, checked ->
             runCatching { service?.setMeteredDataDisabled(target.packageName, checked) }
             onActionCompleted?.invoke()
         }
 
-        swCrossWidget.isEnabled = isRemote
         swCrossWidget.isChecked = isCrossProfileWidget
         swCrossWidget.setOnCheckedChangeListener { _, checked ->
             runCatching { service?.setCrossProfileWidgetProviderEnabled(target.packageName, checked) }
             onActionCompleted?.invoke()
         }
 
-        swCrossInteract.isEnabled = isRemote && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
         swCrossInteract.isChecked = isCrossProfilePackage
         swCrossInteract.setOnCheckedChangeListener { _, checked ->
             runCatching {
@@ -254,44 +273,44 @@ class AppInspectorBottomSheet : BottomSheetDialogFragment() {
             onActionCompleted?.invoke()
         }
 
-        // Deep inspection tools
+        // Section 1: DPM Profile Owner Tools (Work Profile only)
+        val sectionDpm = view.findViewById<View>(R.id.section_dpm_tools)
+        sectionDpm.visibility = if (isRemote) View.VISIBLE else View.GONE
+        view.findViewById<MaterialButton>(R.id.btn_tool_permissions).setOnClickListener {
+            showPermissionsMatrixDialog(target)
+        }
+        view.findViewById<MaterialButton>(R.id.btn_tool_managed_cfg).setOnClickListener {
+            showManagedConfigDialog(target)
+        }
+
+        // Section 2: Shell / Shizuku / ADB Tools (ONLY visible if hasShell)
+        val sectionShell = view.findViewById<View>(R.id.section_shell_tools)
+        sectionShell.visibility = if (hasShell) View.VISIBLE else View.GONE
+        view.findViewById<TextView>(R.id.tv_shell_tools_header).text = "DEEP SYSTEM CONTROLS [$modeLabel]"
+        view.findViewById<MaterialButton>(R.id.btn_tool_appops).setOnClickListener {
+            showAppOpsDialog(targetUserId, target)
+        }
+        view.findViewById<MaterialButton>(R.id.btn_tool_components).setOnClickListener {
+            showComponentsDialog(targetUserId, target)
+        }
+
+        // Section 3: Kernel Root Tools (ONLY visible if hasRoot)
+        val sectionRoot = view.findViewById<View>(R.id.section_root_tools)
+        sectionRoot.visibility = if (hasRoot) View.VISIBLE else View.GONE
         view.findViewById<MaterialButton>(R.id.btn_tool_firewall).apply {
-            val rules = RootController.getSavedFirewallRules()
-            val cur = rules[target.uid] ?: FirewallMode.ALLOW
-            text = "Firewall: ${cur.name}"
-            isEnabled = hasRoot
+            val cur = RootController.getSavedFirewallRules()[target.uid] ?: FirewallMode.ALLOW
+            text = "Kernel Firewall: ${cur.name}"
             setOnClickListener { showFirewallDialog(target) }
         }
-
-        view.findViewById<MaterialButton>(R.id.btn_tool_permissions).apply {
-            isEnabled = isRemote
-            setOnClickListener { showPermissionsMatrixDialog(target) }
+        view.findViewById<MaterialButton>(R.id.btn_tool_snapshots).setOnClickListener {
+            showSnapshotsDialog(targetUserId, target)
         }
 
-        view.findViewById<MaterialButton>(R.id.btn_tool_appops).apply {
-            isEnabled = hasRoot
-            setOnClickListener { showAppOpsDialog(targetUserId, target) }
+        // Utilities row
+        view.findViewById<MaterialButton>(R.id.btn_tool_add_group).apply {
+            visibility = if (isRemote) View.VISIBLE else View.GONE
+            setOnClickListener { showAddToGroupDialog(target) }
         }
-
-        view.findViewById<MaterialButton>(R.id.btn_tool_components).apply {
-            isEnabled = hasRoot
-            setOnClickListener { showComponentsDialog(targetUserId, target) }
-        }
-
-        view.findViewById<MaterialButton>(R.id.btn_tool_managed_cfg).apply {
-            isEnabled = isRemote
-            setOnClickListener { showManagedConfigDialog(target) }
-        }
-
-        view.findViewById<MaterialButton>(R.id.btn_tool_snapshots).apply {
-            isEnabled = hasRoot
-            setOnClickListener { showSnapshotsDialog(targetUserId, target) }
-        }
-
-        view.findViewById<MaterialButton>(R.id.btn_tool_add_group).setOnClickListener {
-            showAddToGroupDialog(target)
-        }
-
         view.findViewById<MaterialButton>(R.id.btn_tool_export_apk).setOnClickListener {
             Thread {
                 val out = SplitApkHelper.exportInstalledApp(target)
@@ -304,48 +323,54 @@ class AppInspectorBottomSheet : BottomSheetDialogFragment() {
                 }
             }.start()
         }
-
-        view.findViewById<MaterialButton>(R.id.btn_tool_wipe_data).setOnClickListener {
-            AlertDialog.Builder(ctx)
-                .setTitle("Clear Data / Cache")
-                .setItems(arrayOf("Clear Cache (Root)", "WIPE ALL APP DATA")) { _, which ->
-                    if (which == 0 && hasRoot) {
+        view.findViewById<MaterialButton>(R.id.btn_tool_shortcut).apply {
+            visibility = if (isRemote) View.VISIBLE else View.GONE
+            setOnClickListener {
+                onShortcutRequested?.invoke(target)
+                dismiss()
+            }
+        }
+        view.findViewById<MaterialButton>(R.id.btn_tool_app_info).setOnClickListener {
+            val i = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                data = Uri.fromParts("package", target.packageName, null)
+            }
+            runCatching { startActivity(i) }
+        }
+        view.findViewById<MaterialButton>(R.id.btn_tool_wipe_data).apply {
+            visibility = if (isRemote || hasShell) View.VISIBLE else View.GONE
+            setOnClickListener {
+                val opts = mutableListOf<String>()
+                val acts = mutableListOf<() -> Unit>()
+                if (hasRoot) {
+                    opts.add("Clear Cache (Root)")
+                    acts.add {
                         Thread {
                             val r = RootController.clearAppCache(targetUserId, target.packageName)
                             activity?.runOnUiThread {
                                 Toast.makeText(ctx, if (r.ok) "Cache cleared" else r.stderr, Toast.LENGTH_SHORT).show()
                             }
                         }.start()
-                    } else if (which == 1) {
-                        if (isRemote) {
-                            runCatching { service?.clearAppUserData(target.packageName) }
-                            Toast.makeText(ctx, "Data wipe requested via DPM", Toast.LENGTH_SHORT).show()
-                        } else if (hasRoot) {
-                            Thread {
-                                val r = RootController.clearAppData(0, target.packageName)
-                                activity?.runOnUiThread {
-                                    Toast.makeText(ctx, if (r.ok) "Data wiped" else r.stderr, Toast.LENGTH_SHORT).show()
-                                }
-                            }.start()
-                        }
                     }
                 }
-                .show()
-        }
-
-        view.findViewById<MaterialButton>(R.id.btn_tool_shortcut).apply {
-            isEnabled = isRemote
-            setOnClickListener {
-                onShortcutRequested?.invoke(target)
-                dismiss()
+                opts.add("WIPE ALL APP DATA")
+                acts.add {
+                    if (isRemote) {
+                        runCatching { service?.clearAppUserData(target.packageName) }
+                        Toast.makeText(ctx, "Data wipe requested via DPM", Toast.LENGTH_SHORT).show()
+                    } else if (hasShell) {
+                        Thread {
+                            val r = RootController.clearAppData(0, target.packageName)
+                            activity?.runOnUiThread {
+                                Toast.makeText(ctx, if (r.ok) "Data wiped" else r.stderr, Toast.LENGTH_SHORT).show()
+                            }
+                        }.start()
+                    }
+                }
+                AlertDialog.Builder(ctx)
+                    .setTitle("Clear Data / Cache")
+                    .setItems(opts.toTypedArray()) { _, idx -> acts[idx].invoke() }
+                    .show()
             }
-        }
-
-        view.findViewById<MaterialButton>(R.id.btn_tool_app_info).setOnClickListener {
-            val i = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                data = Uri.fromParts("package", target.packageName, null)
-            }
-            runCatching { startActivity(i) }
         }
     }
 
@@ -523,7 +548,7 @@ class AppInspectorBottomSheet : BottomSheetDialogFragment() {
                             val path = snaps[idx - 1]
                             AlertDialog.Builder(ctx)
                                 .setTitle("Restore Snapshot?")
-                                .setMessage("This will overwrite current data of ${target.label} with:\n${path.substringAfterLast('/')}")
+                                .setMessage("Overwrite current data of ${target.label} with:\n${path.substringAfterLast('/')}")
                                 .setPositiveButton("Restore") { _, _ ->
                                     Thread {
                                         val r = RootController.restoreSnapshot(userId, target.packageName, path)

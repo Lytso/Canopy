@@ -9,3 +9,5 @@
 -keep class net.typeblog.shelter.ui.SettingsFragment { *; }
 -keep class net.typeblog.shelter.receivers.** { *; }
 -keep class net.typeblog.shelter.tiles.** { *; }
+-keep class net.typeblog.shelter.util.ShelterShellService { *; }
+-keep class rikka.shizuku.** { *; }

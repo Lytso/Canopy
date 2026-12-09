@@ -32,6 +32,7 @@ import net.typeblog.shelter.services.IShelterService
 import net.typeblog.shelter.services.IStartActivityProxy
 import net.typeblog.shelter.services.KillerService
 import net.typeblog.shelter.util.LocalStorageManager
+import net.typeblog.shelter.util.PrivilegeManager
 import net.typeblog.shelter.util.RootController
 import net.typeblog.shelter.util.SettingsManager
 import net.typeblog.shelter.util.SplitApkHelper
@@ -91,9 +92,10 @@ class MainActivity : AppCompatActivity() {
             }
             else -> {
                 SettingsManager.getInstance().applyAll()
-                // Warm up root detection & restore kernel firewall rules asynchronously
+                // Warm up selected privilege backend without unwanted su prompts
                 Thread {
-                    if (RootController.isRootAvailable()) {
+                    PrivilegeManager.recheckCurrentMode()
+                    if (PrivilegeManager.hasRootAccess()) {
                         RootController.applyAllFirewallRules()
                     }
                 }.start()
@@ -357,11 +359,12 @@ class MainActivity : AppCompatActivity() {
     private fun onApkSelected(uri: Uri?) {
         if (uri == null) return
         val fileName = resolveDisplayName(uri)
-        val silentRoot = storage.getBoolean(LocalStorageManager.PREF_ROOT_SILENT_INSTALL, false) &&
-            RootController.isRootAvailable()
+        val silentShell = storage.getBoolean(LocalStorageManager.PREF_ROOT_SILENT_INSTALL, false) &&
+            PrivilegeManager.hasShellAccess()
 
-        if (silentRoot) {
-            Toast.makeText(this, "Installing $fileName silently (Root)...", Toast.LENGTH_SHORT).show()
+        if (silentShell) {
+            val label = PrivilegeManager.state.value.mode.label
+            Toast.makeText(this, "Installing $fileName silently ($label)...", Toast.LENGTH_SHORT).show()
             Thread {
                 val staged = SplitApkHelper.extractBundleToCache(this, uri, fileName)
                 val workId = RootController.getWorkUserId()

@@ -58,47 +58,17 @@ object RootController {
     private const val FW_CHAIN = "LYTSO_SHELTER_FW"
     private const val SNAPSHOT_DIR = "/sdcard/ShelterBackups"
 
-    @Volatile
-    private var cachedRoot: Boolean? = null
-
     fun isRootAvailable(forceRecheck: Boolean = false): Boolean {
-        if (!forceRecheck && cachedRoot != null) return cachedRoot!!
-        val res = exec("id -u", timeoutSec = 4)
-        val ok = res.ok && res.stdout.trim() == "0"
-        cachedRoot = ok
-        return ok
+        if (forceRecheck && PrivilegeManager.state.value.mode == DeviceAccessMode.ROOT) {
+            PrivilegeManager.checkRootSync()
+        }
+        return PrivilegeManager.hasRootAccess()
     }
 
-    fun exec(cmd: String, timeoutSec: Long = 15): ShellResult {
-        return try {
-            val pb = ProcessBuilder("su", "-c", cmd)
-            val proc = pb.start()
-            val stdout = StringBuilder()
-            val stderr = StringBuilder()
-            val outThread = Thread {
-                BufferedReader(InputStreamReader(proc.inputStream)).useLines { lines ->
-                    lines.forEach { stdout.append(it).append('\n') }
-                }
-            }
-            val errThread = Thread {
-                BufferedReader(InputStreamReader(proc.errorStream)).useLines { lines ->
-                    lines.forEach { stderr.append(it).append('\n') }
-                }
-            }
-            outThread.start()
-            errThread.start()
-            val finished = proc.waitFor(timeoutSec, TimeUnit.SECONDS)
-            if (!finished) {
-                proc.destroyForcibly()
-                return ShellResult(-1, stdout.toString(), "timeout")
-            }
-            outThread.join(1000)
-            errThread.join(1000)
-            ShellResult(proc.exitValue(), stdout.toString().trim(), stderr.toString().trim())
-        } catch (e: Exception) {
-            ShellResult(-1, "", e.message ?: "exec_error")
-        }
-    }
+    fun isShellAvailable(): Boolean = PrivilegeManager.hasShellAccess()
+
+    fun exec(cmd: String, timeoutSec: Long = 15, requireRoot: Boolean = false): ShellResult =
+        PrivilegeManager.exec(cmd, timeoutSec, requireRoot)
 
     private fun q(s: String): String = "'" + s.replace("'", "'\\''") + "'"
 
@@ -247,7 +217,7 @@ object RootController {
                 echo "missing_data_dir" >&2; exit 2
             fi
         """.trimIndent()
-        val res = exec(cmd, timeoutSec = 60)
+        val res = exec(cmd, timeoutSec = 60, requireRoot = true)
         AuditLogManager.log("CLONE_DATA", "U$srcUserId->U$dstUserId", pkg, "Data cloned: ${res.ok}")
         return res
     }
@@ -259,7 +229,7 @@ object RootController {
         val outPath = "$SNAPSHOT_DIR/${pkg}_u${userId}_${ts}${suffix}.tar.gz"
         val srcDir = "/data/user/$userId/$pkg"
         val cmd = "mkdir -p ${q(SNAPSHOT_DIR)} && tar -czf ${q(outPath)} -C ${q(srcDir)} ."
-        val res = exec(cmd, timeoutSec = 60)
+        val res = exec(cmd, timeoutSec = 60, requireRoot = true)
         AuditLogManager.log("SNAPSHOT", "U$userId", pkg, "Backup -> $outPath (${res.ok})")
         return if (res.ok) ShellResult(0, outPath, "") else res
     }
@@ -279,7 +249,7 @@ object RootController {
             chown -R $uid:$uid ${q(dstDir)} &&
             restorecon -R ${q(dstDir)}
         """.trimIndent()
-        val res = exec(cmd, timeoutSec = 60)
+        val res = exec(cmd, timeoutSec = 60, requireRoot = true)
         AuditLogManager.log("SNAPSHOT", "U$userId", pkg, "Restored $snapshotPath (${res.ok})")
         return res
     }
@@ -367,7 +337,7 @@ object RootController {
                 }
             }
         }
-        return exec(sb.toString(), timeoutSec = 20)
+        return exec(sb.toString(), timeoutSec = 20, requireRoot = true)
     }
 
     // ==================== AppOps & Standby Buckets ====================

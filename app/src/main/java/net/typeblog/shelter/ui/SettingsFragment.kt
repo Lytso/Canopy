@@ -23,8 +23,9 @@ import androidx.preference.PreferenceFragmentCompat
 import net.typeblog.shelter.BuildConfig
 import net.typeblog.shelter.R
 import net.typeblog.shelter.services.IShelterService
+import net.typeblog.shelter.util.DeviceAccessMode
 import net.typeblog.shelter.util.LocalStorageManager
-import net.typeblog.shelter.util.RootController
+import net.typeblog.shelter.util.PrivilegeManager
 import net.typeblog.shelter.util.SettingsManager
 import net.typeblog.shelter.util.Utility
 
@@ -83,11 +84,21 @@ class SettingsFragment : PreferenceFragmentCompat(), Preference.OnPreferenceChan
         val extras = requireActivity().intent.getParcelableExtra<Bundle>("extras")
         serviceWork = extras?.getBinder("profile_service")?.let { IShelterService.Stub.asInterface(it) }
 
+        val snap = PrivilegeManager.state.value
         findPreference<Preference>("settings_version")?.summary =
             "${BuildConfig.VERSION_NAME} (Kotlin • Lytso)"
-        findPreference<Preference>("settings_root_status")?.summary =
-            if (RootController.isRootAvailable()) "Root (su) ACTIVE — God Mode enabled"
-            else "Standard Profile Owner Mode (no root detected)"
+        findPreference<Preference>("settings_root_status")?.apply {
+            summary = when (snap.mode) {
+                DeviceAccessMode.ROOT -> "Root (${snap.badgeLabel}) · ${snap.suPath.ifBlank { "su" }}"
+                DeviceAccessMode.SHIZUKU -> "Shizuku (${snap.badgeLabel}) · ${snap.shizukuStatus.userLabel}"
+                DeviceAccessMode.ADB -> "ADB (${snap.badgeLabel})"
+                DeviceAccessMode.STANDARD -> "DPM Only (Profile Owner)"
+            }
+            setOnPreferenceClickListener {
+                Toast.makeText(requireContext(), "Switch modes in Control → Access tab", Toast.LENGTH_SHORT).show()
+                true
+            }
+        }
 
         // Bind all synced boolean DPM policies
         booleanPolicyPrefs.forEach { (prefKey, pair) ->
@@ -113,8 +124,10 @@ class SettingsFragment : PreferenceFragmentCompat(), Preference.OnPreferenceChan
         }
 
         findPreference<CheckBoxPreference>("settings_root_silent_install")?.apply {
+            val hasShell = PrivilegeManager.hasShellAccess()
+            isVisible = hasShell
             isChecked = storage.getBoolean(LocalStorageManager.PREF_ROOT_SILENT_INSTALL, false)
-            isEnabled = RootController.isRootAvailable()
+            title = "Silent Install / Clone / Uninstall (${snap.mode.label})"
             onPreferenceChangeListener = this@SettingsFragment
         }
 

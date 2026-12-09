@@ -38,6 +38,7 @@ import net.typeblog.shelter.util.ApplicationInfoWrapper
 import net.typeblog.shelter.util.FirewallMode
 import net.typeblog.shelter.util.FreezeGroupManager
 import net.typeblog.shelter.util.LocalStorageManager
+import net.typeblog.shelter.util.PrivilegeManager
 import net.typeblog.shelter.util.RootController
 import net.typeblog.shelter.util.SettingsManager
 import net.typeblog.shelter.util.Utility
@@ -80,6 +81,7 @@ class AppListFragment : BaseFragment() {
         val lbm = LocalBroadcastManager.getInstance(requireContext())
         lbm.registerReceiver(refreshReceiver, IntentFilter(BROADCAST_REFRESH))
         lbm.registerReceiver(searchReceiver, IntentFilter(MainActivity.BROADCAST_SEARCH_FILTER_CHANGED))
+        view?.let { updateCapabilityChips(it) }
         refresh()
     }
 
@@ -136,6 +138,8 @@ class AppListFragment : BaseFragment() {
             }
         }
 
+        updateCapabilityChips(view)
+
         sortChip?.setOnClickListener {
             val modes = AppSortMode.values()
             val next = modes[(adapter.getSortMode().ordinal + 1) % modes.size]
@@ -146,6 +150,16 @@ class AppListFragment : BaseFragment() {
                 AppSortMode.TARGET_SDK_DESC -> "Sort: SDK"
             }
         }
+    }
+
+    private fun updateCapabilityChips(rootView: View) {
+        val hasShell = PrivilegeManager.hasShellAccess()
+        val hasRoot = PrivilegeManager.hasRootAccess()
+        rootView.findViewById<Chip>(R.id.chip_filter_burner)?.visibility = if (isRemote) View.VISIBLE else View.GONE
+        rootView.findViewById<Chip>(R.id.chip_filter_autofreeze)?.visibility = if (isRemote || hasShell) View.VISIBLE else View.GONE
+        rootView.findViewById<Chip>(R.id.chip_filter_frozen)?.visibility = if (isRemote || hasShell) View.VISIBLE else View.GONE
+        rootView.findViewById<Chip>(R.id.chip_filter_suspended)?.visibility = if (isRemote || hasShell) View.VISIBLE else View.GONE
+        rootView.findViewById<Chip>(R.id.chip_filter_nonet)?.visibility = if (isRemote || hasRoot) View.VISIBLE else View.GONE
     }
 
     fun refresh() {
@@ -243,27 +257,31 @@ class AppListFragment : BaseFragment() {
     }
 
     private fun createMultiSelectActionMode(): Boolean {
-        val hasRoot = RootController.isRootAvailable()
+        val hasShell = PrivilegeManager.hasShellAccess()
+        val hasRoot = PrivilegeManager.hasRootAccess()
+        val modeLabel = PrivilegeManager.state.value.mode.label
         actionMode = (requireActivity() as AppCompatActivity).startSupportActionMode(object : ActionMode.Callback {
             override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
-                if (isRemote || hasRoot) {
+                if (isRemote || hasShell) {
                     menu.add(Menu.NONE, BATCH_FREEZE, 1, "Freeze Selected")
                     menu.add(Menu.NONE, BATCH_UNFREEZE, 2, "Unfreeze Selected")
                     menu.add(Menu.NONE, BATCH_SUSPEND, 3, "Suspend Selected")
                     menu.add(Menu.NONE, BATCH_UNSUSPEND, 4, "Unsuspend Selected")
+                    menu.add(Menu.NONE, BATCH_TOGGLE_AUTOFREEZE, 5, "Toggle Auto-Freeze")
                 }
-                menu.add(Menu.NONE, BATCH_TOGGLE_AUTOFREEZE, 5, "Toggle Auto-Freeze")
-                menu.add(Menu.NONE, BATCH_ADD_GROUP, 6, "Save as Freeze Group")
                 if (isRemote) {
+                    menu.add(Menu.NONE, BATCH_ADD_GROUP, 6, "Save as Freeze Group")
                     menu.add(Menu.NONE, BATCH_SHORTCUT, 7, R.string.create_unfreeze_shortcut)
                 }
-                if (hasRoot) {
-                    menu.add(Menu.NONE, BATCH_FORCE_STOP, 8, "Force Stop All (Root)")
-                    menu.add(Menu.NONE, BATCH_BLOCK_NET, 9, "Block Network All (Root)")
-                    menu.add(Menu.NONE, BATCH_CLONE_SILENT, 10, "Silent Clone All (Root)")
-                    menu.add(Menu.NONE, BATCH_UNINSTALL_SILENT, 11, "Silent Uninstall All (Root)")
+                if (hasShell) {
+                    menu.add(Menu.NONE, BATCH_FORCE_STOP, 8, "Force Stop All ($modeLabel)")
+                    menu.add(Menu.NONE, BATCH_CLONE_SILENT, 10, "Silent Clone All ($modeLabel)")
+                    menu.add(Menu.NONE, BATCH_UNINSTALL_SILENT, 11, "Silent Uninstall All ($modeLabel)")
                 }
-                return true
+                if (hasRoot) {
+                    menu.add(Menu.NONE, BATCH_BLOCK_NET, 9, "Block Network All (Root Firewall)")
+                }
+                return menu.size() > 0
             }
 
             override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean {
@@ -386,9 +404,9 @@ class AppListFragment : BaseFragment() {
 
     private fun installOrUninstall(app: ApplicationInfoWrapper, isInstall: Boolean) {
         val storage = LocalStorageManager.getInstance()
-        val silentRoot = storage.getBoolean(LocalStorageManager.PREF_ROOT_SILENT_INSTALL, false) &&
-            RootController.isRootAvailable()
-        if (silentRoot && !app.isSystem) {
+        val silentShell = storage.getBoolean(LocalStorageManager.PREF_ROOT_SILENT_INSTALL, false) &&
+            PrivilegeManager.hasShellAccess()
+        if (silentShell && !app.isSystem) {
             Thread {
                 val res = if (isInstall) {
                     val dst = if (isRemote) 0 else RootController.getWorkUserId()

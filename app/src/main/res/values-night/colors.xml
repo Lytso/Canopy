@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- True AMOLED Black theme tuned for pOLED panels -->
+    <!-- True AMOLED Black theme matching LytsoCoder aesthetic -->
     <color name="colorPrimary">#000000</color>
-    <color name="colorSurfaceCard">#0D1214</color>
+    <color name="colorSurfaceCard">#0B0E11</color>
+    <color name="colorCardBorder">#261C28</color>
     <color name="colorAccent">#00E5B0</color>
     <color name="colorDanger">#FF4D6D</color>
+    <color name="colorSuccess">#10B981</color>
+    <color name="colorWarning">#F59E0B</color>
     <color name="colorAccentSetupWizard">#00E5B0</color>
-    <color name="colorNavigationBar">#080C0E</color>
+    <color name="colorNavigationBar">#07090B</color>
     <color name="colorNavigationIconTint">#7A8B8E</color>
     <color name="colorNavigationIconTintSelected">#00E5B0</color>
     <color name="colorTextPrimary">#F0F7F6</color>

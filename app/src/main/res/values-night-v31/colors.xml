@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Keep True AMOLED Black on Android 12+ dark mode while preserving dynamic accent -->
     <color name="colorPrimary">#000000</color>
-    <color name="colorSurfaceCard">#0D1214</color>
+    <color name="colorSurfaceCard">#0B0E11</color>
+    <color name="colorCardBorder">#261C28</color>
     <color name="colorAccent">@android:color/system_accent1_300</color>
-    <color name="colorNavigationBar">#080C0E</color>
+    <color name="colorNavigationBar">#07090B</color>
     <color name="colorAccentSetupWizard">@android:color/system_accent1_300</color>
     <color name="disabledAppBackground">#0D1D1A</color>
     <color name="selectedAppBackground">#102925</color>

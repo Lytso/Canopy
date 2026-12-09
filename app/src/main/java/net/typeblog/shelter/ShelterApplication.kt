@@ -7,6 +7,7 @@ import android.content.ServiceConnection
 import net.typeblog.shelter.services.FileShuttleService
 import net.typeblog.shelter.services.ShelterService
 import net.typeblog.shelter.util.LocalStorageManager
+import net.typeblog.shelter.util.PrivilegeManager
 import net.typeblog.shelter.util.SettingsManager
 
 class ShelterApplication : Application() {
@@ -17,6 +18,7 @@ class ShelterApplication : Application() {
         super.onCreate()
         LocalStorageManager.initialize(this)
         SettingsManager.initialize(this)
+        PrivilegeManager.init(this)
     }
 
     fun bindShelterService(conn: ServiceConnection, foreground: Boolean) {
