@@ -26,6 +26,7 @@ import net.typeblog.shelter.services.IFileShuttleService
 import net.typeblog.shelter.services.IFileShuttleServiceCallback
 import net.typeblog.shelter.util.AuditLogManager
 import net.typeblog.shelter.util.AuthenticationUtility
+import net.typeblog.shelter.util.CrashHandler
 import net.typeblog.shelter.util.FileProviderProxy
 import net.typeblog.shelter.util.InstallationProgressListener
 import net.typeblog.shelter.util.LocalStorageManager
@@ -202,18 +203,26 @@ class DummyActivity : Activity() {
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q || SplitApkHelper.isArchiveBundle(fileName)) {
             try {
+                if (isProfileOwner) PolicyController.temporarilyUnlockInstall(this)
                 actionInstallPackageSession(uri, fileName, intent.getStringArrayExtra("split_apks"))
-            } catch (_: IOException) {
+            } catch (t: Throwable) {
+                CrashHandler.showNonFatalError(this, "Clone / Install Error", t)
                 appInstallFinished(RESULT_CANCELED)
             }
         } else {
-            val installIntent = Intent(Intent.ACTION_INSTALL_PACKAGE, uri).apply {
-                putExtra(Intent.EXTRA_INSTALLER_PACKAGE_NAME, packageName)
-                putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true)
-                putExtra(Intent.EXTRA_RETURN_RESULT, true)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            try {
+                if (isProfileOwner) PolicyController.temporarilyUnlockInstall(this)
+                val installIntent = Intent(Intent.ACTION_INSTALL_PACKAGE, uri).apply {
+                    putExtra(Intent.EXTRA_INSTALLER_PACKAGE_NAME, packageName)
+                    putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true)
+                    putExtra(Intent.EXTRA_RETURN_RESULT, true)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                startActivityForResult(installIntent, REQUEST_INSTALL_PACKAGE)
+            } catch (t: Throwable) {
+                CrashHandler.showNonFatalError(this, "Install Error", t)
+                appInstallFinished(RESULT_CANCELED)
             }
-            startActivityForResult(installIntent, REQUEST_INSTALL_PACKAGE)
         }
         StrictMode.setVmPolicy(policy)
     }
@@ -253,24 +262,33 @@ class DummyActivity : Activity() {
     @Suppress("DEPRECATION")
     private fun actionUninstallPackage() {
         val pkg = intent.getStringExtra("package") ?: run { finish(); return }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val pi = packageManager.packageInstaller
-            val cbIntent = Intent(this, DummyActivity::class.java).apply {
-                action = PACKAGEINSTALLER_CALLBACK
+        try {
+            if (isProfileOwner) PolicyController.temporarilyUnlockUninstall(this)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val pi = packageManager.packageInstaller
+                val cbIntent = Intent(this, DummyActivity::class.java).apply {
+                    action = PACKAGEINSTALLER_CALLBACK
+                }
+                val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
+                val pending = PendingIntent.getActivity(this, 0, cbIntent, flags)
+                pi.uninstall(pkg, pending.intentSender)
+            } else {
+                val i = Intent(Intent.ACTION_UNINSTALL_PACKAGE, Uri.fromParts("package", pkg, null)).apply {
+                    putExtra(Intent.EXTRA_RETURN_RESULT, true)
+                }
+                startActivityForResult(i, REQUEST_INSTALL_PACKAGE)
             }
-            val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
-            val pending = PendingIntent.getActivity(this, 0, cbIntent, flags)
-            pi.uninstall(pkg, pending.intentSender)
-        } else {
-            val i = Intent(Intent.ACTION_UNINSTALL_PACKAGE, Uri.fromParts("package", pkg, null)).apply {
-                putExtra(Intent.EXTRA_RETURN_RESULT, true)
-            }
-            startActivityForResult(i, REQUEST_INSTALL_PACKAGE)
+        } catch (t: Throwable) {
+            CrashHandler.showNonFatalError(this, "Uninstall Error ($pkg)", t)
+            appInstallFinished(RESULT_CANCELED)
         }
     }
 
     private fun appInstallFinished(resultCode: Int) {
         FileProviderProxy.clearForwardProxy()
+        if (isProfileOwner) {
+            PolicyController.enforceUserRestrictions(this)
+        }
         if (!intent.hasExtra("callback")) {
             finish()
             return

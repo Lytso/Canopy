@@ -17,6 +17,7 @@ import net.typeblog.shelter.R
 import net.typeblog.shelter.util.AuditEvent
 import net.typeblog.shelter.util.AuditLogManager
 import net.typeblog.shelter.util.AuthenticationUtility
+import net.typeblog.shelter.util.CrashHandler
 import net.typeblog.shelter.util.LocalStorageManager
 
 class AuditLogFragment : BaseFragment() {
@@ -24,6 +25,7 @@ class AuditLogFragment : BaseFragment() {
     private lateinit var recycler: RecyclerView
     private lateinit var tvTokenInfo: TextView
     private lateinit var tvEmpty: TextView
+    private lateinit var btnViewLastCrash: MaterialButton
     private val adapter = AuditAdapter()
 
     private val exportConfig = registerForActivityResult(
@@ -69,6 +71,13 @@ class AuditLogFragment : BaseFragment() {
         recycler = view.findViewById(R.id.audit_recycler)
         tvTokenInfo = view.findViewById(R.id.tv_automation_token)
         tvEmpty = view.findViewById(R.id.tv_audit_empty)
+        btnViewLastCrash = view.findViewById(R.id.btn_view_last_crash)
+
+        btnViewLastCrash.setOnClickListener {
+            val report = CrashHandler.getLastCrashReport(ctx) ?: return@setOnClickListener
+            val summary = report.lines().firstOrNull { it.startsWith("Root Cause:") } ?: report.take(180)
+            CrashHandler.launchCrashActivity(ctx, getString(R.string.crash_default_title), summary, report)
+        }
 
         recycler.layoutManager = LinearLayoutManager(ctx)
         recycler.adapter = adapter
@@ -116,6 +125,10 @@ class AuditLogFragment : BaseFragment() {
         adapter.submit(list)
         if (::tvEmpty.isInitialized) {
             tvEmpty.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
+        }
+        if (::btnViewLastCrash.isInitialized) {
+            val hasCrash = context?.let { CrashHandler.getLastCrashReport(it) != null } == true
+            btnViewLastCrash.visibility = if (hasCrash) View.VISIBLE else View.GONE
         }
     }
 

@@ -276,4 +276,20 @@
     <string name="dialog_save">Salvar</string>
     <string name="dialog_remove">Remover</string>
     <string name="dialog_restore">Restaurar</string>
+
+    <!-- Seletor de Idioma & Relatório de Erros -->
+    <string name="set_cat_language">IDIOMA DO APLICATIVO</string>
+    <string name="set_lang_desc">Segue automaticamente o idioma do sistema, ou escolha um idioma fixo.</string>
+    <string name="lang_auto">Auto</string>
+    <string name="lang_en">English</string>
+    <string name="lang_pt">Português</string>
+
+    <string name="crash_badge">DEPURAÇÃO DE ERRO</string>
+    <string name="crash_default_title">Ocorreu um erro no Shelter</string>
+    <string name="crash_subtitle">O erro foi interceptado antes do fechamento para você ler ou copiar o log completo abaixo.</string>
+    <string name="crash_btn_copy">Copiar Log Completo</string>
+    <string name="crash_btn_restart">Reiniciar Shelter</string>
+    <string name="crash_btn_close">Fechar</string>
+    <string name="crash_copied">Log completo copiado para a área de transferência!</string>
+    <string name="btn_view_last_crash">Ver Último Erro</string>
 </resources>

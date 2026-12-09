@@ -276,4 +276,20 @@
     <string name="dialog_save">Save</string>
     <string name="dialog_remove">Remove</string>
     <string name="dialog_restore">Restore</string>
+
+    <!-- Language Selector & Crash Diagnostic -->
+    <string name="set_cat_language">APP LANGUAGE</string>
+    <string name="set_lang_desc">Follows your phone locale automatically, or pick a fixed language.</string>
+    <string name="lang_auto">Auto</string>
+    <string name="lang_en">English</string>
+    <string name="lang_pt">Português</string>
+
+    <string name="crash_badge">DIAGNOSTIC REPORT</string>
+    <string name="crash_default_title">An error occurred in Shelter</string>
+    <string name="crash_subtitle">The error was intercepted cleanly so you can inspect or copy the full log below.</string>
+    <string name="crash_btn_copy">Copy Full Error Log</string>
+    <string name="crash_btn_restart">Restart Shelter</string>
+    <string name="crash_btn_close">Close</string>
+    <string name="crash_copied">Full error log copied to clipboard!</string>
+    <string name="btn_view_last_crash">View Last Crash Log</string>
 </resources>

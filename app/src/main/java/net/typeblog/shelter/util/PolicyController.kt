@@ -208,6 +208,12 @@ object PolicyController {
         setRestriction(UserManager.DISALLOW_INSTALL_APPS, storage.getBoolean(LocalStorageManager.PREF_LOCK_INSTALL_APPS, false))
         setRestriction(UserManager.DISALLOW_UNINSTALL_APPS, storage.getBoolean(LocalStorageManager.PREF_LOCK_UNINSTALL_APPS, false))
         setRestriction(UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES, storage.getBoolean(LocalStorageManager.PREF_LOCK_UNKNOWN_SOURCES, false))
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            setRestriction(
+                UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES_GLOBALLY,
+                storage.getBoolean(LocalStorageManager.PREF_LOCK_UNKNOWN_SOURCES, false)
+            )
+        }
         setRestriction(UserManager.DISALLOW_MODIFY_ACCOUNTS, storage.getBoolean(LocalStorageManager.PREF_LOCK_MODIFY_ACCOUNTS, false))
         setRestriction(UserManager.DISALLOW_DEBUGGING_FEATURES, storage.getBoolean(LocalStorageManager.PREF_LOCK_DEBUGGING, false))
         setRestriction(UserManager.DISALLOW_BLUETOOTH, storage.getBoolean(LocalStorageManager.PREF_LOCK_BLUETOOTH, false))
@@ -238,6 +244,28 @@ object PolicyController {
                 manager.setSecureSetting(admin, Settings.Secure.INSTALL_NON_MARKET_APPS, "1")
             }
         }
+    }
+
+    /**
+     * Ensures Shelter itself can run a user-requested Clone / Install session inside the Work Profile
+     * even if Android provisioned or previously locked no_install_apps / no_install_unknown_sources.
+     */
+    fun temporarilyUnlockInstall(context: Context) {
+        if (!isProfileOwner(context)) return
+        val manager = dpm(context)
+        val admin = adminComponent(context)
+        safePolicy { manager.clearUserRestriction(admin, UserManager.DISALLOW_INSTALL_APPS) }
+        safePolicy { manager.clearUserRestriction(admin, UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES) }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            safePolicy { manager.clearUserRestriction(admin, UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES_GLOBALLY) }
+        }
+    }
+
+    fun temporarilyUnlockUninstall(context: Context) {
+        if (!isProfileOwner(context)) return
+        val manager = dpm(context)
+        val admin = adminComponent(context)
+        safePolicy { manager.clearUserRestriction(admin, UserManager.DISALLOW_UNINSTALL_APPS) }
     }
 
     fun setSuspended(context: Context, packages: List<String>, suspended: Boolean): Array<String> {

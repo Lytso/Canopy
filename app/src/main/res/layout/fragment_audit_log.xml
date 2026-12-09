@@ -103,6 +103,17 @@
                     android:layout_height="46dp"
                     android:text="@string/btn_clear_log" />
             </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_view_last_crash"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginTop="8dp"
+                android:text="@string/btn_view_last_crash"
+                android:textColor="@color/colorDanger"
+                android:visibility="gone"
+                app:strokeColor="@color/colorDanger" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 

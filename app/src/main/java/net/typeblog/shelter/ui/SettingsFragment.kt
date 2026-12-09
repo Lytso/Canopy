@@ -17,6 +17,8 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
@@ -79,6 +81,29 @@ class SettingsFragment : Fragment() {
             }
 
         // ================= TAB 0: AUTOMATION =================
+        val langToggle = view.findViewById<MaterialButtonToggleGroup>(R.id.toggle_language)
+        val currentLocales = AppCompatDelegate.getApplicationLocales()
+        val currentTags = currentLocales.toLanguageTags()
+        val initialLangBtn = when {
+            currentTags.startsWith("en") -> R.id.btn_lang_en
+            currentTags.startsWith("pt") -> R.id.btn_lang_pt
+            else -> R.id.btn_lang_auto
+        }
+        langToggle.check(initialLangBtn)
+        langToggle.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked) return@addOnButtonCheckedListener
+            val targetTag = when (checkedId) {
+                R.id.btn_lang_en -> "en"
+                R.id.btn_lang_pt -> "pt-BR"
+                else -> ""
+            }
+            if (AppCompatDelegate.getApplicationLocales().toLanguageTags() != targetTag) {
+                val locales = if (targetTag.isEmpty()) LocaleListCompat.getEmptyLocaleList()
+                else LocaleListCompat.forLanguageTags(targetTag)
+                AppCompatDelegate.setApplicationLocales(locales)
+            }
+        }
+
         val swAfEnable = view.findViewById<SwitchMaterial>(R.id.sw_set_af_enable)
         val groupAfOptions = view.findViewById<View>(R.id.group_af_options)
         val swAfSuspend = view.findViewById<SwitchMaterial>(R.id.sw_set_af_suspend)
