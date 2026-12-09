@@ -251,7 +251,7 @@ class ControlCenterFragment : BaseFragment() {
     private fun showVpnLockdownDialog() {
         val ctx = requireContext()
         val currentVpn = runCatching { serviceWork?.alwaysOnVpnPackage }.getOrNull() ?: ""
-        val currentLockdown = runCatching { serviceWork?.isAlwaysOnVpnLockdown }.getOrDefault(false)
+        val currentLockdown = runCatching { serviceWork?.isAlwaysOnVpnLockdown == true }.getOrDefault(false)
 
         val layout = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
@@ -279,7 +279,7 @@ class ControlCenterFragment : BaseFragment() {
                 val pkg = pkgInput.text.toString().trim()
                 val allow = allowInput.text.toString().split(",").map { it.trim() }.filter { it.isNotEmpty() }
                 val ok = runCatching {
-                    serviceWork?.setAlwaysOnVpn(pkg.ifBlank { null }, lockdownSw.isChecked, allow)
+                    serviceWork?.setAlwaysOnVpn(pkg.ifBlank { null }, lockdownSw.isChecked, allow) == true
                 }.getOrDefault(false)
                 Toast.makeText(ctx, if (ok) "VPN policy applied" else "VPN package must be installed in Work Profile", Toast.LENGTH_LONG).show()
                 refreshTelemetry()
@@ -302,7 +302,7 @@ class ControlCenterFragment : BaseFragment() {
                         .setTitle("Uninstall CA Certificate?")
                         .setMessage(certs[idx - 1])
                         .setPositiveButton("Remove") { _, _ ->
-                            val ok = runCatching { serviceWork?.uninstallCaCertByIndex(idx - 1) }.getOrDefault(false)
+                            val ok = runCatching { serviceWork?.uninstallCaCertByIndex(idx - 1) == true }.getOrDefault(false)
                             Toast.makeText(ctx, if (ok) "Removed CA cert" else "Failed", Toast.LENGTH_SHORT).show()
                             refreshTelemetry()
                         }

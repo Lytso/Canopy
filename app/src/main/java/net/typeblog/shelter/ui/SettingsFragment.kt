@@ -167,7 +167,7 @@ class SettingsFragment : PreferenceFragmentCompat(), Preference.OnPreferenceChan
                 title = "Permitted Input Methods (IME)",
                 current = runCatching { serviceWork?.permittedInputMethods }.getOrNull()
             ) { list ->
-                val ok = runCatching { serviceWork?.setPermittedInputMethods(list) }.getOrDefault(false)
+                val ok = runCatching { serviceWork?.setPermittedInputMethods(list) == true }.getOrDefault(false)
                 Toast.makeText(requireContext(), if (ok) "IME whitelist updated" else "Failed", Toast.LENGTH_SHORT).show()
             }
             true
@@ -178,7 +178,7 @@ class SettingsFragment : PreferenceFragmentCompat(), Preference.OnPreferenceChan
                 title = "Permitted Accessibility Services",
                 current = runCatching { serviceWork?.permittedAccessibilityServices }.getOrNull()
             ) { list ->
-                val ok = runCatching { serviceWork?.setPermittedAccessibilityServices(list) }.getOrDefault(false)
+                val ok = runCatching { serviceWork?.setPermittedAccessibilityServices(list) == true }.getOrDefault(false)
                 Toast.makeText(requireContext(), if (ok) "Accessibility whitelist updated" else "Failed", Toast.LENGTH_SHORT).show()
             }
             true

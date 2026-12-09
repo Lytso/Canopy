@@ -100,7 +100,7 @@ class FreezeService : Service() {
         }
     }
 
-    private val freezeAlarmListener = AlarmManager.OnAlarmListener {
+    private val freezeAlarmListener: AlarmManager.OnAlarmListener = AlarmManager.OnAlarmListener {
         synchronized(FreezeService::class.java) {
             if (unlockReceiverRegistered) {
                 runCatching { unregisterReceiver(unlockReceiver) }

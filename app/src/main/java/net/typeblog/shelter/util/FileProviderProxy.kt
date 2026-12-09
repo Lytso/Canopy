@@ -7,7 +7,7 @@ import java.io.FileNotFoundException
 
 class FileProviderProxy : FileProvider() {
     @Throws(FileNotFoundException::class)
-    override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
+    override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor? {
         val path = uri.path
         val proxy = currentProxy
         if (path != null && path.startsWith(FORWARD_PATH_PREFIX) && proxy != null) {

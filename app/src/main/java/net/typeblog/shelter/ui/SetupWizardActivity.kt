@@ -9,7 +9,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.ProgressBar
 import android.widget.TextView
-import androidx.activity.EdgeToEdge
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
@@ -39,7 +39,7 @@ class SetupWizardActivity : AppCompatActivity() {
         registerForActivityResult(ProfileProvisionContract()) { result -> setupProfileCb(result) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        EdgeToEdge.enable(this)
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
         if (ACTION_PROFILE_PROVISIONED == intent.action && Utility.isWorkProfileAvailable(this)) {

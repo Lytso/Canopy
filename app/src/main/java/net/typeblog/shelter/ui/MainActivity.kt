@@ -14,7 +14,7 @@ import android.provider.OpenableColumns
 import android.view.Menu
 import android.view.MenuItem
 import android.widget.Toast
-import androidx.activity.EdgeToEdge
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
@@ -68,7 +68,7 @@ class MainActivity : AppCompatActivity() {
     var showAll = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        EdgeToEdge.enable(this)
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         setSupportActionBar(findViewById(R.id.main_toolbar))
