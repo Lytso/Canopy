@@ -4,9 +4,16 @@
         android:id="@+id/bottom_navigation_main"
         android:icon="@drawable/ic_home"
         android:title="@string/fragment_profile_main" />
-
     <item
         android:id="@+id/bottom_navigation_work"
         android:icon="@drawable/ic_work"
         android:title="@string/fragment_profile_work" />
+    <item
+        android:id="@+id/bottom_navigation_control"
+        android:icon="@drawable/ic_shield_control"
+        android:title="@string/tab_control" />
+    <item
+        android:id="@+id/bottom_navigation_audit"
+        android:icon="@drawable/ic_audit_log"
+        android:title="@string/tab_audit" />
 </menu>

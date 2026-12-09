@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wizard_next">Next</string>
+    <string name="wizard_provision">Create Work Profile</string>
+    <string name="panic_lock_short">Panic Lock</string>
+    <string name="tab_control">Control</string>
+    <string name="tab_audit">Audit</string>
+    <string name="tile_freeze_all">Shelter Freeze All</string>
+    <string name="tile_panic_lock">Shelter Panic Lock</string>
+    <string name="tile_clipboard_bridge">Clipboard → Work</string>
+    <string name="tile_work_airplane">Work Net Cut</string>
+</resources>

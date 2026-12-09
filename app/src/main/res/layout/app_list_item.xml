@@ -1,61 +1,85 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:clickable="true"
-    android:foreground="?android:attr/selectableItemBackground"
     android:layout_width="match_parent"
-    android:layout_height="80dp">
+    android:layout_height="wrap_content"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?android:attr/selectableItemBackground"
+    android:minHeight="76dp"
+    android:paddingStart="16dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="10dp">
 
     <ImageView
         android:id="@+id/list_app_icon"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
         android:scaleType="fitCenter"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_margin="16dp"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent" />
+        app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
         android:id="@+id/list_app_title"
         android:layout_width="0dp"
-        android:layout_height="24dp"
-        android:layout_marginTop="16dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_marginEnd="8dp"
+        android:ellipsize="end"
+        android:maxLines="1"
         android:textColor="@color/colorTextPrimary"
-        android:ellipsize="marquee"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toStartOf="@id/list_app_select_order"
         app:layout_constraintStart_toEndOf="@id/list_app_icon"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
         android:id="@+id/list_app_package"
         android:layout_width="0dp"
-        android:layout_height="24dp"
-        android:layout_marginTop="0dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="16dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_marginTop="2dp"
+        android:layout_marginEnd="8dp"
+        android:ellipsize="end"
+        android:maxLines="1"
         android:textColor="@color/colorTextSecondary"
-        android:ellipsize="marquee"
+        android:textSize="12sp"
+        app:layout_constraintEnd_toStartOf="@id/list_app_select_order"
         app:layout_constraintStart_toEndOf="@id/list_app_icon"
-        app:layout_constraintTop_toBottomOf="@id/list_app_title"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintTop_toBottomOf="@id/list_app_title" />
+
+    <TextView
+        android:id="@+id/list_app_badges"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginEnd="8dp"
+        android:fontFamily="monospace"
+        android:maxLines="1"
+        android:textColor="@color/colorAccent"
+        android:textSize="11sp"
+        android:textStyle="bold"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/list_app_select_order"
+        app:layout_constraintStart_toEndOf="@id/list_app_icon"
+        app:layout_constraintTop_toBottomOf="@id/list_app_package" />
 
     <TextView
         android:id="@+id/list_app_select_order"
         android:layout_width="24dp"
         android:layout_height="24dp"
-        android:layout_marginTop="28dp"
-        android:layout_marginEnd="16dp"
-        android:textColor="@color/colorPrimary"
-        android:textStyle="bold"
         android:background="@drawable/circle_accent"
         android:gravity="center"
+        android:textColor="@color/colorPrimary"
         android:textSize="12sp"
+        android:textStyle="bold"
         android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 

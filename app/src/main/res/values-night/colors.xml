@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#00100D</color>
-    <color name="colorAccent">#009688</color>
-    <color name="colorAccentSetupWizard">#FFC107</color>
-    <color name="colorNavigationBar">#004D3F</color>
-    <color name="colorNavigationIconTint">@color/colorTextPrimary</color>
-    <color name="colorNavigationIconTintSelected">@color/colorAccent</color>
-    <color name="colorTextPrimary">#EEEEEE</color>
-    <color name="colorTextSecondary">#CCCCCC</color>
-    <color name="disabledAppBackground">#004D3F</color>
-    <color name="selectedAppBackground">#10201D</color>
-    <color name="selectedAndDisabledAppBackground">#105D4F</color>
+    <!-- True AMOLED Black theme tuned for pOLED panels -->
+    <color name="colorPrimary">#000000</color>
+    <color name="colorSurfaceCard">#0D1214</color>
+    <color name="colorAccent">#00E5B0</color>
+    <color name="colorDanger">#FF4D6D</color>
+    <color name="colorAccentSetupWizard">#00E5B0</color>
+    <color name="colorNavigationBar">#080C0E</color>
+    <color name="colorNavigationIconTint">#7A8B8E</color>
+    <color name="colorNavigationIconTintSelected">#00E5B0</color>
+    <color name="colorTextPrimary">#F0F7F6</color>
+    <color name="colorTextSecondary">#95A5A6</color>
+    <color name="disabledAppBackground">#0D1D1A</color>
+    <color name="selectedAppBackground">#102925</color>
+    <color name="selectedAndDisabledAppBackground">#143B34</color>
 </resources>
