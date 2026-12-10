@@ -144,6 +144,7 @@ class LocalStorageManager private constructor(context: Context) {
         const val PREF_AUTO_FREEZE_LIST_MAIN_PROFILE = "auto_freeze_list_main_profile"
         const val PREF_EPHEMERAL_BURNER_LIST = "ephemeral_burner_list"
         const val PREF_PENDING_FREEZE_QUEUE = "pending_freeze_queue"
+        const val PREF_PANIC_FROZEN_LIST = "panic_frozen_list"
         const val PREF_AUTO_FREEZE_SERVICE = "auto_freeze_service"
         const val PREF_DONT_FREEZE_FOREGROUND = "dont_freeze_foreground"
         const val PREF_AUTO_FREEZE_DELAY = "auto_freeze_delay"

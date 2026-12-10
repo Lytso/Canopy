@@ -146,9 +146,16 @@
     <string name="btn_manage_groups">Gerenciar Grupos de Apps</string>
     <string name="btn_multi_profiles">Gerenciador Multi-Perfis</string>
     <string name="vault_emergency_title">SEGURANÇA DE EMERGÊNCIA</string>
-    <string name="vault_emergency_hint">A Trava de Pânico congela os apps, limpa apps Efêmeros e expulsa a chave de criptografia do Perfil de Trabalho da RAM.</string>
-    <string name="btn_panic_lock">TRAVA DE PÂNICO + EXPULSAR CHAVE</string>
-    <string name="btn_nuke_sandbox">DESTRUIR PERFIL DE TRABALHO (NUKE)</string>
+    <string name="vault_emergency_hint">A Trava de Pânico congela TODOS os apps de usuário do Trabalho (some todos os ícones), apaga apps Efêmeros, limpa áreas de transferência, encerra os processos do Trabalho (via Shizuku/Root) e bloqueia a tela na hora.</string>
+    <string name="btn_panic_lock">TRAVA DE PÂNICO (MODO FURTIVO)</string>
+    <string name="btn_panic_restore">SAIR DO PÂNICO (DESCONGELAR TUDO)</string>
+    <string name="btn_nuke_sandbox">LIMPEZA DE EMERGÊNCIA / NUKE</string>
+    <string name="nuke_opt_wipe_apps">Reset Limpo (Apagar Dados de Todos os Apps do Trabalho)</string>
+    <string name="nuke_opt_destroy_profile">Destruir Perfil de Trabalho Inteiro (Irreversível)</string>
+    <string name="nuke_confirm_prompt">Digite NUKE abaixo para confirmar esta ação destrutiva.</string>
+    <string name="toast_panic_executed">Pânico ativado: apps congelados, clipboards limpos e perfil parado.</string>
+    <string name="toast_panic_restored">Perfil de Trabalho restaurado e apps descongelados!</string>
+    <string name="toast_nuke_apps_wiped">Reset limpo concluído: dados apagados de %d apps do Trabalho.</string>
 
     <!-- Inspetor do App -->
     <string name="insp_launch">Abrir</string>

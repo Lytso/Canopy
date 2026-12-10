@@ -190,6 +190,38 @@ class AppListFragment : BaseFragment() {
         rootView.findViewById<Chip>(R.id.chip_filter_nonet)?.visibility = if (isRemote || hasRoot) View.VISIBLE else View.GONE
     }
 
+    private fun updateChipCounts(
+        apps: List<ApplicationInfoWrapper>,
+        autoSet: Set<String>,
+        burnerSet: Set<String>,
+        fwRules: Map<Int, FirewallMode>
+    ) {
+        val root = view ?: return
+        val running = apps.count { it.isRunning }
+        val frozen = apps.count { it.isHidden || !it.enabled }
+        val suspended = apps.count { it.isSuspended }
+        val auto = apps.count { it.packageName in autoSet }
+        val burner = apps.count { it.packageName in burnerSet }
+        val noNet = apps.count {
+            it.isMeteredDataDisabled || (fwRules[it.uid] != null && fwRules[it.uid] != FirewallMode.ALLOW)
+        }
+        val user = apps.count { !it.isSystem }
+        val sys = apps.count { it.isSystem }
+
+        fun setCount(id: Int, strRes: Int, count: Int) {
+            root.findViewById<Chip>(id)?.text = if (count > 0) "${getString(strRes)} ($count)" else getString(strRes)
+        }
+        setCount(R.id.chip_filter_all, R.string.chip_all, apps.size)
+        setCount(R.id.chip_filter_running, R.string.chip_running, running)
+        setCount(R.id.chip_filter_frozen, R.string.chip_frozen, frozen)
+        setCount(R.id.chip_filter_suspended, R.string.chip_suspended, suspended)
+        setCount(R.id.chip_filter_autofreeze, R.string.chip_autofreeze, auto)
+        setCount(R.id.chip_filter_burner, R.string.chip_burner, burner)
+        setCount(R.id.chip_filter_nonet, R.string.chip_nonet, noNet)
+        setCount(R.id.chip_filter_user, R.string.chip_user, user)
+        setCount(R.id.chip_filter_system, R.string.chip_system, sys)
+    }
+
     fun refresh() {
         if (!::adapter.isInitialized || refreshing) return
         if (adapter.isMultiSelectMode()) {
@@ -244,6 +276,7 @@ class AppListFragment : BaseFragment() {
                             if (::adapter.isInitialized) {
                                 adapter.setMetadata(autoSet, burnerSet, crossProfilePackages, fwRules)
                                 adapter.setData(apps)
+                                updateChipCounts(apps, autoSet, burnerSet, fwRules)
                             }
                         }
                     } catch (_: Exception) {

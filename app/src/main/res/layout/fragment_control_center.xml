@@ -884,6 +884,14 @@
                         android:textColor="@android:color/white" />
 
                     <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_panic_restore"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/btn_panic_restore" />
+
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_nuke_sandbox"
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="match_parent"

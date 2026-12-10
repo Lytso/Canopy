@@ -146,9 +146,16 @@
     <string name="btn_manage_groups">Manage Freeze Groups</string>
     <string name="btn_multi_profiles">Multi-Profile Sandbox Manager</string>
     <string name="vault_emergency_title">EMERGENCY SECURITY</string>
-    <string name="vault_emergency_hint">Panic Lock freezes tracked apps, wipes Burner apps, and evicts the Work Profile encryption key from RAM.</string>
-    <string name="btn_panic_lock">PANIC LOCK + EVICT KEY</string>
-    <string name="btn_nuke_sandbox">DESTROY WORK PROFILE (NUKE)</string>
+    <string name="vault_emergency_hint">Stealth Panic Lock freezes ALL Work user apps (hiding icons), wipes Burners, clears clipboards, stops Work processes (with Shizuku/Root), and locks your screen immediately.</string>
+    <string name="btn_panic_lock">PANIC LOCK (STEALTH SHUTDOWN)</string>
+    <string name="btn_panic_restore">RESTORE FROM PANIC (UNFREEZE ALL)</string>
+    <string name="btn_nuke_sandbox">EMERGENCY WIPE / NUKE</string>
+    <string name="nuke_opt_wipe_apps">Clean Reset (Wipe Data of All Work Apps)</string>
+    <string name="nuke_opt_destroy_profile">Destroy Entire Work Profile (Irreversible)</string>
+    <string name="nuke_confirm_prompt">Type NUKE below to confirm this destructive action.</string>
+    <string name="toast_panic_executed">Panic Lock active: Work apps frozen, clipboards cleared, profile stopped.</string>
+    <string name="toast_panic_restored">Work Profile restored and user apps unfrozen!</string>
+    <string name="toast_nuke_apps_wiped">Clean Reset complete: wiped data for %d Work apps.</string>
 
     <!-- App Inspector Bottom Sheet -->
     <string name="insp_launch">Open</string>

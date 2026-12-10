@@ -137,16 +137,21 @@ class AppInspectorBottomSheet : BottomSheetDialogFragment() {
         }
 
         btnSuspend.setOnClickListener {
+            val targetSuspend = !target.isSuspended
             if (isRemote) {
-                runCatching { service?.suspendApp(target.packageName, !target.isSuspended) }
+                runCatching { service?.suspendApp(target.packageName, targetSuspend) }
                 Toast.makeText(ctx, R.string.toast_updated, Toast.LENGTH_SHORT).show()
                 onActionCompleted?.invoke()
                 dismiss()
             } else if (hasShell) {
                 Thread {
-                    val res = RootController.setAppSuspended(0, target.packageName, !target.isSuspended)
+                    val res = RootController.setAppSuspended(0, target.packageName, targetSuspend)
                     activity?.runOnUiThread {
-                        Toast.makeText(ctx, if (res.ok) getString(R.string.toast_updated) else getString(R.string.toast_failed, res.stderr), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(
+                            ctx,
+                            if (res.ok) getString(R.string.toast_updated) else getString(R.string.toast_failed, res.stderr.ifBlank { res.stdout }),
+                            Toast.LENGTH_SHORT
+                        ).show()
                         onActionCompleted?.invoke()
                         dismiss()
                     }

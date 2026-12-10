@@ -446,24 +446,61 @@ object PolicyController {
         if (!isProfileOwner(context)) return
         val mgr = dpm(context)
         val admin = adminComponent(context)
-        // First freeze all auto-freeze apps immediately
-        val autoFreeze = LocalStorageManager.getInstance()
-            .getStringList(LocalStorageManager.PREF_AUTO_FREEZE_LIST_WORK_PROFILE)
-        autoFreeze.forEach { pkg ->
-            safePolicy { mgr.setApplicationHidden(admin, pkg, true) }
+        val storage = LocalStorageManager.getInstance()
+        val pm = context.packageManager
+
+        // 1. Freeze ALL installed user apps in Work Profile + any tracked Auto-Freeze apps
+        val frozenNow = linkedSetOf<String>()
+        val allWorkApps = runCatching {
+            pm.getInstalledApplications(PackageManager.MATCH_DISABLED_COMPONENTS or PackageManager.MATCH_UNINSTALLED_PACKAGES)
+        }.getOrDefault(emptyList())
+        allWorkApps.forEach { app ->
+            val isSystem = (app.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0
+            if (!isSystem && app.packageName != context.packageName) {
+                val alreadyHidden = runCatching { mgr.isApplicationHidden(admin, app.packageName) }.getOrDefault(false)
+                if (!alreadyHidden) {
+                    safePolicy {
+                        if (mgr.setApplicationHidden(admin, app.packageName, true)) {
+                            frozenNow.add(app.packageName)
+                        }
+                    }
+                }
+            }
         }
-        // Also wipe burner apps immediately
-        val burners = LocalStorageManager.getInstance()
-            .getStringList(LocalStorageManager.PREF_EPHEMERAL_BURNER_LIST)
+        storage.getStringList(LocalStorageManager.PREF_AUTO_FREEZE_LIST_WORK_PROFILE).forEach { pkg ->
+            safePolicy {
+                if (mgr.setApplicationHidden(admin, pkg, true)) frozenNow.add(pkg)
+            }
+        }
+        if (frozenNow.isNotEmpty()) {
+            val prev = storage.getStringSet(LocalStorageManager.PREF_PANIC_FROZEN_LIST)
+            prev.addAll(frozenNow)
+            storage.setStringSet(LocalStorageManager.PREF_PANIC_FROZEN_LIST, prev)
+        }
+
+        // 2. Immediately wipe all Ephemeral Burner apps
+        val burners = storage.getStringList(LocalStorageManager.PREF_EPHEMERAL_BURNER_LIST)
         burners.forEach { pkg -> clearAppUserData(context, pkg) }
 
-        AuditLogManager.log("PANIC", "WORK", "-", "Panic Lock + Evict CE Key triggered")
+        // 3. Clear Work Profile clipboard immediately
         safePolicy {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val cm = context.getSystemService(ClipboardManager::class.java)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) cm?.clearPrimaryClip()
+            else cm?.setPrimaryClip(ClipData.newPlainText("", ""))
+        }
+
+        AuditLogManager.log("PANIC", "WORK", "-", "Panic Lock triggered: froze ${frozenNow.size} apps, wiped ${burners.size} burners")
+
+        // 4. Evict Work CE key if separate challenge exists, ALWAYS falling back to real screen lockNow()
+        var locked = false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            locked = runCatching {
                 mgr.lockNow(DevicePolicyManager.FLAG_EVICT_CREDENTIAL_ENCRYPTION_KEY)
-            } else {
-                mgr.lockNow()
-            }
+                true
+            }.getOrDefault(false)
+        }
+        if (!locked) {
+            safePolicy { mgr.lockNow() }
         }
     }
 
@@ -503,9 +540,16 @@ object PolicyController {
         var suspendedCount = 0
         var userApps = 0
         apps.forEach { app ->
-            if ((app.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) == 0) userApps++
-            if (isOwner && runCatching { mgr.isApplicationHidden(admin, app.packageName) }.getOrDefault(false)) hiddenCount++
-            if (isOwner && isSuspended(context, app.packageName)) suspendedCount++
+            if (app.packageName == context.packageName) return@forEach
+            val isSystem = (app.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0
+            val installed = (app.flags and android.content.pm.ApplicationInfo.FLAG_INSTALLED) != 0
+            if (!isSystem && installed) userApps++
+            val isHidden = isOwner && runCatching { mgr.isApplicationHidden(admin, app.packageName) }.getOrDefault(false)
+            val isDisabledUser = !isOwner && !isSystem && installed && !app.enabled
+            if (isHidden || isDisabledUser) hiddenCount++
+            val isSusp = ((app.flags and android.content.pm.ApplicationInfo.FLAG_SUSPENDED) != 0) ||
+                (isOwner && isSuspended(context, app.packageName))
+            if (isSusp) suspendedCount++
         }
         val am = context.getSystemService(ActivityManager::class.java)
         val runningProcs = am?.runningAppProcesses ?: emptyList()

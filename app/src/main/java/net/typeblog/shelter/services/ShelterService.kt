@@ -65,9 +65,11 @@ class ShelterService : Service() {
                     }
 
                     // Pre-fetch launcher packages in ONE single query instead of 250 per-app IPCs!
+                    val launchFlags = PackageManager.MATCH_DISABLED_COMPONENTS or
+                        PackageManager.MATCH_DISABLED_UNTIL_USED_COMPONENTS
                     val launchablePkgs = try {
                         val mainIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-                        packageManagerRef.queryIntentActivities(mainIntent, PackageManager.MATCH_DISABLED_COMPONENTS)
+                        packageManagerRef.queryIntentActivities(mainIntent, launchFlags)
                             .mapNotNull { it.activityInfo?.packageName }
                             .toSet()
                     } catch (_: Exception) {
@@ -90,31 +92,30 @@ class ShelterService : Service() {
                     val filtered = rawApps.mapNotNull { app ->
                         val isSystem = (app.flags and ApplicationInfo.FLAG_SYSTEM) != 0
                         val installed = (app.flags and ApplicationInfo.FLAG_INSTALLED) != 0
+                        val suspendedFlag = (app.flags and ApplicationInfo.FLAG_SUSPENDED) != 0
                         val canLaunch = app.packageName in launchablePkgs
-                        val hidden = if (isProfileOwner && (showAll || !isSystem || !installed || canLaunch)) {
-                            isHidden(app.packageName)
-                        } else if (isProfileOwner) {
-                            isHidden(app.packageName)
-                        } else false
+                        val hidden = if (isProfileOwner) isHidden(app.packageName) else false
 
-                        val include = showAll || (!isSystem && installed) || hidden || canLaunch
+                        val include = showAll || (!isSystem && installed) || hidden || suspendedFlag || canLaunch
                         if (include) app to hidden else null
                     }
 
                     // Parallel label + DPM flag enrichment (4x faster on Work Profile!)
                     val list = filtered.parallelStream()
                         .map { (app, hidden) ->
+                            val isSuspended = ((app.flags and ApplicationInfo.FLAG_SUSPENDED) != 0) ||
+                                (isProfileOwner && PolicyController.isSuspended(this@ShelterService, app.packageName))
                             ApplicationInfoWrapper(app)
                                 .loadLabel(packageManagerRef, app)
                                 .setHidden(hidden)
-                                .setSuspended(isProfileOwner && PolicyController.isSuspended(this@ShelterService, app.packageName))
+                                .setSuspended(isSuspended)
                                 .setUninstallBlocked(isProfileOwner && PolicyController.isUninstallBlocked(this@ShelterService, app.packageName))
                                 .setMeteredDataDisabled(app.packageName in meteredBlocked)
                                 .setRunning(app.packageName in runningPkgs)
                                 .setVersionName(versionMap[app.packageName] ?: "")
                         }
                         .collect(java.util.stream.Collectors.toList())
-                        .sortedWith(compareBy<ApplicationInfoWrapper> { it.isHidden }.thenBy { it.label.lowercase() })
+                        .sortedWith(compareBy<ApplicationInfoWrapper> { it.isHidden || (!isProfileOwner && !it.enabled) }.thenBy { it.label.lowercase() })
 
                     callback.callback(list)
                 } catch (_: Exception) {

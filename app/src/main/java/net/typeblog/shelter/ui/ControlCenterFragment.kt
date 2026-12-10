@@ -242,29 +242,117 @@ class ControlCenterFragment : BaseFragment() {
                 .setTitle(R.string.btn_panic_lock)
                 .setMessage(R.string.vault_emergency_hint)
                 .setPositiveButton(R.string.dialog_apply) { _, _ ->
+                    // Clear Main clipboard immediately
+                    runCatching {
+                        val cm = ctx.getSystemService(ClipboardManager::class.java)
+                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) cm?.clearPrimaryClip()
+                        else cm?.setPrimaryClip(ClipData.newPlainText("", ""))
+                    }
+                    // Freeze all Work user apps + wipe Burners + clear Work clipboard + lock screen
                     runCatching { serviceWork?.panicLockAndEvictKey() }
-                    Toast.makeText(ctx, R.string.toast_updated, Toast.LENGTH_LONG).show()
+                    Thread {
+                        if (PrivilegeManager.hasRootAccess()) {
+                            RootController.setWorkProfileAirplaneMode(true)
+                        }
+                        if (PrivilegeManager.hasShellAccess()) {
+                            val workUid = RootController.getWorkUserId()
+                            RootController.stopUser(workUid)
+                        }
+                        runOnUiThread {
+                            Toast.makeText(ctx, R.string.toast_panic_executed, Toast.LENGTH_LONG).show()
+                            androidx.localbroadcastmanager.content.LocalBroadcastManager.getInstance(ctx)
+                                .sendBroadcast(Intent(AppListFragment.BROADCAST_REFRESH))
+                            refreshTelemetry()
+                        }
+                    }.start()
                 }
                 .setNegativeButton(android.R.string.cancel, null)
                 .show()
         }
 
-        view.findViewById<MaterialButton>(R.id.btn_nuke_sandbox).setOnClickListener {
-            val confirmInput = EditText(ctx).apply { hint = "NUKE" }
-            val box = LinearLayout(ctx).apply {
-                setPadding(48, 24, 48, 8)
-                addView(confirmInput)
-            }
-            AlertDialog.Builder(ctx)
-                .setTitle(R.string.btn_nuke_sandbox)
-                .setMessage("Digite NUKE para confirmar / Type NUKE to confirm")
-                .setView(box)
-                .setPositiveButton("NUKE") { _, _ ->
-                    if (confirmInput.text.toString().trim() == "NUKE") {
-                        runCatching { serviceWork?.nukeWorkProfile() }
+        view.findViewById<MaterialButton>(R.id.btn_panic_restore).setOnClickListener {
+            Thread {
+                if (PrivilegeManager.hasRootAccess()) {
+                    RootController.setWorkProfileAirplaneMode(false)
+                }
+                if (PrivilegeManager.hasShellAccess()) {
+                    val workUid = RootController.getWorkUserId()
+                    RootController.startUser(workUid)
+                }
+                val svc = serviceWork
+                if (svc != null) {
+                    val latch = java.util.concurrent.CountDownLatch(1)
+                    var frozenPkgs = emptyList<String>()
+                    runCatching {
+                        svc.getApps(object : net.typeblog.shelter.services.IGetAppsCallback.Stub() {
+                            override fun callback(apps: MutableList<net.typeblog.shelter.util.ApplicationInfoWrapper>) {
+                                frozenPkgs = apps.filter { it.isHidden && !it.isSystem }.map { it.packageName }
+                                latch.countDown()
+                            }
+                        }, false)
+                        latch.await(4, java.util.concurrent.TimeUnit.SECONDS)
+                    }
+                    if (frozenPkgs.isNotEmpty()) {
+                        runCatching { svc.unfreezePackages(frozenPkgs) }
                     }
                 }
-                .setNegativeButton(android.R.string.cancel, null)
+                runOnUiThread {
+                    swWorkAirplane.isChecked = false
+                    Toast.makeText(ctx, R.string.toast_panic_restored, Toast.LENGTH_LONG).show()
+                    androidx.localbroadcastmanager.content.LocalBroadcastManager.getInstance(ctx)
+                        .sendBroadcast(Intent(AppListFragment.BROADCAST_REFRESH))
+                    refreshTelemetry()
+                }
+            }.start()
+        }
+
+        view.findViewById<MaterialButton>(R.id.btn_nuke_sandbox).setOnClickListener {
+            AlertDialog.Builder(ctx)
+                .setTitle(R.string.btn_nuke_sandbox)
+                .setItems(
+                    arrayOf(
+                        getString(R.string.nuke_opt_wipe_apps),
+                        getString(R.string.nuke_opt_destroy_profile)
+                    )
+                ) { _, which ->
+                    val confirmInput = EditText(ctx).apply { hint = "NUKE" }
+                    val box = LinearLayout(ctx).apply {
+                        setPadding(48, 24, 48, 8)
+                        addView(confirmInput)
+                    }
+                    AlertDialog.Builder(ctx)
+                        .setTitle(if (which == 0) R.string.nuke_opt_wipe_apps else R.string.nuke_opt_destroy_profile)
+                        .setMessage(R.string.nuke_confirm_prompt)
+                        .setView(box)
+                        .setPositiveButton("NUKE") { _, _ ->
+                            if (confirmInput.text.toString().trim() != "NUKE") return@setPositiveButton
+                            if (which == 0) {
+                                Thread {
+                                    val svc = serviceWork
+                                    val latch = java.util.concurrent.CountDownLatch(1)
+                                    var pkgs = emptyList<String>()
+                                    runCatching {
+                                        svc?.getApps(object : net.typeblog.shelter.services.IGetAppsCallback.Stub() {
+                                            override fun callback(apps: MutableList<net.typeblog.shelter.util.ApplicationInfoWrapper>) {
+                                                pkgs = apps.filter { !it.isSystem }.map { it.packageName }
+                                                latch.countDown()
+                                            }
+                                        }, false)
+                                        latch.await(4, java.util.concurrent.TimeUnit.SECONDS)
+                                    }
+                                    pkgs.forEach { p -> runCatching { svc?.clearAppUserData(p) } }
+                                    runOnUiThread {
+                                        Toast.makeText(ctx, getString(R.string.toast_nuke_apps_wiped, pkgs.size), Toast.LENGTH_LONG).show()
+                                        refreshTelemetry()
+                                    }
+                                }.start()
+                            } else {
+                                runCatching { serviceWork?.nukeWorkProfile() }
+                            }
+                        }
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show()
+                }
                 .show()
         }
 
@@ -449,22 +537,33 @@ class ControlCenterFragment : BaseFragment() {
             val hasShell = snap.hasShellAccess
             val hasRoot = snap.hasRootAccess
             val workUid = if (hasShell) RootController.getWorkUserId() else 10
-            val nativeJson = runCatching { serviceWork?.profileTelemetryJson }.getOrNull()
+            val serviceMain = (activity as? MainActivity)?.getService(false)
+            val workJson = runCatching { serviceWork?.profileTelemetryJson }.getOrNull()
+            val mainJson = runCatching { serviceMain?.profileTelemetryJson }.getOrNull()
             val procs = if (hasShell) RootController.getRunningProcessesForUser(workUid) else emptyList()
             val sockets = if (hasRoot) RootController.getActiveSocketsForUser(workUid) else emptyList()
 
             val sb = StringBuilder()
-            if (nativeJson != null) {
+            if (workJson != null) {
                 runCatching {
-                    val j = JSONObject(nativeJson)
-                    sb.append("Apps: ").append(j.optInt("userApps")).append(" / ")
-                        .append(j.optInt("totalApps")).append("\n")
-                    sb.append("${getString(R.string.chip_frozen)}: ").append(j.optInt("hiddenCount"))
+                    val j = JSONObject(workJson)
+                    sb.append("[${getString(R.string.fragment_profile_work)} U$workUid]  ")
+                        .append(j.optInt("userApps")).append(" apps\n")
+                    sb.append("  ${getString(R.string.chip_frozen)}: ").append(j.optInt("hiddenCount"))
                         .append("  •  ${getString(R.string.chip_suspended)}: ").append(j.optInt("suspendedCount")).append("\n")
                     val vpn = j.optString("vpnPackage", "").ifBlank { "—" }
-                    sb.append("VPN: ").append(vpn)
-                        .append(if (j.optBoolean("vpnLockdown")) " [LOCKDOWN]" else "").append("\n")
-                    sb.append("CA Certs: ").append(j.optInt("caCertCount")).append("\n")
+                    sb.append("  VPN: ").append(vpn)
+                        .append(if (j.optBoolean("vpnLockdown")) " [LOCKDOWN]" else "")
+                        .append("  •  CA: ").append(j.optInt("caCertCount")).append("\n")
+                }
+            }
+            if (mainJson != null) {
+                runCatching {
+                    val j = JSONObject(mainJson)
+                    sb.append("[${getString(R.string.fragment_profile_main)} U0]  ")
+                        .append(j.optInt("userApps")).append(" apps\n")
+                    sb.append("  ${getString(R.string.chip_frozen)}: ").append(j.optInt("hiddenCount"))
+                        .append("  •  ${getString(R.string.chip_suspended)}: ").append(j.optInt("suspendedCount")).append("\n")
                 }
             }
             if (hasShell) {
