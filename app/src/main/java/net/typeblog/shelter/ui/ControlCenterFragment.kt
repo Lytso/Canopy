@@ -68,6 +68,8 @@ class ControlCenterFragment : BaseFragment() {
     private lateinit var swWorkAirplane: SwitchMaterial
     private lateinit var btnWorkProxy: MaterialButton
     private lateinit var btnMultiProfiles: MaterialButton
+    private lateinit var tvWorkPowerPill: TextView
+    private lateinit var btnWorkProfileToggle: MaterialButton
 
     private var updatingModeToggle = false
     private var updatingRootSwitch = false
@@ -200,6 +202,8 @@ class ControlCenterFragment : BaseFragment() {
         swWorkAirplane = view.findViewById(R.id.sw_work_airplane)
         btnWorkProxy = view.findViewById(R.id.btn_work_proxy)
         btnMultiProfiles = view.findViewById(R.id.btn_multi_profiles)
+        tvWorkPowerPill = view.findViewById(R.id.tv_work_power_pill)
+        btnWorkProfileToggle = view.findViewById(R.id.btn_work_profile_toggle)
 
         view.findViewById<MaterialButton>(R.id.btn_refresh_telemetry).setOnClickListener { refreshTelemetry() }
 
@@ -237,68 +241,43 @@ class ControlCenterFragment : BaseFragment() {
         btnLiveSockets.setOnClickListener { showLiveTelemetryDialog() }
         btnMultiProfiles.setOnClickListener { showMultiProfileDialog() }
 
-        view.findViewById<MaterialButton>(R.id.btn_panic_lock).setOnClickListener {
-            AlertDialog.Builder(ctx)
-                .setTitle(R.string.btn_panic_lock)
-                .setMessage(R.string.vault_emergency_hint)
-                .setPositiveButton(R.string.dialog_apply) { _, _ ->
-                    // Clear Main clipboard immediately
-                    runCatching {
-                        val cm = ctx.getSystemService(ClipboardManager::class.java)
-                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) cm?.clearPrimaryClip()
-                        else cm?.setPrimaryClip(ClipData.newPlainText("", ""))
+        btnWorkProfileToggle.setOnClickListener {
+            val currentlyPaused = Utility.isWorkProfileQuietMode(ctx)
+            val targetPause = !currentlyPaused
+            if (PrivilegeManager.hasShellAccess()) {
+                btnWorkProfileToggle.isEnabled = false
+                Thread {
+                    val res = RootController.setWorkProfilePaused(targetPause)
+                    runOnUiThread {
+                        btnWorkProfileToggle.isEnabled = true
+                        if (res.ok) {
+                            Toast.makeText(
+                                ctx,
+                                if (targetPause) R.string.toast_work_paused else R.string.toast_work_resumed,
+                                Toast.LENGTH_LONG
+                            ).show()
+                            updateWorkPowerUi()
+                            if (targetPause) activity?.finish()
+                        } else {
+                            Toast.makeText(ctx, getString(R.string.toast_failed, res.stderr.ifBlank { res.stdout }), Toast.LENGTH_LONG).show()
+                            Utility.openWorkProfileSettings(ctx)
+                        }
                     }
-                    // Freeze all Work user apps + wipe Burners + clear Work clipboard + lock screen
-                    runCatching { serviceWork?.panicLockAndEvictKey() }
-                    Thread {
-                        if (PrivilegeManager.hasRootAccess()) {
-                            RootController.setWorkProfileAirplaneMode(true)
-                        }
-                        if (PrivilegeManager.hasShellAccess()) {
-                            val workUid = RootController.getWorkUserId()
-                            RootController.stopUser(workUid)
-                        }
-                        runOnUiThread {
-                            Toast.makeText(ctx, R.string.toast_panic_executed, Toast.LENGTH_LONG).show()
-                            androidx.localbroadcastmanager.content.LocalBroadcastManager.getInstance(ctx)
-                                .sendBroadcast(Intent(AppListFragment.BROADCAST_REFRESH))
-                            refreshTelemetry()
-                        }
-                    }.start()
-                }
-                .setNegativeButton(android.R.string.cancel, null)
-                .show()
+                }.start()
+            } else {
+                Utility.openWorkProfileSettings(ctx)
+            }
         }
 
-        view.findViewById<MaterialButton>(R.id.btn_panic_restore).setOnClickListener {
+        view.findViewById<MaterialButton>(R.id.btn_work_profile_android_settings).setOnClickListener {
+            Utility.openWorkProfileSettings(ctx)
+        }
+
+        view.findViewById<MaterialButton>(R.id.btn_freeze_all_work).setOnClickListener {
             Thread {
-                if (PrivilegeManager.hasRootAccess()) {
-                    RootController.setWorkProfileAirplaneMode(false)
-                }
-                if (PrivilegeManager.hasShellAccess()) {
-                    val workUid = RootController.getWorkUserId()
-                    RootController.startUser(workUid)
-                }
-                val svc = serviceWork
-                if (svc != null) {
-                    val latch = java.util.concurrent.CountDownLatch(1)
-                    var frozenPkgs = emptyList<String>()
-                    runCatching {
-                        svc.getApps(object : net.typeblog.shelter.services.IGetAppsCallback.Stub() {
-                            override fun callback(apps: MutableList<net.typeblog.shelter.util.ApplicationInfoWrapper>) {
-                                frozenPkgs = apps.filter { it.isHidden && !it.isSystem }.map { it.packageName }
-                                latch.countDown()
-                            }
-                        }, false)
-                        latch.await(4, java.util.concurrent.TimeUnit.SECONDS)
-                    }
-                    if (frozenPkgs.isNotEmpty()) {
-                        runCatching { svc.unfreezePackages(frozenPkgs) }
-                    }
-                }
+                val count = runCatching { serviceWork?.freezeAllWorkApps() ?: 0 }.getOrDefault(0)
                 runOnUiThread {
-                    swWorkAirplane.isChecked = false
-                    Toast.makeText(ctx, R.string.toast_panic_restored, Toast.LENGTH_LONG).show()
+                    Toast.makeText(ctx, getString(R.string.toast_froze_work_apps, count), Toast.LENGTH_LONG).show()
                     androidx.localbroadcastmanager.content.LocalBroadcastManager.getInstance(ctx)
                         .sendBroadcast(Intent(AppListFragment.BROADCAST_REFRESH))
                     refreshTelemetry()
@@ -306,63 +285,44 @@ class ControlCenterFragment : BaseFragment() {
             }.start()
         }
 
-        view.findViewById<MaterialButton>(R.id.btn_nuke_sandbox).setOnClickListener {
-            AlertDialog.Builder(ctx)
-                .setTitle(R.string.btn_nuke_sandbox)
-                .setItems(
-                    arrayOf(
-                        getString(R.string.nuke_opt_wipe_apps),
-                        getString(R.string.nuke_opt_destroy_profile)
-                    )
-                ) { _, which ->
-                    val confirmInput = EditText(ctx).apply { hint = "NUKE" }
-                    val box = LinearLayout(ctx).apply {
-                        setPadding(48, 24, 48, 8)
-                        addView(confirmInput)
-                    }
-                    AlertDialog.Builder(ctx)
-                        .setTitle(if (which == 0) R.string.nuke_opt_wipe_apps else R.string.nuke_opt_destroy_profile)
-                        .setMessage(R.string.nuke_confirm_prompt)
-                        .setView(box)
-                        .setPositiveButton("NUKE") { _, _ ->
-                            if (confirmInput.text.toString().trim() != "NUKE") return@setPositiveButton
-                            if (which == 0) {
-                                Thread {
-                                    val svc = serviceWork
-                                    val latch = java.util.concurrent.CountDownLatch(1)
-                                    var pkgs = emptyList<String>()
-                                    runCatching {
-                                        svc?.getApps(object : net.typeblog.shelter.services.IGetAppsCallback.Stub() {
-                                            override fun callback(apps: MutableList<net.typeblog.shelter.util.ApplicationInfoWrapper>) {
-                                                pkgs = apps.filter { !it.isSystem }.map { it.packageName }
-                                                latch.countDown()
-                                            }
-                                        }, false)
-                                        latch.await(4, java.util.concurrent.TimeUnit.SECONDS)
-                                    }
-                                    pkgs.forEach { p -> runCatching { svc?.clearAppUserData(p) } }
-                                    runOnUiThread {
-                                        Toast.makeText(ctx, getString(R.string.toast_nuke_apps_wiped, pkgs.size), Toast.LENGTH_LONG).show()
-                                        refreshTelemetry()
-                                    }
-                                }.start()
-                            } else {
-                                runCatching { serviceWork?.nukeWorkProfile() }
-                            }
-                        }
-                        .setNegativeButton(android.R.string.cancel, null)
-                        .show()
+        view.findViewById<MaterialButton>(R.id.btn_unfreeze_all_work).setOnClickListener {
+            Thread {
+                val count = runCatching { serviceWork?.unfreezeAllWorkApps() ?: 0 }.getOrDefault(0)
+                runOnUiThread {
+                    Toast.makeText(ctx, getString(R.string.toast_unfroze_work_apps, count), Toast.LENGTH_LONG).show()
+                    androidx.localbroadcastmanager.content.LocalBroadcastManager.getInstance(ctx)
+                        .sendBroadcast(Intent(AppListFragment.BROADCAST_REFRESH))
+                    refreshTelemetry()
                 }
-                .show()
+            }.start()
         }
 
+        updateWorkPowerUi()
         renderAccessUi()
         refreshTelemetry()
+    }
+
+    private fun updateWorkPowerUi() {
+        val ctx = context ?: return
+        if (!::tvWorkPowerPill.isInitialized) return
+        val paused = Utility.isWorkProfileQuietMode(ctx)
+        if (paused) {
+            tvWorkPowerPill.setText(R.string.work_power_off)
+            tvWorkPowerPill.setBackgroundResource(R.drawable.bg_pill_amber)
+            tvWorkPowerPill.setTextColor(ContextCompat.getColor(ctx, R.color.colorWarning))
+            btnWorkProfileToggle.setText(R.string.btn_work_profile_resume)
+        } else {
+            tvWorkPowerPill.setText(R.string.work_power_on)
+            tvWorkPowerPill.setBackgroundResource(R.drawable.bg_pill_green)
+            tvWorkPowerPill.setTextColor(ContextCompat.getColor(ctx, R.color.colorSuccess))
+            btnWorkProfileToggle.setText(R.string.btn_work_profile_pause)
+        }
     }
 
     override fun onResume() {
         super.onResume()
         PrivilegeManager.refreshShizukuQuick()
+        updateWorkPowerUi()
         renderAccessUi()
         refreshTelemetry()
     }

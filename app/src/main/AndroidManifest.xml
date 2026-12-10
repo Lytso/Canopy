@@ -93,7 +93,6 @@
                 <action android:name="net.typeblog.shelter.action.START_FILE_SHUTTLE_2" />
                 <action android:name="net.typeblog.shelter.action.SYNCHRONIZE_PREFERENCE" />
                 <action android:name="net.typeblog.shelter.action.PACKAGEINSTALLER_CALLBACK" />
-                <action android:name="net.typeblog.shelter.action.PANIC_LOCK_NOW" />
                 <action android:name="net.typeblog.shelter.action.DELIVER_CLIPBOARD" />
                 <action android:name="net.typeblog.shelter.action.APPLY_POLICIES_NOW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -139,7 +138,7 @@
                 <action android:name="net.typeblog.shelter.automation.FREEZE_ALL" />
                 <action android:name="net.typeblog.shelter.automation.FREEZE_GROUP" />
                 <action android:name="net.typeblog.shelter.automation.WAKE_GROUP" />
-                <action android:name="net.typeblog.shelter.automation.PANIC_LOCK" />
+                <action android:name="net.typeblog.shelter.automation.WORK_PAUSE" />
                 <action android:name="net.typeblog.shelter.automation.CLIPBOARD_BRIDGE" />
                 <action android:name="net.typeblog.shelter.automation.WORK_AIRPLANE" />
             </intent-filter>
@@ -218,10 +217,10 @@
         </service>
 
         <service
-            android:name=".tiles.PanicLockTileService"
+            android:name=".tiles.WorkModeTileService"
             android:exported="true"
-            android:icon="@drawable/ic_shield_control"
-            android:label="@string/tile_panic_lock"
+            android:icon="@drawable/ic_work"
+            android:label="@string/tile_work_mode"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />

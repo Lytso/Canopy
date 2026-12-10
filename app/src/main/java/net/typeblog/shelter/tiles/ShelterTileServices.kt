@@ -39,21 +39,37 @@ class FreezeAllTileService : TileService() {
     }
 }
 
-class PanicLockTileService : TileService() {
+class WorkModeTileService : TileService() {
     override fun onStartListening() {
+        val paused = Utility.isWorkProfileQuietMode(this)
         qsTile?.apply {
-            state = Tile.STATE_INACTIVE
+            state = if (paused) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE
             updateTile()
         }
     }
 
     override fun onClick() {
-        val intent = Intent(DummyActivity.PANIC_LOCK_NOW)
-        try {
-            Utility.transferIntentToProfile(this, intent)
-            launchOverlayActivity(intent)
-        } catch (_: Exception) {
-            Toast.makeText(this, "Work Profile unavailable", Toast.LENGTH_SHORT).show()
+        val currentlyPaused = Utility.isWorkProfileQuietMode(this)
+        val targetPaused = !currentlyPaused
+        if (RootController.isShellAvailable()) {
+            Thread {
+                val res = RootController.setWorkProfilePaused(targetPaused)
+                mainExecutor.execute {
+                    qsTile?.apply {
+                        state = if (targetPaused && res.ok) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE
+                        updateTile()
+                    }
+                    Toast.makeText(
+                        this,
+                        if (res.ok) {
+                            if (targetPaused) "Work Profile paused" else "Work Profile turned ON"
+                        } else res.stderr.ifBlank { "Open Work Profile settings" },
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }.start()
+        } else {
+            Utility.openWorkProfileSettings(this)
         }
     }
 }

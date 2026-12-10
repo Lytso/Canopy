@@ -9,7 +9,7 @@
 
     <!-- Blocos de Configurações Rápidas -->
     <string name="tile_freeze_all">Shelter: Congelar Tudo</string>
-    <string name="tile_panic_lock">Shelter: Trava de Pânico</string>
+    <string name="tile_work_mode">Pausar/Ligar Trabalho</string>
     <string name="tile_clipboard_bridge">Área de Transf. → Trabalho</string>
     <string name="tile_work_airplane">Cortar Rede do Trabalho</string>
 
@@ -141,21 +141,32 @@
     <string name="btn_work_proxy">Proxy HTTP Exclusivo do Trabalho</string>
 
     <!-- Central de Controle: Cofre -->
+    <string name="vault_work_power_title">LIGAR / PAUSAR PERFIL DE TRABALHO</string>
+    <string name="vault_work_power_hint">Pausa ou desliga o Perfil de Trabalho inteiro de uma vez — encerra todos os apps do Trabalho (inclusive Play Store e apps do sistema), silencia notificações e economiza bateria até você ligar novamente.</string>
+    <string name="work_power_on">LIGADO</string>
+    <string name="work_power_off">PAUSADO</string>
+    <string name="btn_work_profile_pause">Pausar / Desligar Perfil de Trabalho</string>
+    <string name="btn_work_profile_resume">Ligar Perfil de Trabalho</string>
+    <string name="btn_open_android_work_settings">Abrir Controle Nativo do Android</string>
+    <string name="work_paused_dialog_title">Perfil de Trabalho pausado</string>
+    <string name="work_paused_dialog_msg">Seu Perfil de Trabalho está pausado/desligado agora. Deseja ligá-lo para gerenciar seus apps isolados?</string>
+    <string name="toast_work_paused">Perfil de Trabalho pausado / desligado!</string>
+    <string name="toast_work_resuming">Ligando Perfil de Trabalho…</string>
+    <string name="toast_work_resumed">Perfil de Trabalho ligado!</string>
+
+    <string name="vault_batch_freeze_title">CONGELAMENTO EM MASSA (TRABALHO)</string>
+    <string name="vault_batch_freeze_hint">Congela TODOS os apps visíveis do Perfil de Trabalho de uma vez — incluindo apps instalados, Play Store, Chrome e Arquivos — ou descongela todos em 1 toque.</string>
+    <string name="quick_freeze_title">Congelar / Pausar Trabalho</string>
+    <string name="quick_freeze_auto_list">Congelar só lista Auto-Congelar (%d apps)</string>
+    <string name="quick_freeze_all_work">Congelar TODOS os apps (incl. Play Store)</string>
+    <string name="quick_unfreeze_all_work">Descongelar TODOS os apps do Trabalho</string>
+    <string name="toast_froze_work_apps">%d apps do Trabalho congelados!</string>
+    <string name="toast_unfroze_work_apps">%d apps do Trabalho descongelados!</string>
+
     <string name="vault_groups_title">GRUPOS E MÚLTIPLAS SANDBOXES</string>
     <string name="vault_groups_hint">Segure o toque nos apps da aba Trabalho para criar Grupos de Congelamento em 1 toque.</string>
     <string name="btn_manage_groups">Gerenciar Grupos de Apps</string>
     <string name="btn_multi_profiles">Gerenciador Multi-Perfis</string>
-    <string name="vault_emergency_title">SEGURANÇA DE EMERGÊNCIA</string>
-    <string name="vault_emergency_hint">A Trava de Pânico congela TODOS os apps de usuário do Trabalho (some todos os ícones), apaga apps Efêmeros, limpa áreas de transferência, encerra os processos do Trabalho (via Shizuku/Root) e bloqueia a tela na hora.</string>
-    <string name="btn_panic_lock">TRAVA DE PÂNICO (MODO FURTIVO)</string>
-    <string name="btn_panic_restore">SAIR DO PÂNICO (DESCONGELAR TUDO)</string>
-    <string name="btn_nuke_sandbox">LIMPEZA DE EMERGÊNCIA / NUKE</string>
-    <string name="nuke_opt_wipe_apps">Reset Limpo (Apagar Dados de Todos os Apps do Trabalho)</string>
-    <string name="nuke_opt_destroy_profile">Destruir Perfil de Trabalho Inteiro (Irreversível)</string>
-    <string name="nuke_confirm_prompt">Digite NUKE abaixo para confirmar esta ação destrutiva.</string>
-    <string name="toast_panic_executed">Pânico ativado: apps congelados, clipboards limpos e perfil parado.</string>
-    <string name="toast_panic_restored">Perfil de Trabalho restaurado e apps descongelados!</string>
-    <string name="toast_nuke_apps_wiped">Reset limpo concluído: dados apagados de %d apps do Trabalho.</string>
 
     <!-- Inspetor do App -->
     <string name="insp_launch">Abrir</string>

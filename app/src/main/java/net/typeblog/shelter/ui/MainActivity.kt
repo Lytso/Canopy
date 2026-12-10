@@ -153,9 +153,37 @@ class MainActivity : AppCompatActivity() {
         if (result.resultCode == RESULT_OK) {
             bindWork()
         } else {
-            Toast.makeText(this, getString(R.string.work_mode_disabled), Toast.LENGTH_LONG).show()
-            finish()
+            showWorkProfilePausedDialog()
         }
+    }
+
+    private fun showWorkProfilePausedDialog() {
+        val hasShell = PrivilegeManager.hasShellAccess()
+        AlertDialog.Builder(this)
+            .setTitle(R.string.work_paused_dialog_title)
+            .setMessage(R.string.work_paused_dialog_msg)
+            .setCancelable(false)
+            .setPositiveButton(R.string.btn_work_profile_resume) { _, _ ->
+                if (hasShell) {
+                    Toast.makeText(this, R.string.toast_work_resuming, Toast.LENGTH_SHORT).show()
+                    Thread {
+                        RootController.setWorkProfilePaused(false)
+                        try { Thread.sleep(1200) } catch (_: Exception) {}
+                        runOnUiThread {
+                            if (!isFinishing) tryStartWork()
+                        }
+                    }.start()
+                } else {
+                    Utility.openWorkProfileSettings(this)
+                    finish()
+                }
+            }
+            .setNeutralButton(R.string.btn_open_android_work_settings) { _, _ ->
+                Utility.openWorkProfileSettings(this)
+                finish()
+            }
+            .setNegativeButton(R.string.crash_btn_close) { _, _ -> finish() }
+            .show()
     }
 
     private fun bindWork() {
@@ -310,10 +338,7 @@ class MainActivity : AppCompatActivity() {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
             R.id.main_menu_freeze_all -> {
-                val i = Intent(DummyActivity.PUBLIC_FREEZE_ALL).apply {
-                    component = ComponentName(this@MainActivity, DummyActivity::class.java)
-                }
-                startActivity(i)
+                showQuickFreezeMenu()
                 true
             }
             R.id.main_menu_settings -> {
@@ -368,6 +393,66 @@ class MainActivity : AppCompatActivity() {
             }
             else -> super.onOptionsItemSelected(item)
         }
+    }
+
+    private fun showQuickFreezeMenu() {
+        val autoCount = storage.getStringList(LocalStorageManager.PREF_AUTO_FREEZE_LIST_WORK_PROFILE).size
+        val options = arrayOf(
+            getString(R.string.quick_freeze_auto_list, autoCount),
+            getString(R.string.quick_freeze_all_work),
+            getString(R.string.quick_unfreeze_all_work),
+            getString(R.string.btn_work_profile_pause)
+        )
+        AlertDialog.Builder(this)
+            .setTitle(R.string.quick_freeze_title)
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> {
+                        val i = Intent(DummyActivity.PUBLIC_FREEZE_ALL).apply {
+                            component = ComponentName(this@MainActivity, DummyActivity::class.java)
+                        }
+                        startActivity(i)
+                    }
+                    1 -> {
+                        Thread {
+                            val count = runCatching { serviceWork?.freezeAllWorkApps() ?: 0 }.getOrDefault(0)
+                            runOnUiThread {
+                                Toast.makeText(this, getString(R.string.toast_froze_work_apps, count), Toast.LENGTH_LONG).show()
+                                LocalBroadcastManager.getInstance(this)
+                                    .sendBroadcast(Intent(AppListFragment.BROADCAST_REFRESH))
+                            }
+                        }.start()
+                    }
+                    2 -> {
+                        Thread {
+                            val count = runCatching { serviceWork?.unfreezeAllWorkApps() ?: 0 }.getOrDefault(0)
+                            runOnUiThread {
+                                Toast.makeText(this, getString(R.string.toast_unfroze_work_apps, count), Toast.LENGTH_LONG).show()
+                                LocalBroadcastManager.getInstance(this)
+                                    .sendBroadcast(Intent(AppListFragment.BROADCAST_REFRESH))
+                            }
+                        }.start()
+                    }
+                    3 -> {
+                        if (PrivilegeManager.hasShellAccess()) {
+                            Thread {
+                                val res = RootController.setWorkProfilePaused(true)
+                                runOnUiThread {
+                                    Toast.makeText(
+                                        this,
+                                        if (res.ok) getString(R.string.toast_work_paused) else getString(R.string.toast_failed, res.stderr),
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                    if (res.ok) finish()
+                                }
+                            }.start()
+                        } else {
+                            Utility.openWorkProfileSettings(this)
+                        }
+                    }
+                }
+            }
+            .show()
     }
 
     private fun resolveDisplayName(uri: Uri): String {

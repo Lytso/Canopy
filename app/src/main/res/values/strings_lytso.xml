@@ -9,7 +9,7 @@
 
     <!-- Quick Settings Tiles -->
     <string name="tile_freeze_all">Shelter Freeze All</string>
-    <string name="tile_panic_lock">Shelter Panic Lock</string>
+    <string name="tile_work_mode">Work Profile Power</string>
     <string name="tile_clipboard_bridge">Clipboard → Work</string>
     <string name="tile_work_airplane">Work Net Cut</string>
 
@@ -141,21 +141,32 @@
     <string name="btn_work_proxy">Dedicated Work HTTP Proxy</string>
 
     <!-- Control Center: Vault Tab -->
+    <string name="vault_work_power_title">WORK PROFILE POWER</string>
+    <string name="vault_work_power_hint">Pause or turn off the entire Work Profile cleanly — stops every Work app (including Play Store &amp; system apps), silences notifications, and saves battery until you turn it back ON.</string>
+    <string name="work_power_on">ON (ACTIVE)</string>
+    <string name="work_power_off">PAUSED</string>
+    <string name="btn_work_profile_pause">Pause / Turn Off Work Profile</string>
+    <string name="btn_work_profile_resume">Turn On Work Profile</string>
+    <string name="btn_open_android_work_settings">Open Native Android Work Switch</string>
+    <string name="work_paused_dialog_title">Work Profile is paused</string>
+    <string name="work_paused_dialog_msg">Your Work Profile is currently paused/turned off. Turn it back on now to manage your isolated apps?</string>
+    <string name="toast_work_paused">Work Profile paused / stopped!</string>
+    <string name="toast_work_resuming">Starting Work Profile…</string>
+    <string name="toast_work_resumed">Work Profile turned ON!</string>
+
+    <string name="vault_batch_freeze_title">MASS FREEZE (WORK PROFILE)</string>
+    <string name="vault_batch_freeze_hint">Freeze ALL visible Work apps at once — including installed apps, Play Store, Chrome, and Files — or restore them all in 1 tap.</string>
+    <string name="quick_freeze_title">Freeze / Pause Work Profile</string>
+    <string name="quick_freeze_auto_list">Freeze Auto-Freeze list only (%d apps)</string>
+    <string name="quick_freeze_all_work">Freeze ALL Work Apps (incl. Play Store)</string>
+    <string name="quick_unfreeze_all_work">Unfreeze ALL Work Apps</string>
+    <string name="toast_froze_work_apps">Froze %d Work apps!</string>
+    <string name="toast_unfroze_work_apps">Unfroze %d Work apps!</string>
+
     <string name="vault_groups_title">GROUPS &amp; MULTI-SANDBOX</string>
     <string name="vault_groups_hint">Long-press apps in the Work list to bundle them into Freeze Groups for 1-tap control.</string>
     <string name="btn_manage_groups">Manage Freeze Groups</string>
     <string name="btn_multi_profiles">Multi-Profile Sandbox Manager</string>
-    <string name="vault_emergency_title">EMERGENCY SECURITY</string>
-    <string name="vault_emergency_hint">Stealth Panic Lock freezes ALL Work user apps (hiding icons), wipes Burners, clears clipboards, stops Work processes (with Shizuku/Root), and locks your screen immediately.</string>
-    <string name="btn_panic_lock">PANIC LOCK (STEALTH SHUTDOWN)</string>
-    <string name="btn_panic_restore">RESTORE FROM PANIC (UNFREEZE ALL)</string>
-    <string name="btn_nuke_sandbox">EMERGENCY WIPE / NUKE</string>
-    <string name="nuke_opt_wipe_apps">Clean Reset (Wipe Data of All Work Apps)</string>
-    <string name="nuke_opt_destroy_profile">Destroy Entire Work Profile (Irreversible)</string>
-    <string name="nuke_confirm_prompt">Type NUKE below to confirm this destructive action.</string>
-    <string name="toast_panic_executed">Panic Lock active: Work apps frozen, clipboards cleared, profile stopped.</string>
-    <string name="toast_panic_restored">Work Profile restored and user apps unfrozen!</string>
-    <string name="toast_nuke_apps_wiped">Clean Reset complete: wiped data for %d Work apps.</string>
 
     <!-- App Inspector Bottom Sheet -->
     <string name="insp_launch">Open</string>

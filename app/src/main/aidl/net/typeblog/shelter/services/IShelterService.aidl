@@ -68,10 +68,10 @@ interface IShelterService {
     List<String> getPermittedAccessibilityServices();
     boolean setPermittedAccessibilityServices(in List<String> packages);
 
-    // Security, Panic, Customization, Clipboard Bridge & Telemetry
+    // Security, Batch Work Freeze, Customization, Clipboard Bridge & Telemetry
     void applyPoliciesNow();
-    void panicLockAndEvictKey();
-    void nukeWorkProfile();
+    int freezeAllWorkApps();
+    int unfreezeAllWorkApps();
     void deliverClipboardOnce(String text, int clearAfterSeconds);
     void setProfileCustomization(String profileName, String orgName, int colorArgb);
     String getProfileTelemetryJson();

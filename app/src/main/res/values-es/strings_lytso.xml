@@ -9,7 +9,7 @@
 
     <!-- Accesos Rápidos (Quick Settings) -->
     <string name="tile_freeze_all">Shelter Congelar Todo</string>
-    <string name="tile_panic_lock">Shelter Bloqueo Pánico</string>
+    <string name="tile_work_mode">Pausar/Activar Trabajo</string>
     <string name="tile_clipboard_bridge">Portapapeles → Trabajo</string>
     <string name="tile_work_airplane">Cortar Red Trabajo</string>
 
@@ -141,21 +141,32 @@
     <string name="btn_work_proxy">Proxy HTTP Dedicado de Trabajo</string>
 
     <!-- Centro de Control: Bóveda -->
+    <string name="vault_work_power_title">ACTIVAR / PAUSAR PERFIL DE TRABAJO</string>
+    <string name="vault_work_power_hint">Pausa o apaga todo el Perfil de Trabajo de una vez — detiene todas las apps de Trabajo (incluyendo Play Store y apps del sistema), silencia notificaciones y ahorra batería hasta que lo enciendas de nuevo.</string>
+    <string name="work_power_on">ACTIVO</string>
+    <string name="work_power_off">PAUSADO</string>
+    <string name="btn_work_profile_pause">Pausar / Apagar Perfil de Trabajo</string>
+    <string name="btn_work_profile_resume">Encender Perfil de Trabajo</string>
+    <string name="btn_open_android_work_settings">Abrir Control Nativo de Android</string>
+    <string name="work_paused_dialog_title">Perfil de Trabajo pausado</string>
+    <string name="work_paused_dialog_msg">Tu Perfil de Trabajo está pausado/apagado en este momento. ¿Deseas encenderlo ahora para gestionar tus apps aisladas?</string>
+    <string name="toast_work_paused">¡Perfil de Trabajo pausado / detenido!</string>
+    <string name="toast_work_resuming">Encendiendo Perfil de Trabajo…</string>
+    <string name="toast_work_resumed">¡Perfil de Trabajo encendido!</string>
+
+    <string name="vault_batch_freeze_title">CONGELADO MASIVO (TRABAJO)</string>
+    <string name="vault_batch_freeze_hint">Congela TODAS las apps visibles del Perfil de Trabajo de una vez — incluyendo apps instaladas, Play Store, Chrome y Archivos — o descongélalas todas con 1 toque.</string>
+    <string name="quick_freeze_title">Congelar / Pausar Trabajo</string>
+    <string name="quick_freeze_auto_list">Congelar solo lista Auto-Congelar (%d apps)</string>
+    <string name="quick_freeze_all_work">Congelar TODAS las apps (incl. Play Store)</string>
+    <string name="quick_unfreeze_all_work">Descongelar TODAS las apps de Trabajo</string>
+    <string name="toast_froze_work_apps">¡Se congelaron %d apps de Trabajo!</string>
+    <string name="toast_unfroze_work_apps">¡Se descongelaron %d apps de Trabajo!</string>
+
     <string name="vault_groups_title">GRUPOS Y MULTI-SANDBOX</string>
     <string name="vault_groups_hint">Mantén presionadas apps en Trabajo para agruparlas en Grupos de Congelado con 1 toque.</string>
     <string name="btn_manage_groups">Gestionar Grupos de Congelado</string>
     <string name="btn_multi_profiles">Gestor Multi-Perfil Sandbox</string>
-    <string name="vault_emergency_title">SEGURIDAD DE EMERGENCIA</string>
-    <string name="vault_emergency_hint">El Bloqueo de Pánico congela TODAS las apps de usuario de Trabajo (oculta todos los íconos), borra apps Desechables, limpia portapapeles, detiene los procesos de Trabajo (vía Shizuku/Root) y bloquea la pantalla al instante.</string>
-    <string name="btn_panic_lock">BLOQUEO PÁNICO (MODO SIGILO)</string>
-    <string name="btn_panic_restore">SALIR DEL PÁNICO (DESCONGELAR TODO)</string>
-    <string name="btn_nuke_sandbox">BORRADO DE EMERGENCIA / NUKE</string>
-    <string name="nuke_opt_wipe_apps">Reinicio Limpio (Borrar Datos de Todas las Apps de Trabajo)</string>
-    <string name="nuke_opt_destroy_profile">Destruir Perfil de Trabajo Completo (Irreversible)</string>
-    <string name="nuke_confirm_prompt">Escribe NUKE abajo para confirmar esta acción destructiva.</string>
-    <string name="toast_panic_executed">Pánico activado: apps congeladas, portapapeles limpio y perfil detenido.</string>
-    <string name="toast_panic_restored">¡Perfil de Trabajo restaurado y apps descongeladas!</string>
-    <string name="toast_nuke_apps_wiped">Reinicio limpio completado: datos borrados de %d apps de Trabajo.</string>
 
     <!-- Inspector de App -->
     <string name="insp_launch">Abrir</string>

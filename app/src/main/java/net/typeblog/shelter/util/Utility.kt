@@ -68,6 +68,40 @@ object Utility {
         }
     }
 
+    fun getWorkProfileHandle(context: Context): android.os.UserHandle? {
+        val um = context.getSystemService(android.os.UserManager::class.java) ?: return null
+        val myHandle = Process.myUserHandle()
+        return um.userProfiles.firstOrNull { it != myHandle }
+    }
+
+    fun isWorkProfileQuietMode(context: Context): Boolean {
+        val um = context.getSystemService(android.os.UserManager::class.java) ?: return false
+        val work = getWorkProfileHandle(context) ?: return false
+        return runCatching { um.isQuietModeEnabled(work) }.getOrDefault(false)
+    }
+
+    /**
+     * Opens Android's native Work Profile control screen (where the system's Pause / Resume Work Apps toggle lives).
+     */
+    fun openWorkProfileSettings(context: Context): Boolean {
+        val intents = listOf(
+            Intent().apply {
+                component = ComponentName("com.android.settings", "com.android.settings.Settings\$ManagedProfileSettingsActivity")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            },
+            Intent(android.provider.Settings.ACTION_SYNC_SETTINGS).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            },
+            Intent(android.provider.Settings.ACTION_SETTINGS).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+        )
+        for (i in intents) {
+            if (runCatching { context.startActivity(i); true }.getOrDefault(false)) return true
+        }
+        return false
+    }
+
     fun enforceWorkProfilePolicies(context: Context) {
         PolicyController.enforceAllWorkPolicies(context)
     }

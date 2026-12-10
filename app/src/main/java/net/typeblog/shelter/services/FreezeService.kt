@@ -195,17 +195,8 @@ class FreezeService : Service() {
             this, 0, intentFreeze, PendingIntent.FLAG_IMMUTABLE
         )
 
-        val intentPanic = Intent(this, DummyActivity::class.java).apply {
-            action = DummyActivity.PANIC_LOCK_NOW
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        val panicPending = PendingIntent.getActivity(
-            this, 1, intentPanic, PendingIntent.FLAG_IMMUTABLE
-        )
-
         notification.actions = arrayOf(
-            Notification.Action.Builder(null, getString(R.string.service_auto_freeze_now), freezePending).build(),
-            Notification.Action.Builder(null, getString(R.string.panic_lock_short), panicPending).build()
+            Notification.Action.Builder(null, getString(R.string.service_auto_freeze_now), freezePending).build()
         )
         startForeground(NOTIFICATION_ID, notification)
     }

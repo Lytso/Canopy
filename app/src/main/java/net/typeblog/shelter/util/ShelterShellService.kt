@@ -61,6 +61,15 @@ class ShelterShellService : Binder() {
                 reply?.writeInt(Process.myUid())
                 return true
             }
+            TRANSACTION_SET_QUIET_MODE -> {
+                data.enforceInterface(DESCRIPTOR)
+                val userId = data.readInt()
+                val enableQuiet = data.readInt() != 0
+                val ok = requestQuietModeViaBinder(userId, enableQuiet)
+                reply?.writeNoException()
+                reply?.writeInt(if (ok) 1 else 0)
+                return true
+            }
         }
         return super.onTransact(code, data, reply, flags)
     }
@@ -127,12 +136,38 @@ class ShelterShellService : Binder() {
         runCatching { run.process.destroy() }
     }
 
+    private fun requestQuietModeViaBinder(userId: Int, enableQuiet: Boolean): Boolean {
+        return try {
+            val sm = Class.forName("android.os.ServiceManager")
+            val getService = sm.getMethod("getService", String::class.java)
+            val userBinder = getService.invoke(null, "user") as? android.os.IBinder ?: return false
+            val stub = Class.forName("android.os.IUserManager\$Stub")
+            val ium = stub.getMethod("asInterface", android.os.IBinder::class.java).invoke(null, userBinder) ?: return false
+            val callingPkg = if (Process.myUid() == 0) "android" else "com.android.shell"
+            val methods = ium.javaClass.methods.filter { it.name == "requestQuietModeEnabled" }
+            for (m in methods) {
+                val p = m.parameterTypes
+                val res = when (p.size) {
+                    5 -> m.invoke(ium, callingPkg, enableQuiet, userId, null, 0)
+                    4 -> m.invoke(ium, callingPkg, enableQuiet, userId, null)
+                    else -> continue
+                }
+                if (res is Boolean) return res
+                return true
+            }
+            false
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
     companion object {
         const val DESCRIPTOR = "net.typeblog.shelter.util.ShelterShellService"
         const val TRANSACTION_DESTROY = 16777115
         const val TRANSACTION_RUN = FIRST_CALL_TRANSACTION + 1
         const val TRANSACTION_KILL = FIRST_CALL_TRANSACTION + 2
         const val TRANSACTION_PING = FIRST_CALL_TRANSACTION + 3
+        const val TRANSACTION_SET_QUIET_MODE = FIRST_CALL_TRANSACTION + 4
 
         fun readFirstLine(stream: InputStream): String {
             val line = ByteArrayOutputStream()

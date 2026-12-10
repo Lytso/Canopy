@@ -150,6 +150,30 @@ object RootController {
 
     fun stopUser(userId: Int): ShellResult = exec("am stop-user -f $userId")
 
+    fun isWorkProfileRunning(): Boolean {
+        val workId = getWorkUserId()
+        val u = listUsers().firstOrNull { it.userId == workId } ?: return false
+        return u.running
+    }
+
+    /**
+     * Pauses or resumes the entire Work Profile cleanly:
+     * 1) If Shizuku/Root can invoke IUserManager.requestQuietModeEnabled, uses Android's native Quiet Mode.
+     * 2) Otherwise stops/starts the Work Profile user via `am stop-user -f` / `am start-user`.
+     */
+    fun setWorkProfilePaused(paused: Boolean): ShellResult {
+        val workUid = getWorkUserId()
+        if (PrivilegeManager.state.value.mode == DeviceAccessMode.SHIZUKU && ShizukuShell.status.value.ready) {
+            if (ShizukuShell.setQuietMode(workUid, paused)) {
+                AuditLogManager.log("WORK_MODE", "U$workUid", "-", "QuietMode=$paused (IUserManager)")
+                return ShellResult(0, "quiet_mode=$paused", "")
+            }
+        }
+        val res = if (paused) stopUser(workUid) else startUser(workUid)
+        AuditLogManager.log("WORK_MODE", "U$workUid", "-", "WorkProfile paused=$paused (am ${if (paused) "stop" else "start"}: ${res.ok})")
+        return res
+    }
+
     fun removeUser(userId: Int): ShellResult {
         if (userId == 0) return ShellResult(-1, "", "Refusing to remove primary user 0")
         val res = exec("pm remove-user $userId")

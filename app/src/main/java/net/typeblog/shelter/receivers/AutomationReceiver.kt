@@ -40,14 +40,13 @@ class AutomationReceiver : BroadcastReceiver() {
                 }
                 context.startActivity(i)
             }
-            ACTION_PANIC_LOCK -> {
-                val i = Intent(DummyActivity.PANIC_LOCK_NOW).apply {
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
-                runCatching {
-                    Utility.transferIntentToProfile(context, i)
-                    context.startActivity(i)
-                }
+            ACTION_WORK_PAUSE -> {
+                val paused = intent.getBooleanExtra("paused", true)
+                Thread {
+                    if (RootController.isShellAvailable()) {
+                        RootController.setWorkProfilePaused(paused)
+                    }
+                }.start()
             }
             ACTION_CLIPBOARD_BRIDGE -> {
                 val text = intent.getStringExtra("text") ?: run {
@@ -129,7 +128,7 @@ class AutomationReceiver : BroadcastReceiver() {
         const val ACTION_FREEZE_ALL = "net.typeblog.shelter.automation.FREEZE_ALL"
         const val ACTION_FREEZE_GROUP = "net.typeblog.shelter.automation.FREEZE_GROUP"
         const val ACTION_WAKE_GROUP = "net.typeblog.shelter.automation.WAKE_GROUP"
-        const val ACTION_PANIC_LOCK = "net.typeblog.shelter.automation.PANIC_LOCK"
+        const val ACTION_WORK_PAUSE = "net.typeblog.shelter.automation.WORK_PAUSE"
         const val ACTION_CLIPBOARD_BRIDGE = "net.typeblog.shelter.automation.CLIPBOARD_BRIDGE"
         const val ACTION_ROOT_AIRPLANE = "net.typeblog.shelter.automation.WORK_AIRPLANE"
     }

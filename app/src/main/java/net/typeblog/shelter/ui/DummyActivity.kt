@@ -97,7 +97,6 @@ class DummyActivity : Activity() {
             FREEZE_ALL_IN_LIST -> actionFreezeAllInList()
             START_FILE_SHUTTLE, START_FILE_SHUTTLE_2 -> actionStartFileShuttle()
             SYNCHRONIZE_PREFERENCE -> actionSynchronizePreference()
-            PANIC_LOCK_NOW -> actionPanicLockNow()
             DELIVER_CLIPBOARD -> actionDeliverClipboard()
             APPLY_POLICIES_NOW -> {
                 if (isProfileOwner) PolicyController.enforceAllWorkPolicies(this)
@@ -421,19 +420,6 @@ class DummyActivity : Activity() {
         Toast.makeText(this, R.string.freeze_all_success, Toast.LENGTH_SHORT).show()
     }
 
-    private fun actionPanicLockNow() {
-        if (isProfileOwner) {
-            PolicyController.panicLockAndEvictKey(this)
-        } else {
-            val forward = Intent(PANIC_LOCK_NOW)
-            runCatching {
-                Utility.transferIntentToProfile(this, forward)
-                startActivity(forward)
-            }
-        }
-        finish()
-    }
-
     private fun actionDeliverClipboard() {
         val text = intent.getStringExtra("text")
         val clearSec = intent.getIntExtra("clear_sec", 30)
@@ -509,7 +495,6 @@ class DummyActivity : Activity() {
         const val START_FILE_SHUTTLE_2 = "net.typeblog.shelter.action.START_FILE_SHUTTLE_2"
         const val SYNCHRONIZE_PREFERENCE = "net.typeblog.shelter.action.SYNCHRONIZE_PREFERENCE"
         const val PACKAGEINSTALLER_CALLBACK = "net.typeblog.shelter.action.PACKAGEINSTALLER_CALLBACK"
-        const val PANIC_LOCK_NOW = "net.typeblog.shelter.action.PANIC_LOCK_NOW"
         const val DELIVER_CLIPBOARD = "net.typeblog.shelter.action.DELIVER_CLIPBOARD"
         const val APPLY_POLICIES_NOW = "net.typeblog.shelter.action.APPLY_POLICIES_NOW"
 
@@ -522,8 +507,7 @@ class DummyActivity : Activity() {
         private val ACTIONS_ALLOWED_WITHOUT_SIGNATURE_SAME_PROCESS = setOf(
             INSTALL_PACKAGE,
             UNINSTALL_PACKAGE,
-            UNFREEZE_AND_LAUNCH,
-            PANIC_LOCK_NOW
+            UNFREEZE_AND_LAUNCH
         )
 
         private const val REQUEST_INSTALL_PACKAGE = 1

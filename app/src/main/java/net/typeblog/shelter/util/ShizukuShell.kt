@@ -205,6 +205,27 @@ object ShizukuShell {
         }
     }
 
+    fun setQuietMode(userId: Int, enableQuiet: Boolean): Boolean {
+        return try {
+            val binder = ensureHelperBinder()
+            val data = Parcel.obtain()
+            val reply = Parcel.obtain()
+            try {
+                data.writeInterfaceToken(ShelterShellService.DESCRIPTOR)
+                data.writeInt(userId)
+                data.writeInt(if (enableQuiet) 1 else 0)
+                binder.transact(ShelterShellService.TRANSACTION_SET_QUIET_MODE, data, reply, 0)
+                reply.readException()
+                reply.readInt() != 0
+            } finally {
+                data.recycle()
+                reply.recycle()
+            }
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     private fun unbindHelperLocked() {
         synchronized(bindLock) {
             val conn = connection

@@ -64,7 +64,6 @@ object PolicyController {
             DummyActivity.SYNCHRONIZE_PREFERENCE,
             DummyActivity.INSTALL_PACKAGE,
             DummyActivity.UNINSTALL_PACKAGE,
-            DummyActivity.PANIC_LOCK_NOW,
             DummyActivity.DELIVER_CLIPBOARD,
             DummyActivity.APPLY_POLICIES_NOW
         )
@@ -442,72 +441,76 @@ object PolicyController {
         }
     }
 
-    fun panicLockAndEvictKey(context: Context) {
-        if (!isProfileOwner(context)) return
+    /**
+     * Freezes ALL visible apps inside the Work Profile — including installed user apps AND
+     * launchable preinstalled Work apps (Play Store, Chrome, Files, etc.), skipping only
+     * Shelter itself and core non-launcher Android framework packages.
+     */
+    fun freezeAllWorkApps(context: Context): Int {
+        if (!isProfileOwner(context)) return 0
         val mgr = dpm(context)
         val admin = adminComponent(context)
-        val storage = LocalStorageManager.getInstance()
         val pm = context.packageManager
 
-        // 1. Freeze ALL installed user apps in Work Profile + any tracked Auto-Freeze apps
-        val frozenNow = linkedSetOf<String>()
-        val allWorkApps = runCatching {
+        val launchFlags = PackageManager.MATCH_DISABLED_COMPONENTS or
+            PackageManager.MATCH_DISABLED_UNTIL_USED_COMPONENTS
+        val launchablePkgs = runCatching {
+            val mainIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+            pm.queryIntentActivities(mainIntent, launchFlags)
+                .mapNotNull { it.activityInfo?.packageName }
+                .toSet()
+        }.getOrDefault(emptySet())
+
+        val allApps = runCatching {
             pm.getInstalledApplications(PackageManager.MATCH_DISABLED_COMPONENTS or PackageManager.MATCH_UNINSTALLED_PACKAGES)
         }.getOrDefault(emptyList())
-        allWorkApps.forEach { app ->
+
+        var count = 0
+        allApps.forEach { app ->
+            val pkg = app.packageName
+            if (pkg == context.packageName) return@forEach
             val isSystem = (app.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0
-            if (!isSystem && app.packageName != context.packageName) {
-                val alreadyHidden = runCatching { mgr.isApplicationHidden(admin, app.packageName) }.getOrDefault(false)
+            val installed = (app.flags and android.content.pm.ApplicationInfo.FLAG_INSTALLED) != 0
+            val shouldFreeze = (!isSystem && installed) || (pkg in launchablePkgs)
+            if (shouldFreeze) {
+                val alreadyHidden = runCatching { mgr.isApplicationHidden(admin, pkg) }.getOrDefault(false)
                 if (!alreadyHidden) {
                     safePolicy {
-                        if (mgr.setApplicationHidden(admin, app.packageName, true)) {
-                            frozenNow.add(app.packageName)
-                        }
+                        if (mgr.setApplicationHidden(admin, pkg, true)) count++
                     }
                 }
             }
         }
-        storage.getStringList(LocalStorageManager.PREF_AUTO_FREEZE_LIST_WORK_PROFILE).forEach { pkg ->
-            safePolicy {
-                if (mgr.setApplicationHidden(admin, pkg, true)) frozenNow.add(pkg)
-            }
-        }
-        if (frozenNow.isNotEmpty()) {
-            val prev = storage.getStringSet(LocalStorageManager.PREF_PANIC_FROZEN_LIST)
-            prev.addAll(frozenNow)
-            storage.setStringSet(LocalStorageManager.PREF_PANIC_FROZEN_LIST, prev)
-        }
-
-        // 2. Immediately wipe all Ephemeral Burner apps
-        val burners = storage.getStringList(LocalStorageManager.PREF_EPHEMERAL_BURNER_LIST)
-        burners.forEach { pkg -> clearAppUserData(context, pkg) }
-
-        // 3. Clear Work Profile clipboard immediately
-        safePolicy {
-            val cm = context.getSystemService(ClipboardManager::class.java)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) cm?.clearPrimaryClip()
-            else cm?.setPrimaryClip(ClipData.newPlainText("", ""))
-        }
-
-        AuditLogManager.log("PANIC", "WORK", "-", "Panic Lock triggered: froze ${frozenNow.size} apps, wiped ${burners.size} burners")
-
-        // 4. Evict Work CE key if separate challenge exists, ALWAYS falling back to real screen lockNow()
-        var locked = false
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            locked = runCatching {
-                mgr.lockNow(DevicePolicyManager.FLAG_EVICT_CREDENTIAL_ENCRYPTION_KEY)
-                true
-            }.getOrDefault(false)
-        }
-        if (!locked) {
-            safePolicy { mgr.lockNow() }
-        }
+        AuditLogManager.log("FREEZE_ALL_WORK", "WORK", "-", "Froze $count Work apps (user + launchable)")
+        return count
     }
 
-    fun nukeWorkProfile(context: Context) {
-        if (!isProfileOwner(context)) return
-        AuditLogManager.log("NUKE", "WORK", "-", "Work profile wipe initiated")
-        safePolicy { dpm(context).wipeData(0) }
+    /**
+     * Unfreezes EVERY hidden app inside the Work Profile in one tap.
+     */
+    fun unfreezeAllWorkApps(context: Context): Int {
+        if (!isProfileOwner(context)) return 0
+        val mgr = dpm(context)
+        val admin = adminComponent(context)
+        val pm = context.packageManager
+
+        val allApps = runCatching {
+            pm.getInstalledApplications(PackageManager.MATCH_DISABLED_COMPONENTS or PackageManager.MATCH_UNINSTALLED_PACKAGES)
+        }.getOrDefault(emptyList())
+
+        var count = 0
+        allApps.forEach { app ->
+            val pkg = app.packageName
+            if (pkg == context.packageName) return@forEach
+            val isHidden = runCatching { mgr.isApplicationHidden(admin, pkg) }.getOrDefault(false)
+            if (isHidden) {
+                safePolicy {
+                    if (mgr.setApplicationHidden(admin, pkg, false)) count++
+                }
+            }
+        }
+        AuditLogManager.log("UNFREEZE_ALL_WORK", "WORK", "-", "Unfroze $count Work apps")
+        return count
     }
 
     fun deliverClipboardOnce(context: Context, text: String, clearAfterSeconds: Int) {

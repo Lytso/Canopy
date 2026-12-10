@@ -399,14 +399,14 @@ class ShelterService : Service() {
             }
         }
 
-        override fun panicLockAndEvictKey() {
+        override fun freezeAllWorkApps(): Int {
             requireProfileOwner()
-            PolicyController.panicLockAndEvictKey(this@ShelterService)
+            return PolicyController.freezeAllWorkApps(this@ShelterService)
         }
 
-        override fun nukeWorkProfile() {
+        override fun unfreezeAllWorkApps(): Int {
             requireProfileOwner()
-            PolicyController.nukeWorkProfile(this@ShelterService)
+            return PolicyController.unfreezeAllWorkApps(this@ShelterService)
         }
 
         override fun deliverClipboardOnce(text: String, clearAfterSeconds: Int) {
