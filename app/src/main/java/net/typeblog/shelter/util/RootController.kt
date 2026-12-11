@@ -157,21 +157,59 @@ object RootController {
     }
 
     /**
-     * Pauses or resumes the entire Work Profile cleanly:
-     * 1) If Shizuku/Root can invoke IUserManager.requestQuietModeEnabled, uses Android's native Quiet Mode.
-     * 2) Otherwise stops/starts the Work Profile user via `am stop-user -f` / `am start-user`.
+     * Truly pauses or resumes the Work Profile using Android's official Quiet Mode
+     * (`UserManager.requestQuietModeEnabled`, the exact same switch as the launcher/Settings).
+     *
+     * Never fakes a pause with `am stop-user`!
+     * Requires `android.permission.MODIFY_QUIET_MODE` (auto-granted via Shizuku/ADB/Root on ROMs
+     * where MODIFY_QUIET_MODE has `development` protection flag) or Root (`uid 0`) Binder call.
      */
-    fun setWorkProfilePaused(paused: Boolean): ShellResult {
-        val workUid = getWorkUserId()
-        if (PrivilegeManager.state.value.mode == DeviceAccessMode.SHIZUKU && ShizukuShell.status.value.ready) {
+    fun setWorkProfilePaused(context: android.content.Context, paused: Boolean): ShellResult {
+        val perm = "android.permission.MODIFY_QUIET_MODE"
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.P) {
+            return ShellResult(-1, "", "Quiet Mode API requires Android 9+")
+        }
+        val workHandle = Utility.getWorkProfileHandle(context)
+            ?: return ShellResult(-1, "", "Work Profile handle not found")
+        val um = context.getSystemService(android.os.UserManager::class.java)
+            ?: return ShellResult(-1, "", "UserManager unavailable")
+
+        // 1. Auto-grant MODIFY_QUIET_MODE via Shizuku / ADB / Root if not yet granted
+        if (context.checkSelfPermission(perm) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            if (PrivilegeManager.hasShellAccess()) {
+                exec("pm grant --user 0 ${q(context.packageName)} $perm")
+            }
+        }
+
+        // 2. Call Android's real public Quiet Mode API
+        if (context.checkSelfPermission(perm) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            return try {
+                val ok = um.requestQuietModeEnabled(paused, workHandle)
+                AuditLogManager.log("WORK_MODE", "WORK", "-", "Real QuietMode=$paused (ok=$ok)")
+                if (ok) ShellResult(0, "quiet_mode=$paused", "")
+                else ShellResult(-1, "", "Android declined Quiet Mode (check Work lock challenge)")
+            } catch (e: Exception) {
+                ShellResult(-1, "", e.message ?: "requestQuietModeEnabled failed")
+            }
+        }
+
+        // 3. Fallback ONLY if running as true Root (uid 0) via Shizuku Binder
+        if (PrivilegeManager.hasRootAccess() &&
+            PrivilegeManager.state.value.mode == DeviceAccessMode.SHIZUKU &&
+            ShizukuShell.status.value.ready
+        ) {
+            val workUid = getWorkUserId()
             if (ShizukuShell.setQuietMode(workUid, paused)) {
-                AuditLogManager.log("WORK_MODE", "U$workUid", "-", "QuietMode=$paused (IUserManager)")
+                AuditLogManager.log("WORK_MODE", "U$workUid", "-", "Real QuietMode=$paused (Root Binder)")
                 return ShellResult(0, "quiet_mode=$paused", "")
             }
         }
-        val res = if (paused) stopUser(workUid) else startUser(workUid)
-        AuditLogManager.log("WORK_MODE", "U$workUid", "-", "WorkProfile paused=$paused (am ${if (paused) "stop" else "start"}: ${res.ok})")
-        return res
+
+        return ShellResult(
+            -1,
+            "",
+            "MODIFY_QUIET_MODE permission not granted (grant via Shizuku/ADB/Root or use Android's native switch)"
+        )
     }
 
     fun removeUser(userId: Int): ShellResult {

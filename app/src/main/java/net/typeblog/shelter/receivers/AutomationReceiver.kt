@@ -43,9 +43,7 @@ class AutomationReceiver : BroadcastReceiver() {
             ACTION_WORK_PAUSE -> {
                 val paused = intent.getBooleanExtra("paused", true)
                 Thread {
-                    if (RootController.isShellAvailable()) {
-                        RootController.setWorkProfilePaused(paused)
-                    }
+                    RootController.setWorkProfilePaused(context, paused)
                 }.start()
             }
             ACTION_CLIPBOARD_BRIDGE -> {

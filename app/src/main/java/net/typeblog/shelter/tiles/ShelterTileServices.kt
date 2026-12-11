@@ -51,9 +51,11 @@ class WorkModeTileService : TileService() {
     override fun onClick() {
         val currentlyPaused = Utility.isWorkProfileQuietMode(this)
         val targetPaused = !currentlyPaused
-        if (RootController.isShellAvailable()) {
+        val hasPerm = checkSelfPermission("android.permission.MODIFY_QUIET_MODE") ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (hasPerm || RootController.isShellAvailable()) {
             Thread {
-                val res = RootController.setWorkProfilePaused(targetPaused)
+                val res = RootController.setWorkProfilePaused(this, targetPaused)
                 mainExecutor.execute {
                     qsTile?.apply {
                         state = if (targetPaused && res.ok) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE
@@ -63,7 +65,7 @@ class WorkModeTileService : TileService() {
                         this,
                         if (res.ok) {
                             if (targetPaused) "Work Profile paused" else "Work Profile turned ON"
-                        } else res.stderr.ifBlank { "Open Work Profile settings" },
+                        } else res.stderr.ifBlank { "MODIFY_QUIET_MODE required" },
                         Toast.LENGTH_SHORT
                     ).show()
                 }

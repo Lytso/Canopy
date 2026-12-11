@@ -158,19 +158,27 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showWorkProfilePausedDialog() {
-        val hasShell = PrivilegeManager.hasShellAccess()
+        val hasPerm = checkSelfPermission("android.permission.MODIFY_QUIET_MODE") ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        val canToggleDirectly = hasPerm || PrivilegeManager.hasShellAccess()
         AlertDialog.Builder(this)
             .setTitle(R.string.work_paused_dialog_title)
             .setMessage(R.string.work_paused_dialog_msg)
             .setCancelable(false)
             .setPositiveButton(R.string.btn_work_profile_resume) { _, _ ->
-                if (hasShell) {
+                if (canToggleDirectly) {
                     Toast.makeText(this, R.string.toast_work_resuming, Toast.LENGTH_SHORT).show()
                     Thread {
-                        RootController.setWorkProfilePaused(false)
-                        try { Thread.sleep(1200) } catch (_: Exception) {}
-                        runOnUiThread {
-                            if (!isFinishing) tryStartWork()
+                        val res = RootController.setWorkProfilePaused(this, false)
+                        if (res.ok) {
+                            try { Thread.sleep(1200) } catch (_: Exception) {}
+                            runOnUiThread { if (!isFinishing) tryStartWork() }
+                        } else {
+                            runOnUiThread {
+                                Toast.makeText(this, getString(R.string.toast_failed, res.stderr), Toast.LENGTH_LONG).show()
+                                Utility.openWorkProfileSettings(this)
+                                finish()
+                            }
                         }
                     }.start()
                 } else {
@@ -434,9 +442,11 @@ class MainActivity : AppCompatActivity() {
                         }.start()
                     }
                     3 -> {
-                        if (PrivilegeManager.hasShellAccess()) {
+                        val hasPerm = checkSelfPermission("android.permission.MODIFY_QUIET_MODE") ==
+                            android.content.pm.PackageManager.PERMISSION_GRANTED
+                        if (hasPerm || PrivilegeManager.hasShellAccess()) {
                             Thread {
-                                val res = RootController.setWorkProfilePaused(true)
+                                val res = RootController.setWorkProfilePaused(this, true)
                                 runOnUiThread {
                                     Toast.makeText(
                                         this,

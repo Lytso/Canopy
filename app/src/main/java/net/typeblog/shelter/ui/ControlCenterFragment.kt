@@ -244,10 +244,12 @@ class ControlCenterFragment : BaseFragment() {
         btnWorkProfileToggle.setOnClickListener {
             val currentlyPaused = Utility.isWorkProfileQuietMode(ctx)
             val targetPause = !currentlyPaused
-            if (PrivilegeManager.hasShellAccess()) {
+            val hasPerm = ctx.checkSelfPermission("android.permission.MODIFY_QUIET_MODE") ==
+                android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (hasPerm || PrivilegeManager.hasShellAccess()) {
                 btnWorkProfileToggle.isEnabled = false
                 Thread {
-                    val res = RootController.setWorkProfilePaused(targetPause)
+                    val res = RootController.setWorkProfilePaused(ctx, targetPause)
                     runOnUiThread {
                         btnWorkProfileToggle.isEnabled = true
                         if (res.ok) {
@@ -260,7 +262,6 @@ class ControlCenterFragment : BaseFragment() {
                             if (targetPause) activity?.finish()
                         } else {
                             Toast.makeText(ctx, getString(R.string.toast_failed, res.stderr.ifBlank { res.stdout }), Toast.LENGTH_LONG).show()
-                            Utility.openWorkProfileSettings(ctx)
                         }
                     }
                 }.start()
