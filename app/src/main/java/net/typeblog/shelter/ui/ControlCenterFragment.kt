@@ -70,6 +70,11 @@ class ControlCenterFragment : BaseFragment() {
     private lateinit var btnMultiProfiles: MaterialButton
     private lateinit var tvWorkPowerPill: TextView
     private lateinit var btnWorkProfileToggle: MaterialButton
+    private lateinit var tvWorkLockPill: TextView
+    private lateinit var btnWorkLockTimeout: MaterialButton
+    private lateinit var btnWorkLockNow: MaterialButton
+
+    private val workLockTimeoutsMs = longArrayOf(0L, 15_000L, 30_000L, 60_000L, 120_000L, 300_000L, 900_000L)
 
     private var updatingModeToggle = false
     private var updatingRootSwitch = false
@@ -204,6 +209,9 @@ class ControlCenterFragment : BaseFragment() {
         btnMultiProfiles = view.findViewById(R.id.btn_multi_profiles)
         tvWorkPowerPill = view.findViewById(R.id.tv_work_power_pill)
         btnWorkProfileToggle = view.findViewById(R.id.btn_work_profile_toggle)
+        tvWorkLockPill = view.findViewById(R.id.tv_work_lock_pill)
+        btnWorkLockTimeout = view.findViewById(R.id.btn_work_lock_timeout)
+        btnWorkLockNow = view.findViewById(R.id.btn_work_lock_now)
 
         view.findViewById<MaterialButton>(R.id.btn_refresh_telemetry).setOnClickListener { refreshTelemetry() }
 
@@ -274,6 +282,32 @@ class ControlCenterFragment : BaseFragment() {
             Utility.openWorkProfileSettings(ctx)
         }
 
+        view.findViewById<MaterialButton>(R.id.btn_work_challenge_setup).setOnClickListener {
+            runCatching { serviceWork?.openWorkPasswordSetup() }
+                .onFailure { Toast.makeText(ctx, getString(R.string.toast_failed, it.message ?: ""), Toast.LENGTH_SHORT).show() }
+        }
+
+        btnWorkLockTimeout.setOnClickListener {
+            val labels = workLockTimeoutsMs.map { formatWorkTimeout(it) }.toTypedArray()
+            AlertDialog.Builder(ctx)
+                .setTitle(R.string.btn_work_lock_timeout)
+                .setItems(labels) { _, idx ->
+                    runCatching { serviceWork?.setMaximumTimeToLock(workLockTimeoutsMs[idx]) }
+                    updateWorkLockUi()
+                    Toast.makeText(ctx, R.string.toast_updated, Toast.LENGTH_SHORT).show()
+                }
+                .show()
+        }
+
+        btnWorkLockNow.setOnClickListener {
+            val ok = runCatching { serviceWork?.lockWorkProfileNow() == true }.getOrDefault(false)
+            Toast.makeText(
+                ctx,
+                if (ok) getString(R.string.toast_work_locked) else getString(R.string.toast_work_lock_needs_separate),
+                Toast.LENGTH_LONG
+            ).show()
+        }
+
         view.findViewById<MaterialButton>(R.id.btn_freeze_all_work).setOnClickListener {
             Thread {
                 val count = runCatching { serviceWork?.freezeAllWorkApps() ?: 0 }.getOrDefault(0)
@@ -299,8 +333,34 @@ class ControlCenterFragment : BaseFragment() {
         }
 
         updateWorkPowerUi()
+        updateWorkLockUi()
         renderAccessUi()
         refreshTelemetry()
+    }
+
+    private fun formatWorkTimeout(ms: Long): String = when {
+        ms <= 0L -> getString(R.string.work_lock_timeout_default)
+        ms < 60_000L -> "${ms / 1000L}s"
+        else -> "${ms / 60_000L} min"
+    }
+
+    private fun updateWorkLockUi() {
+        val ctx = context ?: return
+        if (!::tvWorkLockPill.isInitialized) return
+        val unified = runCatching { serviceWork?.isUsingUnifiedPassword() ?: true }.getOrDefault(true)
+        val timeoutMs = runCatching { serviceWork?.maximumTimeToLock ?: 0L }.getOrDefault(0L)
+        if (!unified) {
+            tvWorkLockPill.setText(R.string.work_lock_separate)
+            tvWorkLockPill.setBackgroundResource(R.drawable.bg_pill_green)
+            tvWorkLockPill.setTextColor(ContextCompat.getColor(ctx, R.color.colorSuccess))
+            btnWorkLockNow.visibility = View.VISIBLE
+        } else {
+            tvWorkLockPill.setText(R.string.work_lock_unified)
+            tvWorkLockPill.setBackgroundResource(R.drawable.bg_pill_amber)
+            tvWorkLockPill.setTextColor(ContextCompat.getColor(ctx, R.color.colorWarning))
+            btnWorkLockNow.visibility = View.GONE
+        }
+        btnWorkLockTimeout.text = "${getString(R.string.btn_work_lock_timeout)}: ${formatWorkTimeout(timeoutMs)}"
     }
 
     private fun updateWorkPowerUi() {
@@ -324,6 +384,7 @@ class ControlCenterFragment : BaseFragment() {
         super.onResume()
         PrivilegeManager.refreshShizukuQuick()
         updateWorkPowerUi()
+        updateWorkLockUi()
         renderAccessUi()
         refreshTelemetry()
     }

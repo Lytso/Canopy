@@ -14,7 +14,7 @@
     <string name="service_auto_freeze_desc">Shelterは、次の画面ロック時に「凍結解除＆起動」から実行したアプリを自動でフリーズさせます。</string>
     <string name="app_installing">インストール中...</string>
     <string name="fragment_profile_main">メイン</string>
-    <string name="fragment_profile_work">Shelter</string>
+    <string name="fragment_profile_work">Canopy</string>
     <string name="list_item_disabled">[凍結中%s]</string>
     <string name="batch_operation">一括処理</string>
     <string name="clone_to_main_profile">標準プロファイルに複製</string>
@@ -76,7 +76,7 @@
 \nもしあなたが開発者でShelterをMIUIのような未対応のROMに対応させたいならば、プルリクエストを歓迎します。未対応のROMでこのアプリを使用しようとして、端末に損害が生じても私は<b>一切の責任を負いません</b>
 \n
 \nセットアップの完了のために通知を受け取る必要があるためDND（マナーモード）を一時的に無効にしてください。</string>
-    <string name="clone_to_work_profile">Shelter(仕事用プロファイル)内に複製</string>
+    <string name="clone_to_work_profile">Canopy(仕事用プロファイル)内に複製</string>
     <string name="create_unfreeze_shortcut">凍結解除・起動するショートカットを作成する</string>
     <string name="install_app_to_profile_success">仕事用プロファイル内にアプリがインストールされました。</string>
     <string name="settings_block_contacts_searching_desc">メインプロファイルから仕事用プロファイル内の連絡先へのアクセスを拒否します。</string>
@@ -115,7 +115,7 @@
 \n
 \n一部の端末ベンダーは、Androidのコードベースに非常に侵襲的なカスタマイズを導入しているため、競合や非互換性、予期せぬ動作が発生することがあります。また、カスタムROMの中には、互換性を壊すような変更を加えるものもありますが、一般的には、端末ベンダーが導入した非互換性に比べれば、そのようなことはほとんどありません。
 \n
-\nShelterは、システムが提供する機能のインターフェイスに過ぎません。システムが提供する機能が壊れていたり、非標準であったりした場合、<b>Shelter は魔法のように独自に問題を解決することはできません。</b>仕事用プロファイルが壊れることが知られているベンダー修正の Android バージョンを現在使用している場合は、<b>警告</b>されます。いずれにしても続行しても構いませんが、このような状況下でシェルターが正しく動作するという保証はありません。</string>
+\nShelterは、システムが提供する機能のインターフェイスに過ぎません。システムが提供する機能が壊れていたり、非標準であったりした場合、<b>Canopy は魔法のように独自に問題を解決することはできません。</b>仕事用プロファイルが壊れることが知られているベンダー修正の Android バージョンを現在使用している場合は、<b>警告</b>されます。いずれにしても続行しても構いませんが、このような状況下でシェルターが正しく動作するという保証はありません。</string>
     <string name="setup_wizard_failed_text">Shelterのセットアップを行うことができませんでした。
 \n
 \nお使いのデバイスに、以前にShelterをインストールしたことがある場合や、他のアプリケーションで作成した仕事用プロファイルがすでに設定されている場合は、Shelterの設定を始める前に、「設定」→「アカウント」→「仕事用」でそのプロファイルを削除する必要があります。

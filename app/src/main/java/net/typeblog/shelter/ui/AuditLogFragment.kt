@@ -83,7 +83,7 @@ class AuditLogFragment : BaseFragment() {
         recycler.adapter = adapter
 
         view.findViewById<MaterialButton>(R.id.btn_audit_export).setOnClickListener {
-            exportConfig.launch("shelter_lytso_config.json")
+            exportConfig.launch("canopy_lytso_config.json")
         }
         view.findViewById<MaterialButton>(R.id.btn_audit_import).setOnClickListener {
             importConfig.launch(arrayOf("application/json", "*/*"))
@@ -97,7 +97,7 @@ class AuditLogFragment : BaseFragment() {
             val cmd = "am broadcast -n net.typeblog.shelter/.receivers.AutomationReceiver " +
                 "-a net.typeblog.shelter.automation.FREEZE_ALL --es token \"$token\""
             ctx.getSystemService(ClipboardManager::class.java)
-                ?.setPrimaryClip(ClipData.newPlainText("shelter_api", cmd))
+                ?.setPrimaryClip(ClipData.newPlainText("canopy_api", cmd))
             Toast.makeText(ctx, R.string.toast_cmd_copied, Toast.LENGTH_SHORT).show()
         }
         view.findViewById<MaterialButton>(R.id.btn_regen_token).setOnClickListener {

@@ -266,7 +266,7 @@ class AppListFragment : BaseFragment() {
                         else LocalStorageManager.PREF_AUTO_FREEZE_LIST_MAIN_PROFILE
                         val autoSet = storage.getStringSet(autoKey)
                         val burnerSet = storage.getStringSet(LocalStorageManager.PREF_EPHEMERAL_BURNER_LIST)
-                        val fwRules = RootController.getSavedFirewallRules()
+                        val fwRules = if (PrivilegeManager.hasRootAccess()) RootController.getSavedFirewallRules() else emptyMap()
 
                         refreshHandler.post {
                             refreshHandler.removeCallbacks(refreshTimeout)

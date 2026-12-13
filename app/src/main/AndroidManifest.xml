@@ -94,6 +94,7 @@
                 <action android:name="net.typeblog.shelter.action.START_FILE_SHUTTLE_2" />
                 <action android:name="net.typeblog.shelter.action.SYNCHRONIZE_PREFERENCE" />
                 <action android:name="net.typeblog.shelter.action.PACKAGEINSTALLER_CALLBACK" />
+                <action android:name="net.typeblog.shelter.action.SET_WORK_PASSWORD" />
                 <action android:name="net.typeblog.shelter.action.DELIVER_CLIPBOARD" />
                 <action android:name="net.typeblog.shelter.action.APPLY_POLICIES_NOW" />
                 <category android:name="android.intent.category.DEFAULT" />

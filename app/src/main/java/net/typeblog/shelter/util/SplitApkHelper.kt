@@ -104,7 +104,7 @@ object SplitApkHelper {
         return try {
             val exportDir = File(
                 Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-                "ShelterExports"
+                "CanopyExports"
             ).apply { mkdirs() }
             val splits = app.splitApks
             val safeName = app.packageName.replace(Regex("[^a-zA-Z0-9._-]"), "_")

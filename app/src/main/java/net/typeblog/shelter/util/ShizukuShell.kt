@@ -265,7 +265,7 @@ object ShizukuShell {
         val s = _status.value
         return when {
             s.running && s.tooOld -> "Shizuku / Sui v11+ is required."
-            s.running && !s.granted -> "Permission not granted yet. Allow Shelter in ${s.providerLabel} or tap Grant below."
+            s.running && !s.granted -> "Permission not granted yet. Allow Canopy in ${s.providerLabel} or tap Grant below."
             s.running -> null
             s.folkPatchInstalled -> "Sui service in FolkPatch is not running. Open FolkPatch and enable Shizuku/Sui."
             s.shizukuAppInstalled -> "Shizuku is installed but not running. Start it in the Shizuku app."

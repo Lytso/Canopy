@@ -8,7 +8,7 @@
     <string name="tab_audit">Logs</string>
 
     <!-- Quick Settings Tiles -->
-    <string name="tile_freeze_all">Shelter Freeze All</string>
+    <string name="tile_freeze_all">Canopy Freeze All</string>
     <string name="tile_work_mode">Work Profile Power</string>
     <string name="tile_clipboard_bridge">Clipboard → Work</string>
     <string name="tile_work_airplane">Work Net Cut</string>
@@ -56,7 +56,7 @@
 
     <!-- Control Center: Access Tab -->
     <string name="access_title">Device Access Mode</string>
-    <string name="access_subtitle">Choose how Shelter controls this device</string>
+    <string name="access_subtitle">Choose how Canopy controls this device</string>
     <string name="access_mode_dpm">DPM</string>
     <string name="access_mode_adb">ADB</string>
     <string name="access_mode_shizuku">Shizuku</string>
@@ -75,14 +75,14 @@
     <string name="access_hint_dpm">Uses native Work Profile Owner (DPM) only. Zero root or Shizuku required — keeps the interface clean and minimal.</string>
     <string name="access_hint_adb">Uses Wireless ADB or ADB-granted permissions for shell-level app controls without rooting.</string>
     <string name="access_hint_shizuku">Connects through the Shizuku app with zero pairing. Unlocks Main Profile Freeze/Pause, Silent Install, AppOps, Components, Proxy &amp; Multi-Profiles.</string>
-    <string name="access_hint_root">Runs as root via su (Magisk / KernelSU / APatch) with instant 0ms lockout. Unlocks Kernel Firewall, Data Clone, Snapshots &amp; Live Sockets.</string>
+    <string name="access_hint_root">Runs as root via su (Magisk / KernelSU / APatch) with instant 0ms lockout. Unlocks Kernel Firewall (iptables), Work Net Cut, Data Clone &amp; Live Sockets.</string>
 
-    <string name="root_card_title">Allow Root (su) for Shelter</string>
+    <string name="root_card_title">Allow Root (su) for Canopy</string>
     <string name="root_verified_path">Verified · %s</string>
     <string name="root_checking">Checking su binary…</string>
     <string name="root_not_found">su binary not found (not rooted or hidden)</string>
     <string name="root_tap_recheck">Tap Re-check to verify su access</string>
-    <string name="root_banner_active">● su active (uid 0) — kernel firewall, snapshots &amp; data clone armed</string>
+    <string name="root_banner_active">● su active (uid 0) — kernel firewall, work net cut &amp; data clone armed</string>
     <string name="root_banner_locked">● Root locked out (0ms guard) — root menus hidden across the app</string>
     <string name="root_banner_inactive">● Root not active — tap Re-check to prompt Magisk / KernelSU / APatch</string>
     <string name="root_warning_note">Root grants full kernel control (Magisk, KernelSU, APatch). Toggle off anytime for instant 0ms lockout and automatic UI hiding.</string>
@@ -96,7 +96,7 @@
     <string name="btn_open_provider">Open %s</string>
     <string name="shizuku_step_2_ok">[✓] 2. Service running (v%1$d · %2$s)</string>
     <string name="shizuku_step_2_todo">[ ] 2. Start Shizuku service</string>
-    <string name="shizuku_step_3_ok">[✓] 3. Permission granted to Shelter</string>
+    <string name="shizuku_step_3_ok">[✓] 3. Permission granted to Canopy</string>
     <string name="shizuku_step_3_todo">[ ] 3. Tap Grant Shizuku below</string>
     <string name="shizuku_denied_note">Permission denied — tap Grant again or allow inside Shizuku.</string>
     <string name="btn_open_shizuku">Open Shizuku</string>
@@ -109,10 +109,10 @@
     <string name="btn_check">Check</string>
 
     <string name="capabilities_title">UNLOCKED CAPABILITIES</string>
-    <string name="cap_dpm_ok">[✓] DPM Sandbox: Freeze, Pause, VPN Lockdown, CA Certs, Hardware Kills, Permissions, Burners &amp; Panic Lock</string>
-    <string name="cap_shell_ok">[✓] Shell Layer (%s): Main Profile Freeze/Pause, Silent Install, AppOps, Components, Proxy &amp; Multi-Profiles</string>
+    <string name="cap_dpm_ok">[✓] DPM Sandbox: Freeze, Pause, Work Challenge Lock, VPN Lockdown, CA Certs, Hardware Kills, Permissions &amp; Burners</string>
+    <string name="cap_shell_ok">[✓] Shell Layer (%s): Main Profile Freeze/Pause, Work Profile Power, Silent Install, AppOps, Components, Proxy &amp; Multi-Profiles</string>
     <string name="cap_shell_locked">[—] Shell Layer: Locked (connect Shizuku, ADB, or Root)</string>
-    <string name="cap_root_ok">[✓] Kernel Root (UID 0): iptables Firewall, Work Net Cut, Data Clone, Snapshots &amp; Live Sockets</string>
+    <string name="cap_root_ok">[✓] Kernel Root (UID 0): iptables Firewall, Work Net Cut, Data Clone &amp; Live Sockets</string>
     <string name="cap_root_locked">[—] Kernel Root: Locked (requires Root su or Shizuku-as-Root)</string>
 
     <!-- Control Center: Shield Tab -->
@@ -154,6 +154,17 @@
     <string name="toast_work_resuming">Starting Work Profile…</string>
     <string name="toast_work_resumed">Work Profile turned ON!</string>
 
+    <string name="vault_work_lock_title">SEPARATE WORK LOCK (WORK CHALLENGE)</string>
+    <string name="vault_work_lock_hint">Create a dedicated PIN, pattern, password, or fingerprint exclusively for your Work Profile — your phone can stay unlocked while Work apps remain locked and encrypted.</string>
+    <string name="work_lock_separate">SEPARATE LOCK</string>
+    <string name="work_lock_unified">SAME AS PHONE</string>
+    <string name="btn_work_challenge_setup">Set / Change Separate Work Lock</string>
+    <string name="btn_work_lock_timeout">Work Auto-Lock Timeout</string>
+    <string name="btn_work_lock_now">Lock Work Profile Now</string>
+    <string name="work_lock_timeout_default">System default</string>
+    <string name="toast_work_locked">Work Profile locked!</string>
+    <string name="toast_work_lock_needs_separate">Set a separate Work Profile lock first to lock it independently.</string>
+
     <string name="vault_batch_freeze_title">MASS FREEZE (WORK PROFILE)</string>
     <string name="vault_batch_freeze_hint">Freeze ALL visible Work apps at once — including installed apps, Play Store, Chrome, and Files — or restore them all in 1 tap.</string>
     <string name="quick_freeze_title">Freeze / Pause Work Profile</string>
@@ -193,9 +204,8 @@
     <string name="insp_sec_shell">SYSTEM CONTROLS (%s)</string>
     <string name="insp_btn_appops">AppOps &amp; Standby Bucket</string>
     <string name="insp_btn_components">Component Manager (Receivers / Services)</string>
-    <string name="insp_sec_root">KERNEL &amp; DATA VAULT (ROOT)</string>
+    <string name="insp_sec_root">KERNEL FIREWALL (ROOT)</string>
     <string name="insp_btn_firewall">Kernel Firewall: %s</string>
-    <string name="insp_btn_snapshots">Data Snapshots (Backup / Restore)</string>
     <string name="insp_sec_utils">UTILITIES</string>
     <string name="insp_btn_group">Add to Group</string>
     <string name="insp_btn_export">Export APK</string>
@@ -205,7 +215,7 @@
 
     <!-- Audit & Automation Tab -->
     <string name="audit_automation_title">AUTOMATION API &amp; BACKUP</string>
-    <string name="audit_automation_hint">Use this token from Termux, Tasker, or ADB to automate freezing, groups, clipboard bridge, or panic lock.</string>
+    <string name="audit_automation_hint">Use this token from Termux, Tasker, or ADB to automate freezing, groups, clipboard bridge, or pausing the Work Profile.</string>
     <string name="btn_copy_adb">Copy ADB Command</string>
     <string name="btn_rotate_token">Rotate Token</string>
     <string name="btn_export_json">Export JSON</string>
@@ -309,10 +319,10 @@
     <string name="file_shuttle_perm_status">Permission status: Main [%1$s] · Work [%2$s]</string>
 
     <string name="crash_badge">DIAGNOSTIC REPORT</string>
-    <string name="crash_default_title">An error occurred in Shelter</string>
+    <string name="crash_default_title">An error occurred in Canopy</string>
     <string name="crash_subtitle">The error was intercepted cleanly so you can inspect or copy the full log below.</string>
     <string name="crash_btn_copy">Copy Full Error Log</string>
-    <string name="crash_btn_restart">Restart Shelter</string>
+    <string name="crash_btn_restart">Restart Canopy</string>
     <string name="crash_btn_close">Close</string>
     <string name="crash_copied">Full error log copied to clipboard!</string>
     <string name="btn_view_last_crash">View Last Crash Log</string>

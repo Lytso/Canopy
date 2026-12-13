@@ -264,14 +264,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
                 android:text="@string/insp_btn_firewall" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_tool_snapshots"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="6dp"
-                android:text="@string/insp_btn_snapshots" />
         </LinearLayout>
 
         <!-- Utilities (clean 2-column grid) -->

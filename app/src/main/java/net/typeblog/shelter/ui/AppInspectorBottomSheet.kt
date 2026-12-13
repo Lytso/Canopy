@@ -290,7 +290,6 @@ class AppInspectorBottomSheet : BottomSheetDialogFragment() {
             text = getString(R.string.insp_btn_firewall, cur.name)
             setOnClickListener { showFirewallDialog(target) }
         }
-        view.findViewById<MaterialButton>(R.id.btn_tool_snapshots).setOnClickListener { showSnapshotsDialog(targetUserId, target) }
 
         view.findViewById<MaterialButton>(R.id.btn_tool_add_group).apply {
             visibility = if (isRemote) View.VISIBLE else View.GONE
@@ -497,44 +496,6 @@ class AppInspectorBottomSheet : BottomSheetDialogFragment() {
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
-    }
-
-    private fun showSnapshotsDialog(userId: Int, target: ApplicationInfoWrapper) {
-        val ctx = requireContext()
-        Thread {
-            val snaps = RootController.listSnapshots(target.packageName)
-            activity?.runOnUiThread {
-                val options = (listOf("+ ${getString(R.string.dialog_create)}") + snaps.map { it.substringAfterLast('/') }).toTypedArray()
-                AlertDialog.Builder(ctx)
-                    .setTitle(R.string.insp_btn_snapshots)
-                    .setItems(options) { _, idx ->
-                        if (idx == 0) {
-                            Thread {
-                                val r = RootController.createSnapshot(userId, target.packageName)
-                                activity?.runOnUiThread {
-                                    Toast.makeText(ctx, if (r.ok) "OK: ${r.stdout.substringAfterLast('/')}" else r.stderr, Toast.LENGTH_LONG).show()
-                                }
-                            }.start()
-                        } else {
-                            val path = snaps[idx - 1]
-                            AlertDialog.Builder(ctx)
-                                .setTitle(R.string.dialog_restore)
-                                .setMessage(path.substringAfterLast('/'))
-                                .setPositiveButton(R.string.dialog_restore) { _, _ ->
-                                    Thread {
-                                        val r = RootController.restoreSnapshot(userId, target.packageName, path)
-                                        activity?.runOnUiThread {
-                                            Toast.makeText(ctx, if (r.ok) getString(R.string.toast_updated) else r.stderr, Toast.LENGTH_LONG).show()
-                                        }
-                                    }.start()
-                                }
-                                .setNegativeButton(android.R.string.cancel, null)
-                                .show()
-                        }
-                    }
-                    .show()
-            }
-        }.start()
     }
 
     private fun showAddToGroupDialog(target: ApplicationInfoWrapper) {

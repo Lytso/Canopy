@@ -32,7 +32,7 @@ class CrashActivity : AppCompatActivity() {
 
         findViewById<MaterialButton>(R.id.btn_crash_copy).setOnClickListener {
             getSystemService(ClipboardManager::class.java)
-                ?.setPrimaryClip(ClipData.newPlainText("shelter_error_log", report))
+                ?.setPrimaryClip(ClipData.newPlainText("canopy_error_log", report))
             Toast.makeText(this, R.string.crash_copied, Toast.LENGTH_SHORT).show()
         }
 

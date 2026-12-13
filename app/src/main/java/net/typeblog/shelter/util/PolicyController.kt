@@ -64,6 +64,7 @@ object PolicyController {
             DummyActivity.SYNCHRONIZE_PREFERENCE,
             DummyActivity.INSTALL_PACKAGE,
             DummyActivity.UNINSTALL_PACKAGE,
+            DummyActivity.SET_WORK_PASSWORD,
             DummyActivity.DELIVER_CLIPBOARD,
             DummyActivity.APPLY_POLICIES_NOW
         )
@@ -513,9 +514,43 @@ object PolicyController {
         return count
     }
 
+    fun isUsingUnifiedPassword(context: Context): Boolean {
+        if (!isProfileOwner(context)) return true
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            runCatching { dpm(context).isUsingUnifiedPassword(adminComponent(context)) }.getOrDefault(true)
+        } else {
+            true
+        }
+    }
+
+    fun getMaximumTimeToLock(context: Context): Long {
+        if (!isProfileOwner(context)) return 0L
+        return runCatching { dpm(context).getMaximumTimeToLock(adminComponent(context)) }.getOrDefault(0L)
+    }
+
+    fun setMaximumTimeToLock(context: Context, timeMs: Long) {
+        if (!isProfileOwner(context)) return
+        safePolicy {
+            dpm(context).setMaximumTimeToLock(adminComponent(context), timeMs.coerceAtLeast(0L))
+            AuditLogManager.log("WORK_LOCK", "WORK", "-", "Auto-relock timeout=${timeMs / 1000}s")
+        }
+    }
+
+    fun lockWorkProfileNow(context: Context): Boolean {
+        if (!isProfileOwner(context) || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
+        if (isUsingUnifiedPassword(context)) return false
+        return try {
+            dpm(context).lockNow(DevicePolicyManager.FLAG_EVICT_CREDENTIAL_ENCRYPTION_KEY)
+            AuditLogManager.log("WORK_LOCK", "WORK", "-", "Locked Work Profile & evicted CE key")
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     fun deliverClipboardOnce(context: Context, text: String, clearAfterSeconds: Int) {
         val cm = context.getSystemService(ClipboardManager::class.java) ?: return
-        cm.setPrimaryClip(ClipData.newPlainText("ShelterBridge", text))
+        cm.setPrimaryClip(ClipData.newPlainText("CanopyBridge", text))
         AuditLogManager.log("CLIPBOARD", "WORK", "-", "Delivered 1x clipboard (${text.length} chars)")
         if (clearAfterSeconds > 0) {
             Handler(Looper.getMainLooper()).postDelayed({

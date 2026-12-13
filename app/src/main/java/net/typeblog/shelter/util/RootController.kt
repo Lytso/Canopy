@@ -55,8 +55,7 @@ enum class FirewallMode {
  */
 object RootController {
 
-    private const val FW_CHAIN = "LYTSO_SHELTER_FW"
-    private const val SNAPSHOT_DIR = "/sdcard/ShelterBackups"
+    private const val FW_CHAIN = "LYTSO_CANOPY_FW"
 
     fun isRootAvailable(forceRecheck: Boolean = false): Boolean {
         if (forceRecheck && PrivilegeManager.state.value.mode == DeviceAccessMode.ROOT) {
@@ -326,38 +325,6 @@ object RootController {
         """.trimIndent()
         val res = exec(cmd, timeoutSec = 60, requireRoot = true)
         AuditLogManager.log("CLONE_DATA", "U$srcUserId->U$dstUserId", pkg, "Data cloned: ${res.ok}")
-        return res
-    }
-
-    fun createSnapshot(userId: Int, pkg: String, tag: String = ""): ShellResult {
-        forceStop(userId, pkg)
-        val ts = System.currentTimeMillis()
-        val suffix = if (tag.isBlank()) "" else "_${tag.replace(Regex("[^a-zA-Z0-9_-]"), "")}"
-        val outPath = "$SNAPSHOT_DIR/${pkg}_u${userId}_${ts}${suffix}.tar.gz"
-        val srcDir = "/data/user/$userId/$pkg"
-        val cmd = "mkdir -p ${q(SNAPSHOT_DIR)} && tar -czf ${q(outPath)} -C ${q(srcDir)} ."
-        val res = exec(cmd, timeoutSec = 60, requireRoot = true)
-        AuditLogManager.log("SNAPSHOT", "U$userId", pkg, "Backup -> $outPath (${res.ok})")
-        return if (res.ok) ShellResult(0, outPath, "") else res
-    }
-
-    fun listSnapshots(pkg: String): List<String> {
-        val res = exec("ls -1t ${q(SNAPSHOT_DIR)}/${pkg}_u*.tar.gz 2>/dev/null || true")
-        return res.stdout.lines().map { it.trim() }.filter { it.endsWith(".tar.gz") }
-    }
-
-    fun restoreSnapshot(userId: Int, pkg: String, snapshotPath: String): ShellResult {
-        forceStop(userId, pkg)
-        val uid = resolveAppUid(userId, pkg) ?: return ShellResult(-1, "", "UID not found")
-        val dstDir = "/data/user/$userId/$pkg"
-        val cmd = """
-            rm -rf ${q(dstDir)}/* &&
-            tar -xzf ${q(snapshotPath)} -C ${q(dstDir)} &&
-            chown -R $uid:$uid ${q(dstDir)} &&
-            restorecon -R ${q(dstDir)}
-        """.trimIndent()
-        val res = exec(cmd, timeoutSec = 60, requireRoot = true)
-        AuditLogManager.log("SNAPSHOT", "U$userId", pkg, "Restored $snapshotPath (${res.ok})")
         return res
     }
 

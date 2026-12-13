@@ -8,7 +8,7 @@
     <string name="tab_audit">Logs</string>
 
     <!-- Blocos de Configurações Rápidas -->
-    <string name="tile_freeze_all">Shelter: Congelar Tudo</string>
+    <string name="tile_freeze_all">Canopy: Congelar Tudo</string>
     <string name="tile_work_mode">Pausar/Ligar Trabalho</string>
     <string name="tile_clipboard_bridge">Área de Transf. → Trabalho</string>
     <string name="tile_work_airplane">Cortar Rede do Trabalho</string>
@@ -56,7 +56,7 @@
 
     <!-- Central de Controle: Acesso -->
     <string name="access_title">Modo de Acesso do Aparelho</string>
-    <string name="access_subtitle">Escolha como o Shelter controla este celular</string>
+    <string name="access_subtitle">Escolha como o Canopy controla este celular</string>
     <string name="access_mode_dpm">DPM</string>
     <string name="access_mode_adb">ADB</string>
     <string name="access_mode_shizuku">Shizuku</string>
@@ -75,14 +75,14 @@
     <string name="access_hint_dpm">Usa apenas o Perfil de Trabalho nativo (DPM). Sem root nem Shizuku — mantém o app limpo e enxuto.</string>
     <string name="access_hint_adb">Usa Depuração Sem Fio ou permissões via ADB para controle avançado sem precisar de root.</string>
     <string name="access_hint_shizuku">Conecta pelo app Shizuku sem pareamento. Libera Congelar/Pausar no Principal, Instalação Silenciosa, AppOps, Componentes, Proxy e Multi-Perfis.</string>
-    <string name="access_hint_root">Executa como root via su (Magisk / KernelSU / APatch) com bloqueio instantâneo em 0ms. Libera Firewall de Kernel, Clonagem com Dados, Snapshots e Sockets ao vivo.</string>
+    <string name="access_hint_root">Executa como root via su (Magisk / KernelSU / APatch) com bloqueio instantâneo em 0ms. Libera Firewall de Kernel (iptables), Corte de Rede do Trabalho, Clonagem com Dados e Sockets ao vivo.</string>
 
-    <string name="root_card_title">Permitir Root (su) no Shelter</string>
+    <string name="root_card_title">Permitir Root (su) no Canopy</string>
     <string name="root_verified_path">Verificado · %s</string>
     <string name="root_checking">Verificando binário su…</string>
     <string name="root_not_found">Binário su não encontrado (sem root ou oculto)</string>
     <string name="root_tap_recheck">Toque em Verificar para testar o acesso su</string>
-    <string name="root_banner_active">● su ativo (uid 0) — firewall de kernel, snapshots e clonagem com dados prontos</string>
+    <string name="root_banner_active">● su ativo (uid 0) — firewall de kernel, corte de rede e clonagem com dados prontos</string>
     <string name="root_banner_locked">● Root travado (0ms) — ferramentas root ocultas em todo o app</string>
     <string name="root_banner_inactive">● Root inativo — toque em Verificar para pedir permissão no Magisk / KernelSU / APatch</string>
     <string name="root_warning_note">Root libera controle total do sistema e kernel. Desative a chave acima a qualquer momento para bloqueio instantâneo em 0ms.</string>
@@ -96,7 +96,7 @@
     <string name="btn_open_provider">Abrir %s</string>
     <string name="shizuku_step_2_ok">[✓] 2. Serviço ativo (v%1$d · %2$s)</string>
     <string name="shizuku_step_2_todo">[ ] 2. Iniciar o serviço no Shizuku</string>
-    <string name="shizuku_step_3_ok">[✓] 3. Permissão concedida ao Shelter</string>
+    <string name="shizuku_step_3_ok">[✓] 3. Permissão concedida ao Canopy</string>
     <string name="shizuku_step_3_todo">[ ] 3. Toque em Autorizar Shizuku abaixo</string>
     <string name="shizuku_denied_note">Permissão negada — toque novamente ou autorize dentro do app Shizuku.</string>
     <string name="btn_open_shizuku">Abrir Shizuku</string>
@@ -109,10 +109,10 @@
     <string name="btn_check">Verificar</string>
 
     <string name="capabilities_title">PODERES DESBLOQUEADOS AGORA</string>
-    <string name="cap_dpm_ok">[✓] Núcleo DPM: Congelar, Pausar, VPN Kill-Switch, Certificados CA, Travas de Hardware, Permissões, Efêmeros e Pânico</string>
-    <string name="cap_shell_ok">[✓] Camada Shell (%s): Controle no Principal, Instalação Silenciosa, AppOps, Componentes, Proxy e Multi-Perfis</string>
+    <string name="cap_dpm_ok">[✓] Núcleo DPM: Congelar, Pausar, Senha Separada do Trabalho, VPN Kill-Switch, Certificados CA, Travas de Hardware, Permissões e Efêmeros</string>
+    <string name="cap_shell_ok">[✓] Camada Shell (%s): Controle no Principal, Pausar/Ligar Trabalho, Instalação Silenciosa, AppOps, Componentes, Proxy e Multi-Perfis</string>
     <string name="cap_shell_locked">[—] Camada Shell: Oculta (conecte Shizuku, ADB ou Root)</string>
-    <string name="cap_root_ok">[✓] Kernel Root (UID 0): Firewall iptables, Corte de Rede do Perfil, Clonar com Dados, Snapshots e Sockets ao vivo</string>
+    <string name="cap_root_ok">[✓] Kernel Root (UID 0): Firewall iptables, Corte de Rede do Perfil, Clonar com Dados e Sockets ao vivo</string>
     <string name="cap_root_locked">[—] Kernel Root: Oculta (requer Root su ou Shizuku em Root)</string>
 
     <!-- Central de Controle: Escudo -->
@@ -154,6 +154,17 @@
     <string name="toast_work_resuming">Ligando Perfil de Trabalho…</string>
     <string name="toast_work_resumed">Perfil de Trabalho ligado!</string>
 
+    <string name="vault_work_lock_title">SENHA / BIOMETRIA SEPARADA DO TRABALHO</string>
+    <string name="vault_work_lock_hint">Crie um PIN, padrão, senha ou biometria exclusiva só pro Perfil de Trabalho — o celular pode ficar desbloqueado enquanto seus apps do Trabalho continuam trancados e criptografados.</string>
+    <string name="work_lock_separate">SENHA SEPARADA</string>
+    <string name="work_lock_unified">MESMA DO CELULAR</string>
+    <string name="btn_work_challenge_setup">Definir / Alterar Senha Separada</string>
+    <string name="btn_work_lock_timeout">Tempo de Auto-Bloqueio</string>
+    <string name="btn_work_lock_now">Trancar Perfil de Trabalho Agora</string>
+    <string name="work_lock_timeout_default">Padrão do sistema</string>
+    <string name="toast_work_locked">Perfil de Trabalho trancado!</string>
+    <string name="toast_work_lock_needs_separate">Configure uma senha separada primeiro para trancar só o Perfil de Trabalho.</string>
+
     <string name="vault_batch_freeze_title">CONGELAMENTO EM MASSA (TRABALHO)</string>
     <string name="vault_batch_freeze_hint">Congela TODOS os apps visíveis do Perfil de Trabalho de uma vez — incluindo apps instalados, Play Store, Chrome e Arquivos — ou descongela todos em 1 toque.</string>
     <string name="quick_freeze_title">Congelar / Pausar Trabalho</string>
@@ -193,9 +204,8 @@
     <string name="insp_sec_shell">CONTROLES DO SISTEMA (%s)</string>
     <string name="insp_btn_appops">AppOps e Standby Bucket</string>
     <string name="insp_btn_components">Componentes (Receivers / Services)</string>
-    <string name="insp_sec_root">KERNEL E COFRE DE DADOS (ROOT)</string>
+    <string name="insp_sec_root">FIREWALL DE KERNEL (ROOT)</string>
     <string name="insp_btn_firewall">Firewall de Kernel: %s</string>
-    <string name="insp_btn_snapshots">Snapshots de Dados (Backup / Restaurar)</string>
     <string name="insp_sec_utils">UTILITÁRIOS</string>
     <string name="insp_btn_group">Adicionar a Grupo</string>
     <string name="insp_btn_export">Exportar APK</string>
@@ -205,7 +215,7 @@
 
     <!-- Logs & Automação -->
     <string name="audit_automation_title">AUTOMAÇÃO E BACKUP</string>
-    <string name="audit_automation_hint">Use este token no Termux, Tasker ou ADB para automatizar congelamento, grupos, área de transferência ou trava de pânico.</string>
+    <string name="audit_automation_hint">Use este token no Termux, Tasker ou ADB para automatizar congelamento, grupos, área de transferência ou pausar o Perfil de Trabalho.</string>
     <string name="btn_copy_adb">Copiar Comando ADB</string>
     <string name="btn_rotate_token">Gerar Novo Token</string>
     <string name="btn_export_json">Exportar JSON</string>
@@ -309,10 +319,10 @@
     <string name="file_shuttle_perm_status">Status da permissão: Principal [%1$s] · Trabalho [%2$s]</string>
 
     <string name="crash_badge">DEPURAÇÃO DE ERRO</string>
-    <string name="crash_default_title">Ocorreu um erro no Shelter</string>
+    <string name="crash_default_title">Ocorreu um erro no Canopy</string>
     <string name="crash_subtitle">O erro foi interceptado antes do fechamento para você ler ou copiar o log completo abaixo.</string>
     <string name="crash_btn_copy">Copiar Log Completo</string>
-    <string name="crash_btn_restart">Reiniciar Shelter</string>
+    <string name="crash_btn_restart">Reiniciar Canopy</string>
     <string name="crash_btn_close">Fechar</string>
     <string name="crash_copied">Log completo copiado para a área de transferência!</string>
     <string name="btn_view_last_crash">Ver Último Erro</string>

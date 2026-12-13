@@ -409,6 +409,32 @@ class ShelterService : Service() {
             return PolicyController.unfreezeAllWorkApps(this@ShelterService)
         }
 
+        override fun isUsingUnifiedPassword(): Boolean =
+            PolicyController.isUsingUnifiedPassword(this@ShelterService)
+
+        override fun getMaximumTimeToLock(): Long =
+            PolicyController.getMaximumTimeToLock(this@ShelterService)
+
+        override fun setMaximumTimeToLock(timeMs: Long) {
+            requireProfileOwner()
+            PolicyController.setMaximumTimeToLock(this@ShelterService, timeMs)
+        }
+
+        override fun openWorkPasswordSetup() {
+            requireProfileOwner()
+            val intent = Intent(DummyActivity.SET_WORK_PASSWORD).apply {
+                component = ComponentName(this@ShelterService, DummyActivity::class.java)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            DummyActivity.registerSameProcessRequest(intent)
+            startActivityProxy?.startActivity(intent)
+        }
+
+        override fun lockWorkProfileNow(): Boolean {
+            requireProfileOwner()
+            return PolicyController.lockWorkProfileNow(this@ShelterService)
+        }
+
         override fun deliverClipboardOnce(text: String, clearAfterSeconds: Int) {
             PolicyController.deliverClipboardOnce(this@ShelterService, text, clearAfterSeconds)
         }

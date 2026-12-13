@@ -112,7 +112,7 @@ object CrashHandler {
         val locales = context.resources.configuration.locales.toLanguageTags()
 
         return buildString {
-            append("=== SHELTER (LYTSO) DIAGNOSTIC REPORT ===\n")
+            append("=== CANOPY (LYTSO) DIAGNOSTIC REPORT ===\n")
             append("Timestamp : $ts\n")
             append("Event     : $title\n")
             append("Root Cause: ${rootCauseSummary(throwable)}\n")

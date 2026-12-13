@@ -97,6 +97,7 @@ class DummyActivity : Activity() {
             FREEZE_ALL_IN_LIST -> actionFreezeAllInList()
             START_FILE_SHUTTLE, START_FILE_SHUTTLE_2 -> actionStartFileShuttle()
             SYNCHRONIZE_PREFERENCE -> actionSynchronizePreference()
+            SET_WORK_PASSWORD -> actionSetWorkPassword()
             DELIVER_CLIPBOARD -> actionDeliverClipboard()
             APPLY_POLICIES_NOW -> {
                 if (isProfileOwner) PolicyController.enforceAllWorkPolicies(this)
@@ -420,6 +421,15 @@ class DummyActivity : Activity() {
         Toast.makeText(this, R.string.freeze_all_success, Toast.LENGTH_SHORT).show()
     }
 
+    private fun actionSetWorkPassword() {
+        val intent = Intent(DevicePolicyManager.ACTION_SET_NEW_PASSWORD)
+        runCatching { startActivity(intent) }
+            .onFailure {
+                runCatching { startActivity(Intent(android.provider.Settings.ACTION_SECURITY_SETTINGS)) }
+            }
+        finish()
+    }
+
     private fun actionDeliverClipboard() {
         val text = intent.getStringExtra("text")
         val clearSec = intent.getIntExtra("clear_sec", 30)
@@ -495,6 +505,7 @@ class DummyActivity : Activity() {
         const val START_FILE_SHUTTLE_2 = "net.typeblog.shelter.action.START_FILE_SHUTTLE_2"
         const val SYNCHRONIZE_PREFERENCE = "net.typeblog.shelter.action.SYNCHRONIZE_PREFERENCE"
         const val PACKAGEINSTALLER_CALLBACK = "net.typeblog.shelter.action.PACKAGEINSTALLER_CALLBACK"
+        const val SET_WORK_PASSWORD = "net.typeblog.shelter.action.SET_WORK_PASSWORD"
         const val DELIVER_CLIPBOARD = "net.typeblog.shelter.action.DELIVER_CLIPBOARD"
         const val APPLY_POLICIES_NOW = "net.typeblog.shelter.action.APPLY_POLICIES_NOW"
 
@@ -507,7 +518,8 @@ class DummyActivity : Activity() {
         private val ACTIONS_ALLOWED_WITHOUT_SIGNATURE_SAME_PROCESS = setOf(
             INSTALL_PACKAGE,
             UNINSTALL_PACKAGE,
-            UNFREEZE_AND_LAUNCH
+            UNFREEZE_AND_LAUNCH,
+            SET_WORK_PASSWORD
         )
 
         private const val REQUEST_INSTALL_PACKAGE = 1
