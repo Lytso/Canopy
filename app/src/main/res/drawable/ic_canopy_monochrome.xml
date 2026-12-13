@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Outer Protective Canopy Arch -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,24 C36.5,24 24.5,37.8 23.5,56.5 C29.8,47.2 40.5,41.2 54,41.2 C67.5,41.2 78.2,47.2 84.5,56.5 C83.5,37.8 71.5,24 54,24 Z" />
+
+    <!-- Inner Nested Canopy Layer -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,44.2 C42.8,44.2 34.4,51.2 32.5,62.2 C38.2,55.8 45.5,52.4 54,52.4 C62.5,52.4 69.8,55.8 75.5,62.2 C73.6,51.2 65.2,44.2 54,44.2 Z" />
+
+    <!-- Sanctuary Core Diamond -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,57.5 L46.2,67.5 L54,78.2 L61.8,67.5 Z" />
+
+    <!-- Calm Horizon Cradle Arc -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M36.5,76.8 Q54,85.2 71.5,76.8"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.4" />
+</vector>

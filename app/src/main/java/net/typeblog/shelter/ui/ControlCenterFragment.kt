@@ -733,7 +733,7 @@ class ControlCenterFragment : BaseFragment() {
                                         if (grp.packages.size > 1) putExtra("linkedPackages", grp.packages.drop(1).joinToString(","))
                                         flags = Intent.FLAG_ACTIVITY_NEW_TASK
                                     }
-                                    Utility.createLauncherShortcut(ctx, i, Icon.createWithResource(ctx, R.mipmap.ic_launcher_egg), "shelter-grp-${grp.id}", grp.name)
+                                    Utility.createLauncherShortcut(ctx, i, Icon.createWithResource(ctx, R.mipmap.ic_launcher_canopy), "canopy-grp-${grp.id}", grp.name)
                                 }
                             }
                             4 -> { FreezeGroupManager.deleteGroup(grp.id); Toast.makeText(ctx, R.string.toast_updated, Toast.LENGTH_SHORT).show() }

@@ -80,7 +80,7 @@ class CrossProfileDocumentsProvider : DocumentsProvider() {
         result.newRow().apply {
             add(DocumentsContract.Root.COLUMN_ROOT_ID, DUMMY_ROOT)
             add(DocumentsContract.Root.COLUMN_DOCUMENT_ID, DUMMY_ROOT)
-            add(DocumentsContract.Root.COLUMN_ICON, R.mipmap.ic_launcher_egg)
+            add(DocumentsContract.Root.COLUMN_ICON, R.mipmap.ic_launcher_canopy)
             add(
                 DocumentsContract.Root.COLUMN_TITLE,
                 if (Utility.isProfileOwner(ctx)) ctx.getString(R.string.fragment_profile_main)
