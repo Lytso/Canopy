@@ -80,18 +80,25 @@ object CrashHandler {
         context.applicationContext.startActivity(intent)
     }
 
+    private fun crashFile(context: Context): File {
+        val deDir = runCatching {
+            context.applicationContext.createDeviceProtectedStorageContext().filesDir
+        }.getOrElse { context.applicationContext.filesDir }
+        return File(deDir, CRASH_FILE_NAME)
+    }
+
     fun getLastCrashReport(context: Context): String? {
-        val f = File(context.applicationContext.filesDir, CRASH_FILE_NAME)
+        val f = crashFile(context)
         return if (f.isFile && f.length() > 0) runCatching { f.readText() }.getOrNull() else null
     }
 
     fun clearLastCrashReport(context: Context) {
-        runCatching { File(context.applicationContext.filesDir, CRASH_FILE_NAME).delete() }
+        runCatching { crashFile(context).delete() }
     }
 
     private fun saveReport(context: Context, report: String) {
         runCatching {
-            File(context.applicationContext.filesDir, CRASH_FILE_NAME).writeText(report)
+            crashFile(context).writeText(report)
         }
     }
 

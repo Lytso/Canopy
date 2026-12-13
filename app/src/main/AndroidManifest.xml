@@ -10,6 +10,7 @@
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:maxSdkVersion="25" android:name="com.android.launcher.permission.INSTALL_SHORTCUT" />
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:ignore="ScopedStorage" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
@@ -179,8 +180,12 @@
         <service
             android:name=".services.ShelterService"
             android:exported="true"
-            android:foregroundServiceType="systemExempted"
-            android:permission="android.permission.BIND_DEVICE_ADMIN" />
+            android:foregroundServiceType="systemExempted|specialUse"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Work Profile cross-profile isolation controller" />
+        </service>
 
         <service
             android:name=".services.FileShuttleService"
@@ -191,7 +196,11 @@
 
         <service
             android:name=".services.FreezeService"
-            android:foregroundServiceType="systemExempted" />
+            android:foregroundServiceType="systemExempted|specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Auto-freeze isolated Work Profile apps on screen lock" />
+        </service>
 
         <service
             android:name=".services.PaymentStubService"

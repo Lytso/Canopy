@@ -8,10 +8,12 @@ import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
 import android.os.RemoteException
+import androidx.core.app.ServiceCompat
 import net.typeblog.shelter.R
 import net.typeblog.shelter.ShelterApplication
 import net.typeblog.shelter.receivers.ShelterDeviceAdminReceiver
@@ -483,16 +485,31 @@ class ShelterService : Service() {
         isProfileOwner && runCatching { policyManager.isApplicationHidden(adminComponent, pkg) }.getOrDefault(false)
 
     private fun setForeground() {
-        startForeground(
-            NOTIFICATION_ID,
-            Utility.buildNotification(
-                this,
-                getString(R.string.app_name),
-                getString(R.string.service_title),
-                getString(R.string.service_desc),
-                R.drawable.ic_notification_white_24dp
-            )
+        val notif = Utility.buildNotification(
+            this,
+            getString(R.string.app_name),
+            getString(R.string.service_title),
+            getString(R.string.service_desc),
+            R.drawable.ic_notification_white_24dp
         )
+        val fgsType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            if (isProfileOwner) ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED
+            else ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+        } else 0
+        try {
+            ServiceCompat.startForeground(this, NOTIFICATION_ID, notif, fgsType)
+        } catch (_: Exception) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                runCatching {
+                    ServiceCompat.startForeground(
+                        this,
+                        NOTIFICATION_ID,
+                        notif,
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+                    )
+                }
+            }
+        }
     }
 
     companion object {

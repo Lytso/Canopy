@@ -34,7 +34,7 @@ android {
 
     defaultConfig {
         applicationId "com.lytso.canopy"
-        minSdkVersion 24
+        minSdkVersion 30
         targetSdkVersion 35
         versionCode getVersionCode()
         versionName getVersionName()

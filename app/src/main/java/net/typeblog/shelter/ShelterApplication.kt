@@ -17,10 +17,10 @@ class ShelterApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        CrashHandler.install(this)
         LocalStorageManager.initialize(this)
         SettingsManager.initialize(this)
-        PrivilegeManager.init(this)
-        CrashHandler.install(this)
+        runCatching { PrivilegeManager.init(this) }
     }
 
     fun bindShelterService(conn: ServiceConnection, foreground: Boolean) {

@@ -250,9 +250,8 @@ class DummyActivity : Activity() {
                 val cbIntent = Intent(this, DummyActivity::class.java).apply {
                     action = PACKAGEINSTALLER_CALLBACK
                 }
-                val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    PendingIntent.FLAG_MUTABLE
-                } else 0
+                val flags = PendingIntent.FLAG_UPDATE_CURRENT or
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
                 val piCallback = PendingIntent.getActivity(this, 0, cbIntent, flags)
                 session.commit(piCallback.intentSender)
             }
@@ -269,7 +268,8 @@ class DummyActivity : Activity() {
                 val cbIntent = Intent(this, DummyActivity::class.java).apply {
                     action = PACKAGEINSTALLER_CALLBACK
                 }
-                val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
+                val flags = PendingIntent.FLAG_UPDATE_CURRENT or
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
                 val pending = PendingIntent.getActivity(this, 0, cbIntent, flags)
                 pi.uninstall(pkg, pending.intentSender)
             } else {
@@ -366,10 +366,12 @@ class DummyActivity : Activity() {
 
     private fun registerAppToFreeze(pkg: String) {
         FreezeService.registerAppToFreeze(pkg)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            startForegroundService(Intent(this, FreezeService::class.java))
-        } else {
-            startService(Intent(this, FreezeService::class.java))
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                startForegroundService(Intent(this, FreezeService::class.java))
+            } else {
+                startService(Intent(this, FreezeService::class.java))
+            }
         }
     }
 

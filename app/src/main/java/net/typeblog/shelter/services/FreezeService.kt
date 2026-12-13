@@ -12,9 +12,13 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ServiceInfo
+import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
 import net.typeblog.shelter.R
 import net.typeblog.shelter.receivers.ShelterDeviceAdminReceiver
 import net.typeblog.shelter.ui.DummyActivity
@@ -88,7 +92,12 @@ class FreezeService : Service() {
                 mainHandler
             )
             if (!unlockReceiverRegistered) {
-                registerReceiver(unlockReceiver, IntentFilter(Intent.ACTION_SCREEN_ON))
+                ContextCompat.registerReceiver(
+                    this@FreezeService,
+                    unlockReceiver,
+                    IntentFilter(Intent.ACTION_SCREEN_ON),
+                    ContextCompat.RECEIVER_NOT_EXPORTED
+                )
                 unlockReceiverRegistered = true
             }
         }
@@ -155,7 +164,12 @@ class FreezeService : Service() {
     override fun onCreate() {
         super.onCreate()
         alarmManager = getSystemService(AlarmManager::class.java)
-        registerReceiver(lockReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF))
+        ContextCompat.registerReceiver(
+            this,
+            lockReceiver,
+            IntentFilter(Intent.ACTION_SCREEN_OFF),
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
         updateForegroundNotification()
         mainHandler.postDelayed(inactivityChecker, 60_000L)
     }
@@ -198,7 +212,23 @@ class FreezeService : Service() {
         notification.actions = arrayOf(
             Notification.Action.Builder(null, getString(R.string.service_auto_freeze_now), freezePending).build()
         )
-        startForeground(NOTIFICATION_ID, notification)
+        val fgsType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED
+        } else 0
+        try {
+            ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, fgsType)
+        } catch (_: Exception) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                runCatching {
+                    ServiceCompat.startForeground(
+                        this,
+                        NOTIFICATION_ID,
+                        notification,
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+                    )
+                }
+            }
+        }
     }
 
     companion object {

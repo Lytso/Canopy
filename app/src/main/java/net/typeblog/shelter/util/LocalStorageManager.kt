@@ -7,8 +7,17 @@ import org.json.JSONObject
 
 class LocalStorageManager private constructor(context: Context) {
 
-    private val prefs: SharedPreferences =
-        context.applicationContext.getSharedPreferences("prefs", Context.MODE_PRIVATE)
+    // Always use Device-Encrypted (DE) storage so Canopy NEVER crashes when the Work Profile
+    // is locked behind a separate PIN/biometrics (Direct Boot / CE key evicted on Android 11-15).
+    private val prefs: SharedPreferences = run {
+        val appCtx = context.applicationContext
+        val deCtx = appCtx.createDeviceProtectedStorageContext()
+        val um = appCtx.getSystemService(android.os.UserManager::class.java)
+        if (um?.isUserUnlocked != false) {
+            runCatching { deCtx.moveSharedPreferencesFrom(appCtx, "prefs") }
+        }
+        deCtx.getSharedPreferences("prefs", Context.MODE_PRIVATE)
+    }
 
     fun remove(pref: String) {
         prefs.edit().remove(pref).apply()
