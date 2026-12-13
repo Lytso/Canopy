@@ -1,51 +1,123 @@
-Shelter
-===
+<p align="center">
+  <img src="assets/canopy-logo.svg" alt="Canopy Logo" width="136" height="136" />
+</p>
 
-Shelter is a Free and Open-Source (FOSS) app that leverages the "Work Profile" feature of Android to provide an isolated space that you can install or clone apps into.
+<h1 align="center">Canopy</h1>
 
-Downloads
-===
+<p align="center">
+  <strong>Modern Android Work Profile &amp; Sandbox Containment Suite</strong><br/>
+  100% Kotlin · Material 3 True AMOLED · Capability-Gated Privilege Engine (DPM · Shizuku/Sui · ADB · Root)
+</p>
 
-- [F-Droid](https://f-droid.org/app/net.typeblog.shelter) (Signed by F-Droid)
-- Custom F-Droid Repository (Signed by PeterCxy, contains latest development versions):
-  - [Click here](fdroidrepos://fdroid.typeblog.net/repo/?fingerprint=1A7E446C491C80BC2F83844A26387887990F97F2F379AE7B109679FEAE3DBC8C) to add from your phone
-  - Or scan the following QR-code:  
-  ![](fdroid_custom_repo.png)
-  - Or setup manually:
-    - Url: https://fdroid.typeblog.net/repo
-    - Fingerprint: `1A 7E 44 6C 49 1C 80 BC 2F 83 84 4A 26 38 78 87 99 0F 97 F2 F3 79 AE 7B 10 96 79 FE AE 3D BC 8C`
+<p align="center">
+  <a href="https://github.com/Lytso/Canopy/actions/workflows/build.yml">
+    <img src="https://github.com/Lytso/Canopy/actions/workflows/build.yml/badge.svg" alt="Build Status" />
+  </a>
+  <img src="https://img.shields.io/badge/Android-11%20%E2%80%93%2015%20(API%2030%E2%80%9335)-2DD4BF?style=flat-square" alt="Android 11 to 15" />
+  <img src="https://img.shields.io/badge/Kotlin-100%25-7F52FF?style=flat-square" alt="100% Kotlin" />
+  <img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=flat-square" alt="GPL-3.0 License" />
+  <img src="https://img.shields.io/badge/Languages-EN%20%7C%20PT--BR%20%7C%20ES-0EA5E9?style=flat-square" alt="Languages" />
+</p>
 
-You cannot switch between versions listed above that have different signature without uninstalling Shelter first.
+---
 
-Features
-===
+## Overview
 
-- Installing apps inside a work profile for isolation
-- "Freeze" apps inside the work profile to prevent them from running or being woken up when you are not actively using them
-- Installing two copies of the same app on the same device
+**Canopy** (`com.lytso.canopy`) is a free and open-source (FOSS) Android application built by **Lytso** that turns Android's native **Work Profile** into a high-precision, zero-clutter isolation sandbox — with optional, strictly capability-gated escalation via **Shizuku / Sui (including FolkPatch)**, **ADB**, or **Root (`su`)**.
 
-Discussion & Support
-===
+Designed specifically for modern **Android 11 through Android 15 (API 30–35)**, Canopy enforces a strict architectural rule: **the UI only shows tools your device actually has permission to run**. No dead buttons, no silent failures, and no unwanted root prompts.
 
-- [Mailing List](https://lists.sr.ht/~petercxy/shelter)
-- Matrix Chat Room: #shelter:neo.angry.im
+> **Upstream Origin & Independence**: Canopy is an independent open-source derivative originally forked from [Shelter](https://gitea.angry.im/PeterCxy/Shelter) by PeterCxy, completely rewritten in Kotlin with a modern Material 3 AMOLED architecture, unified privilege layer, Direct-Boot-safe storage, and original vector branding. See [NOTICE.md](NOTICE.md) and [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) for full copyright, modification notices, and third-party license disclosures.
 
-__The GitHub Issue list and pull requests are not checked regularly. Please use the mailing list instead.__
+---
 
-Caveats & Known Issues
-===
+## Three-Tier Capability Architecture
 
-- Some caveats and known issues are discussed during the setup process of Shelter. __Please read through text in the setup wizard carefully__.
-- Shelter is only as safe as the Work Profile implementation of the Android OS you are using. For details, see <https://support.google.com/work/android/answer/6191949?hl=en>
+Canopy dynamically detects your active privilege tier and reveals only the controls supported by that tier:
 
-State of the Project, Feature Requests, etc.
-===
+| Capability | DPM Native (Zero Root) | Shizuku / Sui / ADB (`uid 2000`) | Root (`uid 0` / `su`) |
+|---|:---:|:---:|:---:|
+| Work Profile App Freeze / Unfreeze & Soft Pause | ✅ | ✅ | ✅ |
+| Mass Freeze / Unfreeze ALL Work Apps (incl. Play Store) | ✅ | ✅ | ✅ |
+| Separate Work Profile Lock (`Work Challenge`) + Auto-Relock | ✅ | ✅ | ✅ |
+| Auto-Freeze Engine (Screen-Off Delay + Inactivity + Burners) | ✅ | ✅ | ✅ |
+| Hardware Kill-Switches (Camera, Screenshot, Audio, GPS, Clipboard) | ✅ | ✅ | ✅ |
+| Always-On VPN Lockdown + Allowlist + Private CA Certs | ✅ | ✅ | ✅ |
+| Runtime Permissions Matrix, Managed Configs & User Restrictions | ✅ | ✅ | ✅ |
+| Cross-Profile File Shuttle (`DocumentsProvider`) | ✅ | ✅ *(1-tap auto-grant)* | ✅ *(1-tap auto-grant)* |
+| True Work Profile Pause / Resume (`MODIFY_QUIET_MODE`) | ⚙️ *(System switch)* | ✅ *(1-tap native)* | ✅ *(1-tap native)* |
+| Main Profile Freeze / Pause & Force-Stop | — | ✅ | ✅ |
+| Silent Install / Clone / Uninstall (incl. Split APKs) | — | ✅ | ✅ |
+| AppOps Editor, Standby Buckets & Component Manager | — | ✅ | ✅ |
+| Work HTTP Proxy & Multi-Profile Sandbox Manager | — | ✅ | ✅ |
+| Per-UID Kernel Firewall (`iptables` / `ip6tables`) | — | — *(Hidden)* | ✅ |
+| Work Profile Airplane Mode (Kernel UID Range Cut) | — | — *(Hidden)* | ✅ |
+| Clone App + Private Data & Live Kernel Sockets | — | — *(Hidden)* | ✅ |
 
-Since Shelter simply makes use of the Work Profile APIs exposed by Android, there is a limited set of features that are possible to implement via the app. As we do not intend on leveraging (or "abusing") adb privileges, the features of Shelter can only be a strict subset of the exposed, unprivileged APIs.
+> **Honest OS Limitations**
+> - **Work Profile Pause (`Quiet Mode`)**: Android reserves `UserManager.requestQuietModeEnabled` for the default launcher or apps holding `android.permission.MODIFY_QUIET_MODE`. On ROMs with the `development` flag (Android 11+), Canopy auto-grants `MODIFY_QUIET_MODE` via Shizuku/ADB/Root for true 1-tap pausing; in pure DPM mode, Canopy opens Android's native Work Profile switch directly.
+> - **Multiple Work Profiles**: Stock AOSP limits `android.os.usertype.profile.MANAGED` to `1` per primary user (`maxAllowedPerParent=1`). Canopy's Multi-Profile Sandbox Manager automatically detects and lets you create side-by-side **Clone Profiles** (where supported by the ROM), **Secondary Isolated Users**, or **Guest Users** without deleting your active Work Profile.
+> - **FolkPatch / Sui UID Verification**: On Sui-based providers, `Shizuku.getUid()` can report the daemon's UID (`0`) even when an app is only granted `SHELL (uid 2000)`. Canopy always verifies the real effective UID (`Process.myUid()`) inside its bound `UserService` and never misidentifies Shell as Root.
 
-As a result, we do not intend on adding a lot of new features to Shelter going forward, unless there is to be big changes in the capabilities of work profile APIs. Shelter is currently in an effective **maintenance mode**. Nevertheless, the author is still committed to regularly **adapting Shelter to all new Android versions as soon as possible after they are released** -- this includes upgrading the target SDK level, adapting to any new features or restrictions introduced by the new Android version, updating all dependencies, and so on. The author still relies on Shelter for his daily life, so Shelter will **not** become abandonware in the forseeable future.
+---
 
-Uninstalling
-===
+## Key Highlights
 
-To uninstall Shelter, please delete the work profile first in Settings -> Accounts, and then uninstall the Shelter app normally.
+- **100% Kotlin & Modern Android 11–15 Compliance**: Built with `minSdk 30` and `targetSdk 35`, Direct-Boot-safe Device-Encrypted (`DE`) storage (never crashes when unlocking a separate Work Profile PIN/biometrics), Android 14/15 typed Foreground Services, `RECEIVER_NOT_EXPORTED` compliance, and Edge-to-Edge layouts.
+- **Material 3 True AMOLED Interface**: Organized into 4 clean tabs (**Main**, **Work**, **Control**, **Logs**), live filter chips with counts, 2-column App Inspector bottom sheet, and 3-tab card Settings (**Automation**, **Isolation**, **Lockdown**).
+- **Separate Work Lock (`Work Challenge`)**: Full native `DevicePolicyManager` policies (`limit-password`, `force-lock`, `disable-camera`, `disable-keyguard-features`, etc.) allowing an independent Work PIN/biometrics, configurable auto-relock timeout, and instant Work-only locking (`FLAG_EVICT_CREDENTIAL_ENCRYPTION_KEY`).
+- **Bulletproof Cross-Profile File Shuttle**: Live AppOps verification, instant `DocumentsContract` root refresh, automatic 1-tap permission grant across both profiles when Shell/Root is available, and automatic binder retry.
+- **Built-in Diagnostic Crash Reporter**: Isolated `:crash` process catches uncaught crashes and operational errors cleanly with full device/access metadata and 1-tap log copy.
+- **Full Localization & Adaptive Language Switcher**: 100% translated with verified key parity in **English (`en`)**, **Portuguese — Brazil (`pt-BR`)**, and **Spanish (`es`)**, plus an in-app `Auto | EN | PT | ES` switcher.
+- **Authenticated Automation API**: Token-protected broadcast receiver for Termux, Tasker, or ADB scripting + JSON settings backup/restore + Audit Log.
+
+---
+
+## Installation & Setup
+
+1. Download the latest `app-release.apk` from [GitHub Actions](https://github.com/Lytso/Canopy/actions) or [Releases](https://github.com/Lytso/Canopy/releases).
+2. Install **Canopy** (`com.lytso.canopy`) on your device running **Android 11 (API 30) or higher**.
+3. Complete the built-in setup wizard to provision a fresh Work Profile managed by Canopy.
+4. *(Optional)* Open **Control → Access** to connect **Shizuku / FolkPatch (Sui)**, **ADB**, or **Root (`su`)**.
+
+### Uninstalling
+
+Because Canopy acts as your Work Profile Owner:
+1. Delete the Work Profile first in **Android Settings → Passwords & accounts → Work** (or **Remove work profile**).
+2. Uninstall **Canopy** normally.
+
+---
+
+## Building from Source
+
+Requires **JDK 17** and **Android SDK 35** (`buildToolsVersion 35.0.0`):
+
+```bash
+git clone https://github.com/Lytso/Canopy.git
+cd Canopy
+./gradlew assembleDebug assembleRelease
+```
+
+Compiled APKs are written to:
+- `app/build/outputs/apk/debug/app-debug.apk`
+- `app/build/outputs/apk/release/app-release.apk`
+
+CI builds run automatically on every push via [`.github/workflows/build.yml`](.github/workflows/build.yml).
+
+---
+
+## Legal, License & Credits
+
+- **License**: **GNU General Public License v3.0 (GPL-3.0)** — see [`LICENSE`](LICENSE).
+- **Copyright & Modification Notice**: See [`NOTICE.md`](NOTICE.md).
+- **Third-Party Libraries & Licenses**: See [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
+- **Security Policy**: See [`SECURITY.md`](SECURITY.md).
+- **Contributing**: See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+Canopy is built on the foundational work of **Shelter** by **PeterCxy** and its contributors (licensed under GPL-3.0), and uses open-source libraries including **Shizuku API** by **RikkaApps** (Apache-2.0), **AndroidX Jetpack** (Apache-2.0), **Material Components** (Apache-2.0), and **Kotlin / Coroutines** (Apache-2.0).
+
+---
+
+<p align="center">
+  Maintained by <strong>Lytso</strong> · Free &amp; Open Source Software (GPL-3.0)
+</p>
