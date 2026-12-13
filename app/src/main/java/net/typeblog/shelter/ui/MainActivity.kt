@@ -65,6 +65,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var storage: LocalStorageManager
     private var restarting = false
     private var viewBuilt = false
+    private var retriedAfterUnpause = false
     private var serviceMain: IShelterService? = null
     private var serviceWork: IShelterService? = null
     var showAll = false
@@ -152,46 +153,24 @@ class MainActivity : AppCompatActivity() {
     private fun tryStartWorkServiceCb(result: ActivityResult) {
         if (result.resultCode == RESULT_OK) {
             bindWork()
-        } else {
-            showWorkProfilePausedDialog()
+            return
         }
-    }
-
-    private fun showWorkProfilePausedDialog() {
-        val hasPerm = checkSelfPermission("android.permission.MODIFY_QUIET_MODE") ==
-            android.content.pm.PackageManager.PERMISSION_GRANTED
-        val canToggleDirectly = hasPerm || PrivilegeManager.hasShellAccess()
-        AlertDialog.Builder(this)
-            .setTitle(R.string.work_paused_dialog_title)
-            .setMessage(R.string.work_paused_dialog_msg)
-            .setCancelable(false)
-            .setPositiveButton(R.string.btn_work_profile_resume) { _, _ ->
-                if (canToggleDirectly) {
-                    Toast.makeText(this, R.string.toast_work_resuming, Toast.LENGTH_SHORT).show()
-                    Thread {
-                        val res = RootController.setWorkProfilePaused(this, false)
-                        if (res.ok) {
-                            try { Thread.sleep(1200) } catch (_: Exception) {}
-                            runOnUiThread { if (!isFinishing) tryStartWork() }
-                        } else {
-                            runOnUiThread {
-                                Toast.makeText(this, getString(R.string.toast_failed, res.stderr), Toast.LENGTH_LONG).show()
-                                Utility.openWorkProfileSettings(this)
-                                finish()
-                            }
-                        }
-                    }.start()
+        // Android's native "Turn on work profile?" dialog closes with RESULT_CANCELED in both cases:
+        // - If the user tapped "Turn on", Quiet Mode turns OFF right away -> retry binding cleanly!
+        // - If the user tapped "Cancel", Quiet Mode stays ON -> close Shelter silently (no duplicate dialog).
+        if (!retriedAfterUnpause) {
+            window.decorView.postDelayed({
+                if (isFinishing || isDestroyed) return@postDelayed
+                if (!Utility.isWorkProfileQuietMode(this)) {
+                    retriedAfterUnpause = true
+                    tryStartWork()
                 } else {
-                    Utility.openWorkProfileSettings(this)
                     finish()
                 }
-            }
-            .setNeutralButton(R.string.btn_open_android_work_settings) { _, _ ->
-                Utility.openWorkProfileSettings(this)
-                finish()
-            }
-            .setNegativeButton(R.string.crash_btn_close) { _, _ -> finish() }
-            .show()
+            }, 350L)
+        } else {
+            finish()
+        }
     }
 
     private fun bindWork() {
