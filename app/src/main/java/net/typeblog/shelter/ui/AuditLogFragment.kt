@@ -94,8 +94,8 @@ class AuditLogFragment : BaseFragment() {
         }
         view.findViewById<MaterialButton>(R.id.btn_copy_api_cmd).setOnClickListener {
             val token = AuthenticationUtility.getOrCreateAutomationToken()
-            val cmd = "am broadcast -n net.typeblog.shelter/.receivers.AutomationReceiver " +
-                "-a net.typeblog.shelter.automation.FREEZE_ALL --es token \"$token\""
+            val cmd = "am broadcast -n ${ctx.packageName}/net.typeblog.shelter.receivers.AutomationReceiver " +
+                "-a com.lytso.canopy.automation.FREEZE_ALL --es token \"$token\""
             ctx.getSystemService(ClipboardManager::class.java)
                 ?.setPrimaryClip(ClipData.newPlainText("canopy_api", cmd))
             Toast.makeText(ctx, R.string.toast_cmd_copied, Toast.LENGTH_SHORT).show()

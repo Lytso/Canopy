@@ -211,7 +211,7 @@ class SetupWizardActivity : AppCompatActivity() {
     }
 
     companion object {
-        const val ACTION_RESUME_SETUP = "net.typeblog.shelter.RESUME_SETUP"
-        const val ACTION_PROFILE_PROVISIONED = "net.typeblog.shelter.PROFILE_PROVISIONED"
+        const val ACTION_RESUME_SETUP = "com.lytso.canopy.RESUME_SETUP"
+        const val ACTION_PROFILE_PROVISIONED = "com.lytso.canopy.PROFILE_PROVISIONED"
     }
 }

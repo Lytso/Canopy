@@ -13,6 +13,7 @@ import android.os.ParcelFileDescriptor
 import android.os.RemoteException
 import android.provider.DocumentsContract
 import android.provider.DocumentsProvider
+import net.typeblog.shelter.BuildConfig
 import net.typeblog.shelter.R
 import net.typeblog.shelter.services.FileShuttleService
 import net.typeblog.shelter.services.IFileShuttleService
@@ -196,8 +197,8 @@ class CrossProfileDocumentsProvider : DocumentsProvider() {
     }
 
     companion object {
-        const val DUMMY_ROOT = "/shelter_storage_root/"
-        private const val AUTHORITY = "net.typeblog.shelter.documents"
+        const val DUMMY_ROOT = "/canopy_storage_root/"
+        private const val AUTHORITY = "${BuildConfig.APPLICATION_ID}.documents"
         private val DEFAULT_ROOT_PROJECTION = arrayOf(
             DocumentsContract.Root.COLUMN_ROOT_ID,
             DocumentsContract.Root.COLUMN_DOCUMENT_ID,

@@ -1,5 +1,6 @@
 package net.typeblog.shelter.util
 
+import net.typeblog.shelter.BuildConfig
 import org.json.JSONObject
 import java.io.BufferedReader
 import java.io.File
@@ -460,7 +461,7 @@ object RootController {
      * Grants both MANAGE_EXTERNAL_STORAGE and SYSTEM_ALERT_WINDOW to Shelter
      * in BOTH User 0 (Main) and the Work Profile user in one shot via Shizuku / ADB / Root.
      */
-    fun grantFileShuttlePermissions(pkg: String = "net.typeblog.shelter"): ShellResult {
+    fun grantFileShuttlePermissions(pkg: String = BuildConfig.APPLICATION_ID): ShellResult {
         val workUid = getWorkUserId()
         val cmd = buildString {
             append("appops set --user 0 ${q(pkg)} MANAGE_EXTERNAL_STORAGE allow; ")

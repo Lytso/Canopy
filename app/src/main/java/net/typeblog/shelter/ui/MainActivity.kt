@@ -500,6 +500,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
-        const val BROADCAST_SEARCH_FILTER_CHANGED = "net.typeblog.shelter.broadcast.SEARCH_FILTER_CHANGED"
+        const val BROADCAST_SEARCH_FILTER_CHANGED = "com.lytso.canopy.broadcast.SEARCH_FILTER_CHANGED"
     }
 }

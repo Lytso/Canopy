@@ -582,7 +582,7 @@ class AppListFragment : BaseFragment() {
     }
 
     companion object {
-        const val BROADCAST_REFRESH = "net.typeblog.shelter.broadcast.REFRESH"
+        const val BROADCAST_REFRESH = "com.lytso.canopy.broadcast.REFRESH"
 
         private const val BATCH_FREEZE = 20001
         private const val BATCH_UNFREEZE = 20002

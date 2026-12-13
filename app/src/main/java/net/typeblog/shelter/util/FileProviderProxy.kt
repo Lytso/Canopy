@@ -3,6 +3,7 @@ package net.typeblog.shelter.util
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import androidx.core.content.FileProvider
+import net.typeblog.shelter.BuildConfig
 import java.io.FileNotFoundException
 
 class FileProviderProxy : FileProvider() {
@@ -17,7 +18,7 @@ class FileProviderProxy : FileProvider() {
     }
 
     companion object {
-        private const val AUTHORITY_NAME = "net.typeblog.shelter.files"
+        private const val AUTHORITY_NAME = "${BuildConfig.APPLICATION_ID}.files"
         private const val FORWARD_PATH_PREFIX = "/forward/"
 
         @Volatile

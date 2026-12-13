@@ -449,7 +449,7 @@
                             android:background="@drawable/bg_terminal_box"
                             android:fontFamily="monospace"
                             android:padding="12dp"
-                            android:text="adb shell pm grant net.typeblog.shelter android.permission.WRITE_SECURE_SETTINGS\nadb shell appops set net.typeblog.shelter GET_USAGE_STATS allow"
+                            android:text="adb shell pm grant com.lytso.canopy android.permission.WRITE_SECURE_SETTINGS\nadb shell pm grant com.lytso.canopy android.permission.MODIFY_QUIET_MODE\nadb shell appops set com.lytso.canopy GET_USAGE_STATS allow"
                             android:textColor="@color/colorTextPrimary"
                             android:textSize="11.5sp" />
 

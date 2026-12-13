@@ -189,8 +189,10 @@ class ControlCenterFragment : BaseFragment() {
         btnShizukuTestId.setOnClickListener { runTestId(tvShizukuTestOut) }
 
         view.findViewById<MaterialButton>(R.id.btn_adb_copy).setOnClickListener {
-            val cmd = "adb shell pm grant net.typeblog.shelter android.permission.WRITE_SECURE_SETTINGS && " +
-                "adb shell appops set net.typeblog.shelter GET_USAGE_STATS allow"
+            val pkg = ctx.packageName
+            val cmd = "adb shell pm grant $pkg android.permission.WRITE_SECURE_SETTINGS && " +
+                "adb shell pm grant $pkg android.permission.MODIFY_QUIET_MODE && " +
+                "adb shell appops set $pkg GET_USAGE_STATS allow"
             ctx.getSystemService(ClipboardManager::class.java)
                 ?.setPrimaryClip(ClipData.newPlainText("adb_grant", cmd))
             Toast.makeText(ctx, R.string.toast_cmd_copied, Toast.LENGTH_SHORT).show()
@@ -385,6 +387,7 @@ class ControlCenterFragment : BaseFragment() {
         PrivilegeManager.refreshShizukuQuick()
         updateWorkPowerUi()
         updateWorkLockUi()
+        view?.postDelayed({ if (isAdded) updateWorkLockUi() }, 400L)
         renderAccessUi()
         refreshTelemetry()
     }

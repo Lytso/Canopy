@@ -21,9 +21,9 @@ def getVersionName = { ->
             commandLine 'git', 'describe', '--tags', '--always', '--dirty'
             standardOutput = stdout
         }
-        return "2.0-lytso-" + stdout.toString().trim()
+        return "2.0-canopy-" + stdout.toString().trim()
     } catch (ignored) {
-        return "2.0-lytso"
+        return "2.0-canopy"
     }
 }
 
@@ -33,7 +33,7 @@ android {
     buildToolsVersion = '35.0.0'
 
     defaultConfig {
-        applicationId "net.typeblog.shelter"
+        applicationId "com.lytso.canopy"
         minSdkVersion 24
         targetSdkVersion 35
         versionCode getVersionCode()

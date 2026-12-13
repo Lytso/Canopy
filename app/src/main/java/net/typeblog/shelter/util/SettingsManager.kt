@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import net.typeblog.shelter.BuildConfig
 import net.typeblog.shelter.services.PaymentStubService
 import net.typeblog.shelter.ui.DummyActivity
 
@@ -78,7 +79,7 @@ class SettingsManager private constructor(private val context: Context) {
         )
         // Force Android DocumentsUI to immediately refresh roots (fixes upstream toggle-10-times bug!)
         runCatching {
-            val rootsUri = android.provider.DocumentsContract.buildRootsUri("net.typeblog.shelter.documents")
+            val rootsUri = android.provider.DocumentsContract.buildRootsUri("${BuildConfig.APPLICATION_ID}.documents")
             context.contentResolver.notifyChange(rootsUri, null)
         }
     }

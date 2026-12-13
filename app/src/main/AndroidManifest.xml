@@ -81,22 +81,22 @@
             android:launchMode="singleTask"
             android:theme="@style/Theme.AppCompat.Translucent.NoTitleBar">
             <intent-filter>
-                <action android:name="net.typeblog.shelter.action.FINALIZE_PROVISION" />
-                <action android:name="net.typeblog.shelter.action.START_SERVICE" />
-                <action android:name="net.typeblog.shelter.action.TRY_START_SERVICE" />
-                <action android:name="net.typeblog.shelter.action.INSTALL_PACKAGE" />
-                <action android:name="net.typeblog.shelter.action.UNINSTALL_PACKAGE" />
-                <action android:name="net.typeblog.shelter.action.UNFREEZE_AND_LAUNCH" />
-                <action android:name="net.typeblog.shelter.action.PUBLIC_UNFREEZE_AND_LAUNCH" />
-                <action android:name="net.typeblog.shelter.action.PUBLIC_FREEZE_ALL" />
-                <action android:name="net.typeblog.shelter.action.FREEZE_ALL_IN_LIST" />
-                <action android:name="net.typeblog.shelter.action.START_FILE_SHUTTLE" />
-                <action android:name="net.typeblog.shelter.action.START_FILE_SHUTTLE_2" />
-                <action android:name="net.typeblog.shelter.action.SYNCHRONIZE_PREFERENCE" />
-                <action android:name="net.typeblog.shelter.action.PACKAGEINSTALLER_CALLBACK" />
-                <action android:name="net.typeblog.shelter.action.SET_WORK_PASSWORD" />
-                <action android:name="net.typeblog.shelter.action.DELIVER_CLIPBOARD" />
-                <action android:name="net.typeblog.shelter.action.APPLY_POLICIES_NOW" />
+                <action android:name="com.lytso.canopy.action.FINALIZE_PROVISION" />
+                <action android:name="com.lytso.canopy.action.START_SERVICE" />
+                <action android:name="com.lytso.canopy.action.TRY_START_SERVICE" />
+                <action android:name="com.lytso.canopy.action.INSTALL_PACKAGE" />
+                <action android:name="com.lytso.canopy.action.UNINSTALL_PACKAGE" />
+                <action android:name="com.lytso.canopy.action.UNFREEZE_AND_LAUNCH" />
+                <action android:name="com.lytso.canopy.action.PUBLIC_UNFREEZE_AND_LAUNCH" />
+                <action android:name="com.lytso.canopy.action.PUBLIC_FREEZE_ALL" />
+                <action android:name="com.lytso.canopy.action.FREEZE_ALL_IN_LIST" />
+                <action android:name="com.lytso.canopy.action.START_FILE_SHUTTLE" />
+                <action android:name="com.lytso.canopy.action.START_FILE_SHUTTLE_2" />
+                <action android:name="com.lytso.canopy.action.SYNCHRONIZE_PREFERENCE" />
+                <action android:name="com.lytso.canopy.action.PACKAGEINSTALLER_CALLBACK" />
+                <action android:name="com.lytso.canopy.action.SET_WORK_PASSWORD" />
+                <action android:name="com.lytso.canopy.action.DELIVER_CLIPBOARD" />
+                <action android:name="com.lytso.canopy.action.APPLY_POLICIES_NOW" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
@@ -135,14 +135,14 @@
             android:name=".receivers.AutomationReceiver"
             android:exported="true">
             <intent-filter>
-                <action android:name="net.typeblog.shelter.automation.FREEZE" />
-                <action android:name="net.typeblog.shelter.automation.UNFREEZE_LAUNCH" />
-                <action android:name="net.typeblog.shelter.automation.FREEZE_ALL" />
-                <action android:name="net.typeblog.shelter.automation.FREEZE_GROUP" />
-                <action android:name="net.typeblog.shelter.automation.WAKE_GROUP" />
-                <action android:name="net.typeblog.shelter.automation.WORK_PAUSE" />
-                <action android:name="net.typeblog.shelter.automation.CLIPBOARD_BRIDGE" />
-                <action android:name="net.typeblog.shelter.automation.WORK_AIRPLANE" />
+                <action android:name="com.lytso.canopy.automation.FREEZE" />
+                <action android:name="com.lytso.canopy.automation.UNFREEZE_LAUNCH" />
+                <action android:name="com.lytso.canopy.automation.FREEZE_ALL" />
+                <action android:name="com.lytso.canopy.automation.FREEZE_GROUP" />
+                <action android:name="com.lytso.canopy.automation.WAKE_GROUP" />
+                <action android:name="com.lytso.canopy.automation.WORK_PAUSE" />
+                <action android:name="com.lytso.canopy.automation.CLIPBOARD_BRIDGE" />
+                <action android:name="com.lytso.canopy.automation.WORK_AIRPLANE" />
             </intent-filter>
         </receiver>
 
@@ -156,7 +156,7 @@
 
         <provider
             android:name="net.typeblog.shelter.util.FileProviderProxy"
-            android:authorities="net.typeblog.shelter.files"
+            android:authorities="${applicationId}.files"
             android:exported="false"
             android:grantUriPermissions="true">
             <meta-data
@@ -166,7 +166,7 @@
 
         <provider
             android:name="net.typeblog.shelter.util.CrossProfileDocumentsProvider"
-            android:authorities="net.typeblog.shelter.documents"
+            android:authorities="${applicationId}.documents"
             android:enabled="false"
             android:exported="true"
             android:grantUriPermissions="true"

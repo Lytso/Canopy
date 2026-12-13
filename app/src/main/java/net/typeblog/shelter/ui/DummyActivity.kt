@@ -492,22 +492,22 @@ class DummyActivity : Activity() {
     }
 
     companion object {
-        const val FINALIZE_PROVISION = "net.typeblog.shelter.action.FINALIZE_PROVISION"
-        const val START_SERVICE = "net.typeblog.shelter.action.START_SERVICE"
-        const val TRY_START_SERVICE = "net.typeblog.shelter.action.TRY_START_SERVICE"
-        const val INSTALL_PACKAGE = "net.typeblog.shelter.action.INSTALL_PACKAGE"
-        const val UNINSTALL_PACKAGE = "net.typeblog.shelter.action.UNINSTALL_PACKAGE"
-        const val UNFREEZE_AND_LAUNCH = "net.typeblog.shelter.action.UNFREEZE_AND_LAUNCH"
-        const val PUBLIC_UNFREEZE_AND_LAUNCH = "net.typeblog.shelter.action.PUBLIC_UNFREEZE_AND_LAUNCH"
-        const val PUBLIC_FREEZE_ALL = "net.typeblog.shelter.action.PUBLIC_FREEZE_ALL"
-        const val FREEZE_ALL_IN_LIST = "net.typeblog.shelter.action.FREEZE_ALL_IN_LIST"
-        const val START_FILE_SHUTTLE = "net.typeblog.shelter.action.START_FILE_SHUTTLE"
-        const val START_FILE_SHUTTLE_2 = "net.typeblog.shelter.action.START_FILE_SHUTTLE_2"
-        const val SYNCHRONIZE_PREFERENCE = "net.typeblog.shelter.action.SYNCHRONIZE_PREFERENCE"
-        const val PACKAGEINSTALLER_CALLBACK = "net.typeblog.shelter.action.PACKAGEINSTALLER_CALLBACK"
-        const val SET_WORK_PASSWORD = "net.typeblog.shelter.action.SET_WORK_PASSWORD"
-        const val DELIVER_CLIPBOARD = "net.typeblog.shelter.action.DELIVER_CLIPBOARD"
-        const val APPLY_POLICIES_NOW = "net.typeblog.shelter.action.APPLY_POLICIES_NOW"
+        const val FINALIZE_PROVISION = "com.lytso.canopy.action.FINALIZE_PROVISION"
+        const val START_SERVICE = "com.lytso.canopy.action.START_SERVICE"
+        const val TRY_START_SERVICE = "com.lytso.canopy.action.TRY_START_SERVICE"
+        const val INSTALL_PACKAGE = "com.lytso.canopy.action.INSTALL_PACKAGE"
+        const val UNINSTALL_PACKAGE = "com.lytso.canopy.action.UNINSTALL_PACKAGE"
+        const val UNFREEZE_AND_LAUNCH = "com.lytso.canopy.action.UNFREEZE_AND_LAUNCH"
+        const val PUBLIC_UNFREEZE_AND_LAUNCH = "com.lytso.canopy.action.PUBLIC_UNFREEZE_AND_LAUNCH"
+        const val PUBLIC_FREEZE_ALL = "com.lytso.canopy.action.PUBLIC_FREEZE_ALL"
+        const val FREEZE_ALL_IN_LIST = "com.lytso.canopy.action.FREEZE_ALL_IN_LIST"
+        const val START_FILE_SHUTTLE = "com.lytso.canopy.action.START_FILE_SHUTTLE"
+        const val START_FILE_SHUTTLE_2 = "com.lytso.canopy.action.START_FILE_SHUTTLE_2"
+        const val SYNCHRONIZE_PREFERENCE = "com.lytso.canopy.action.SYNCHRONIZE_PREFERENCE"
+        const val PACKAGEINSTALLER_CALLBACK = "com.lytso.canopy.action.PACKAGEINSTALLER_CALLBACK"
+        const val SET_WORK_PASSWORD = "com.lytso.canopy.action.SET_WORK_PASSWORD"
+        const val DELIVER_CLIPBOARD = "com.lytso.canopy.action.DELIVER_CLIPBOARD"
+        const val APPLY_POLICIES_NOW = "com.lytso.canopy.action.APPLY_POLICIES_NOW"
 
         private val ACTIONS_ALLOWED_WITHOUT_SIGNATURE = setOf(
             FINALIZE_PROVISION,

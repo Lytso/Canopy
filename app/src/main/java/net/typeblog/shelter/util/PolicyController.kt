@@ -516,11 +516,19 @@ object PolicyController {
 
     fun isUsingUnifiedPassword(context: Context): Boolean {
         if (!isProfileOwner(context)) return true
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            runCatching { dpm(context).isUsingUnifiedPassword(adminComponent(context)) }.getOrDefault(true)
-        } else {
-            true
+        val mgr = dpm(context)
+        val admin = adminComponent(context)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            try {
+                return mgr.isUsingUnifiedPassword(admin)
+            } catch (_: SecurityException) {
+                // Fallback for pre-provisioned admins without limit-password policy yet
+            } catch (_: Exception) {
+            }
         }
+        // Fallback: inside the Work Profile user, KeyguardManager.isDeviceSecure() reflects a separate Work Challenge
+        val km = context.getSystemService(android.app.KeyguardManager::class.java)
+        return if (km != null) !km.isDeviceSecure else true
     }
 
     fun getMaximumTimeToLock(context: Context): Long {

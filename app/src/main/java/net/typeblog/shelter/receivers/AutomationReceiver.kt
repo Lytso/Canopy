@@ -121,13 +121,13 @@ class AutomationReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        const val ACTION_FREEZE = "net.typeblog.shelter.automation.FREEZE"
-        const val ACTION_UNFREEZE_LAUNCH = "net.typeblog.shelter.automation.UNFREEZE_LAUNCH"
-        const val ACTION_FREEZE_ALL = "net.typeblog.shelter.automation.FREEZE_ALL"
-        const val ACTION_FREEZE_GROUP = "net.typeblog.shelter.automation.FREEZE_GROUP"
-        const val ACTION_WAKE_GROUP = "net.typeblog.shelter.automation.WAKE_GROUP"
-        const val ACTION_WORK_PAUSE = "net.typeblog.shelter.automation.WORK_PAUSE"
-        const val ACTION_CLIPBOARD_BRIDGE = "net.typeblog.shelter.automation.CLIPBOARD_BRIDGE"
-        const val ACTION_ROOT_AIRPLANE = "net.typeblog.shelter.automation.WORK_AIRPLANE"
+        const val ACTION_FREEZE = "com.lytso.canopy.automation.FREEZE"
+        const val ACTION_UNFREEZE_LAUNCH = "com.lytso.canopy.automation.UNFREEZE_LAUNCH"
+        const val ACTION_FREEZE_ALL = "com.lytso.canopy.automation.FREEZE_ALL"
+        const val ACTION_FREEZE_GROUP = "com.lytso.canopy.automation.FREEZE_GROUP"
+        const val ACTION_WAKE_GROUP = "com.lytso.canopy.automation.WAKE_GROUP"
+        const val ACTION_WORK_PAUSE = "com.lytso.canopy.automation.WORK_PAUSE"
+        const val ACTION_CLIPBOARD_BRIDGE = "com.lytso.canopy.automation.CLIPBOARD_BRIDGE"
+        const val ACTION_ROOT_AIRPLANE = "com.lytso.canopy.automation.WORK_AIRPLANE"
     }
 }
