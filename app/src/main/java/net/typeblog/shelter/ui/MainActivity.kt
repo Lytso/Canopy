@@ -132,6 +132,9 @@ class MainActivity : AppCompatActivity() {
         viewBuilt = true
         registerStartActivityProxies()
         startKiller(main, work)
+        Thread {
+            SettingsManager.getInstance().pushAllPoliciesToWork(work)
+        }.start()
         buildView(main, work)
     }
 

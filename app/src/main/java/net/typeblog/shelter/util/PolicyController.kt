@@ -216,8 +216,9 @@ object PolicyController {
         }
         setRestriction(UserManager.DISALLOW_MODIFY_ACCOUNTS, storage.getBoolean(LocalStorageManager.PREF_LOCK_MODIFY_ACCOUNTS, false))
         setRestriction(UserManager.DISALLOW_DEBUGGING_FEATURES, storage.getBoolean(LocalStorageManager.PREF_LOCK_DEBUGGING, false))
-        setRestriction(UserManager.DISALLOW_BLUETOOTH, storage.getBoolean(LocalStorageManager.PREF_LOCK_BLUETOOTH, false))
-        setRestriction(UserManager.DISALLOW_USB_FILE_TRANSFER, storage.getBoolean(LocalStorageManager.PREF_LOCK_USB_TRANSFER, false))
+        // Note: AOSP forbids Profile Owners from setting DISALLOW_BLUETOOTH or DISALLOW_USB_FILE_TRANSFER.
+        // DISALLOW_BLUETOOTH_SHARING IS natively supported by Profile Owners (enabled by default in Work Profile).
+        setRestriction(UserManager.DISALLOW_BLUETOOTH_SHARING, storage.getBoolean(LocalStorageManager.PREF_LOCK_BLUETOOTH, true))
         setRestriction(UserManager.DISALLOW_OUTGOING_CALLS, storage.getBoolean(LocalStorageManager.PREF_LOCK_CALLS_SMS, false))
         setRestriction(UserManager.DISALLOW_SMS, storage.getBoolean(LocalStorageManager.PREF_LOCK_CALLS_SMS, false))
         setRestriction(UserManager.DISALLOW_SHARE_LOCATION, storage.getBoolean(LocalStorageManager.PREF_DISABLE_LOCATION, false))
@@ -243,6 +244,78 @@ object PolicyController {
             safePolicy {
                 manager.setSecureSetting(admin, Settings.Secure.INSTALL_NON_MARKET_APPS, "1")
             }
+        }
+    }
+
+    /**
+     * Synchronizes a single boolean policy directly via Binder IPC and verifies that Android
+     * accepted the policy call without throwing SecurityException.
+     */
+    fun applySingleBooleanPolicy(context: Context, key: String, value: Boolean): Boolean {
+        if (!isProfileOwner(context)) return false
+        val storage = LocalStorageManager.getInstance()
+        storage.setBoolean(key, value)
+        val manager = dpm(context)
+        val admin = adminComponent(context)
+
+        fun setRes(rKey: String, enabled: Boolean) {
+            if (enabled) manager.addUserRestriction(admin, rKey)
+            else manager.clearUserRestriction(admin, rKey)
+        }
+
+        return try {
+            when (key) {
+                LocalStorageManager.PREF_BLOCK_CONTACTS_SEARCHING ->
+                    manager.setCrossProfileContactsSearchDisabled(admin, value)
+                LocalStorageManager.PREF_BLOCK_CALLER_ID ->
+                    manager.setCrossProfileCallerIdDisabled(admin, value)
+                LocalStorageManager.PREF_BLOCK_BT_CONTACTS ->
+                    manager.setBluetoothContactSharingDisabled(admin, value)
+                LocalStorageManager.PREF_DISABLE_CAMERA ->
+                    manager.setCameraDisabled(admin, value)
+                LocalStorageManager.PREF_DISABLE_SCREEN_CAPTURE ->
+                    manager.setScreenCaptureDisabled(admin, value)
+                LocalStorageManager.PREF_MUTE_PROFILE_AUDIO ->
+                    manager.setMasterVolumeMuted(admin, value)
+                LocalStorageManager.PREF_DISABLE_LOCATION ->
+                    setRes(UserManager.DISALLOW_SHARE_LOCATION, value)
+                LocalStorageManager.PREF_BLOCK_CLIPBOARD_CROSS_PROFILE ->
+                    setRes(UserManager.DISALLOW_CROSS_PROFILE_COPY_PASTE, value)
+                LocalStorageManager.PREF_BLOCK_SHARE_INTO_WORK ->
+                    setRes(UserManager.DISALLOW_SHARE_INTO_MANAGED_PROFILE, value)
+                LocalStorageManager.PREF_ALLOW_PARENT_APP_LINKING ->
+                    setRes(UserManager.ALLOW_PARENT_PROFILE_APP_LINKING, value)
+                LocalStorageManager.PREF_LOCK_INSTALL_APPS ->
+                    setRes(UserManager.DISALLOW_INSTALL_APPS, value)
+                LocalStorageManager.PREF_LOCK_UNINSTALL_APPS ->
+                    setRes(UserManager.DISALLOW_UNINSTALL_APPS, value)
+                LocalStorageManager.PREF_LOCK_UNKNOWN_SOURCES -> {
+                    setRes(UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES, value)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        safePolicy { setRes(UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES_GLOBALLY, value) }
+                    }
+                }
+                LocalStorageManager.PREF_LOCK_MODIFY_ACCOUNTS ->
+                    setRes(UserManager.DISALLOW_MODIFY_ACCOUNTS, value)
+                LocalStorageManager.PREF_LOCK_DEBUGGING ->
+                    setRes(UserManager.DISALLOW_DEBUGGING_FEATURES, value)
+                LocalStorageManager.PREF_LOCK_AUTOFILL ->
+                    setRes(UserManager.DISALLOW_AUTOFILL, value)
+                LocalStorageManager.PREF_LOCK_BLUETOOTH ->
+                    setRes(UserManager.DISALLOW_BLUETOOTH_SHARING, value)
+                LocalStorageManager.PREF_LOCK_CALLS_SMS -> {
+                    setRes(UserManager.DISALLOW_OUTGOING_CALLS, value)
+                    setRes(UserManager.DISALLOW_SMS, value)
+                }
+                LocalStorageManager.PREF_ALLOW_CROSS_SEND_INTENT,
+                LocalStorageManager.PREF_ALLOW_CROSS_BROWSER_INTENT ->
+                    enforceAllWorkPolicies(context)
+                else -> enforceAllWorkPolicies(context)
+            }
+            true
+        } catch (e: Exception) {
+            AuditLogManager.log("POLICY_ERR", "WORK", "-", "$key=$value failed: ${e.message}")
+            false
         }
     }
 

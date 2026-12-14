@@ -288,6 +288,16 @@ class AppInspectorBottomSheet : BottomSheetDialogFragment() {
         view.findViewById<MaterialButton>(R.id.btn_tool_firewall).apply {
             val cur = RootController.getSavedFirewallRules()[target.uid] ?: FirewallMode.ALLOW
             text = getString(R.string.insp_btn_firewall, cur.name)
+            if (hasRoot && cur != FirewallMode.ALLOW) {
+                Thread {
+                    val pkts = RootController.getFirewallBlockedPackets()[target.uid] ?: 0L
+                    activity?.runOnUiThread {
+                        if (isAdded) {
+                            text = getString(R.string.insp_btn_firewall, "${cur.name} ($pkts pkts)")
+                        }
+                    }
+                }.start()
+            }
             setOnClickListener { showFirewallDialog(target) }
         }
 

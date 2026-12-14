@@ -584,7 +584,9 @@
                         android:id="@+id/btn_set_default_perm"
                         style="@style/Widget.Material3.Button.TonalButton"
                         android:layout_width="match_parent"
-                        android:layout_height="48dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:paddingVertical="10dp"
                         android:text="@string/set_default_perm" />
 
                     <com.google.android.material.button.MaterialButton
@@ -684,14 +686,6 @@
                         android:layout_height="wrap_content"
                         android:minHeight="48dp"
                         android:text="@string/set_lock_bt"
-                        android:textSize="14.5sp" />
-
-                    <com.google.android.material.switchmaterial.SwitchMaterial
-                        android:id="@+id/sw_lock_usb"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:minHeight="48dp"
-                        android:text="@string/set_lock_usb"
                         android:textSize="14.5sp" />
 
                     <com.google.android.material.switchmaterial.SwitchMaterial

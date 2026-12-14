@@ -329,10 +329,30 @@ object RootController {
         return res
     }
 
-    // ==================== Kernel Firewall (iptables / ip6tables) ====================
+    // ==================== Kernel Firewall (Atomic iptables-restore / ip6tables-restore) ====================
 
-    fun getSavedFirewallRules(): MutableMap<Int, FirewallMode> {
-        val out = mutableMapOf<Int, FirewallMode>()
+    private val firewallLock = Any()
+    private const val BOOT_SCRIPT_PATH = "/data/adb/service.d/canopy_firewall.sh"
+
+    private val WIFI_IFACES = listOf("wlan+", "swlan+", "ap+", "p2p+")
+    private val CELL_IFACES = listOf(
+        "rmnet+", "r_rmnet+", "v4-rmnet+",
+        "ccmni+", "v4-ccmni+", "clat+",
+        "pdp+", "ppp+", "wwan+", "seth_lte+"
+    )
+    private val LAN_CIDRS_V4 = listOf("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "169.254.0.0/16")
+    private val LAN_CIDRS_V6 = listOf("fc00::/7", "fe80::/10")
+
+    data class FirewallRuleRecord(
+        val key: String, // "userId:packageName" or legacy numeric UID string
+        val userId: Int,
+        val packageName: String,
+        val mode: FirewallMode,
+        val lastUid: Int
+    )
+
+    private fun readFirewallRecords(): MutableMap<String, FirewallRuleRecord> {
+        val out = LinkedHashMap<String, FirewallRuleRecord>()
         val raw = LocalStorageManager.getInstance().getString(LocalStorageManager.PREF_ROOT_FIREWALL_RULES_JSON)
         if (raw.isNullOrBlank()) return out
         return try {
@@ -340,9 +360,24 @@ object RootController {
             val keys = obj.keys()
             while (keys.hasNext()) {
                 val k = keys.next()
-                val uid = k.toIntOrNull() ?: continue
-                val mode = runCatching { FirewallMode.valueOf(obj.getString(k)) }.getOrNull() ?: continue
-                if (mode != FirewallMode.ALLOW) out[uid] = mode
+                val v = obj.opt(k)
+                when (v) {
+                    is JSONObject -> {
+                        val mode = runCatching { FirewallMode.valueOf(v.optString("mode")) }.getOrNull() ?: continue
+                        if (mode == FirewallMode.ALLOW) continue
+                        val uid = v.optInt("uid", -1)
+                        val parts = k.split(":", limit = 2)
+                        val userId = parts.getOrNull(0)?.toIntOrNull() ?: (if (uid >= 0) uid / 100000 else 0)
+                        val pkg = parts.getOrNull(1).orEmpty()
+                        out[k] = FirewallRuleRecord(k, userId, pkg, mode, uid)
+                    }
+                    is String -> {
+                        val mode = runCatching { FirewallMode.valueOf(v) }.getOrNull() ?: continue
+                        if (mode == FirewallMode.ALLOW) continue
+                        val uid = k.toIntOrNull() ?: continue
+                        out[k] = FirewallRuleRecord(k, uid / 100000, "", mode, uid)
+                    }
+                }
             }
             out
         } catch (_: Exception) {
@@ -350,69 +385,334 @@ object RootController {
         }
     }
 
-    fun setUidFirewallMode(uid: Int, pkg: String, mode: FirewallMode): ShellResult {
-        val rules = getSavedFirewallRules()
-        if (mode == FirewallMode.ALLOW) rules.remove(uid) else rules[uid] = mode
+    private fun saveFirewallRecords(records: Map<String, FirewallRuleRecord>) {
         val json = JSONObject()
-        rules.forEach { (u, m) -> json.put(u.toString(), m.name) }
+        records.values.forEach { r ->
+            if (r.mode == FirewallMode.ALLOW) return@forEach
+            if (r.packageName.isNotBlank()) {
+                val item = JSONObject()
+                item.put("mode", r.mode.name)
+                item.put("uid", r.lastUid)
+                json.put("${r.userId}:${r.packageName}", item)
+            } else if (r.lastUid >= 0) {
+                json.put(r.lastUid.toString(), r.mode.name)
+            }
+        }
         LocalStorageManager.getInstance().setString(LocalStorageManager.PREF_ROOT_FIREWALL_RULES_JSON, json.toString())
-        val res = applyAllFirewallRules()
-        AuditLogManager.log("FIREWALL", "UID$uid", pkg, "Mode=$mode (${res.ok})")
-        return res
+    }
+
+    fun getSavedFirewallRules(): MutableMap<Int, FirewallMode> {
+        val out = mutableMapOf<Int, FirewallMode>()
+        readFirewallRecords().values.forEach { r ->
+            if (r.lastUid >= 0 && r.mode != FirewallMode.ALLOW) {
+                out[r.lastUid] = r.mode
+            }
+        }
+        return out
+    }
+
+    fun setUidFirewallMode(uid: Int, pkg: String, mode: FirewallMode): ShellResult {
+        synchronized(firewallLock) {
+            val userId = if (uid >= 0) uid / 100000 else 0
+            val records = readFirewallRecords()
+            // Remove any legacy UID-only entry or previous entry for this userId:pkg
+            records.remove(uid.toString())
+            val key = if (pkg.isNotBlank()) "$userId:$pkg" else uid.toString()
+            if (mode == FirewallMode.ALLOW) {
+                records.remove(key)
+            } else {
+                records[key] = FirewallRuleRecord(key, userId, pkg, mode, uid)
+            }
+            saveFirewallRecords(records)
+            val res = applyAllFirewallRules()
+            AuditLogManager.log("FIREWALL", "UID$uid", pkg.ifBlank { "-" }, "Mode=$mode (verified=${res.ok})")
+            return res
+        }
     }
 
     fun setWorkProfileAirplaneMode(enabled: Boolean): ShellResult {
-        LocalStorageManager.getInstance().setBoolean(LocalStorageManager.PREF_WORK_AIRPLANE_MODE, enabled)
-        val res = applyAllFirewallRules()
-        AuditLogManager.log("FIREWALL", "WORK", "-", "Profile Airplane Mode=$enabled (${res.ok})")
-        return res
+        synchronized(firewallLock) {
+            LocalStorageManager.getInstance().setBoolean(LocalStorageManager.PREF_WORK_AIRPLANE_MODE, enabled)
+            val res = applyAllFirewallRules()
+            AuditLogManager.log("FIREWALL", "WORK", "-", "Profile Airplane Mode=$enabled (verified=${res.ok})")
+            return res
+        }
     }
 
-    fun applyAllFirewallRules(): ShellResult {
-        if (!isRootAvailable()) return ShellResult(-1, "", "Root unavailable")
-        val rules = getSavedFirewallRules()
+    private fun loadPackageAppIds(): Map<String, Int> {
+        val map = HashMap<String, Int>()
+        val res = exec("cat /data/system/packages.list 2>/dev/null || true", timeoutSec = 10, requireRoot = true)
+        if (!res.ok) return map
+        res.stdout.lines().forEach { line ->
+            val parts = line.trim().split(' ')
+            if (parts.size >= 2) {
+                val appId = parts[1].toIntOrNull()
+                if (appId != null) map[parts[0]] = appId
+            }
+        }
+        return map
+    }
+
+    private fun buildRestoreRules(
+        isV6: Boolean,
+        workAirplane: Boolean,
+        workUserId: Int,
+        resolvedRules: List<Pair<Int, FirewallMode>>
+    ): String {
+        val icmpReject = if (isV6) "icmp6-port-unreachable" else "icmp-port-unreachable"
+        val sb = StringBuilder()
+        sb.append("*filter\n")
+        sb.append(":$FW_CHAIN - [0:0]\n")
+        sb.append("-F $FW_CHAIN\n")
+
+        fun appendReject(spec: String) {
+            sb.append("-A $FW_CHAIN -p tcp $spec -j REJECT --reject-with tcp-reset\n")
+            sb.append("-A $FW_CHAIN $spec -j REJECT --reject-with $icmpReject\n")
+        }
+
+        if (workAirplane && workUserId > 0) {
+            val uidStart = workUserId * 100000
+            val uidEnd = uidStart + 99999
+            appendReject("-m owner --uid-owner $uidStart-$uidEnd")
+        }
+
+        resolvedRules.forEach { (uid, mode) ->
+            when (mode) {
+                FirewallMode.BLOCK_ALL -> {
+                    appendReject("-m owner --uid-owner $uid")
+                }
+                FirewallMode.BLOCK_WIFI -> {
+                    WIFI_IFACES.forEach { iface ->
+                        appendReject("-o $iface -m owner --uid-owner $uid")
+                    }
+                }
+                FirewallMode.BLOCK_CELLULAR -> {
+                    CELL_IFACES.forEach { iface ->
+                        appendReject("-o $iface -m owner --uid-owner $uid")
+                    }
+                }
+                FirewallMode.BLOCK_LAN -> {
+                    val cidrs = if (isV6) LAN_CIDRS_V6 else LAN_CIDRS_V4
+                    cidrs.forEach { cidr ->
+                        appendReject("-d $cidr -m owner --uid-owner $uid")
+                    }
+                }
+                FirewallMode.ALLOW -> Unit
+            }
+        }
+        sb.append("COMMIT\n")
+        return sb.toString()
+    }
+
+    private fun buildBootPersistenceScript(
+        workAirplane: Boolean,
+        workUserId: Int,
+        records: Collection<FirewallRuleRecord>
+    ): String {
+        val sb = StringBuilder()
+        sb.append("#!/system/bin/sh\n")
+        sb.append("# Canopy Kernel Firewall — Auto-generated by Lytso Canopy\n")
+        sb.append("# Reapplies atomic IPv4 + IPv6 netfilter rules at boot with live UID resolution.\n\n")
+        sb.append("CHAIN=$FW_CHAIN\n")
+        sb.append("for _i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do\n")
+        sb.append("  iptables -w 5 -S OUTPUT >/dev/null 2>&1 && break\n")
+        sb.append("  sleep 2\n")
+        sb.append("done\n\n")
+        sb.append("resolve_uid() {\n")
+        sb.append("  local u=\"\$1\" pkg=\"\$2\" fb=\"\$3\"\n")
+        sb.append("  if [ -n \"\$pkg\" ] && [ -r /data/system/packages.list ]; then\n")
+        sb.append("    local base=\$(grep -m1 \"^\${pkg} \" /data/system/packages.list | cut -d' ' -f2)\n")
+        sb.append("    if [ -n \"\$base\" ]; then\n")
+        sb.append("      echo \$((u * 100000 + base))\n")
+        sb.append("      return\n")
+        sb.append("    fi\n")
+        sb.append("  fi\n")
+        sb.append("  echo \"\$fb\"\n")
+        sb.append("}\n\n")
+        sb.append("emit_rules() {\n")
+        sb.append("  local v6=\"\$1\" icmp=\"\$2\"\n")
+        sb.append("  echo '*filter'\n")
+        sb.append("  echo \":\$CHAIN - [0:0]\"\n")
+        sb.append("  echo \"-F \$CHAIN\"\n")
+        if (workAirplane && workUserId > 0) {
+            val uidStart = workUserId * 100000
+            val uidEnd = uidStart + 99999
+            sb.append("  echo \"-A \$CHAIN -p tcp -m owner --uid-owner $uidStart-$uidEnd -j REJECT --reject-with tcp-reset\"\n")
+            sb.append("  echo \"-A \$CHAIN -m owner --uid-owner $uidStart-$uidEnd -j REJECT --reject-with \$icmp\"\n")
+        }
+        records.forEach { r ->
+            sb.append("  UID_NOW=\$(resolve_uid ${r.userId} ${q(r.packageName)} ${r.lastUid})\n")
+            sb.append("  if [ -n \"\$UID_NOW\" ] && [ \"\$UID_NOW\" -ge 0 ] 2>/dev/null; then\n")
+            when (r.mode) {
+                FirewallMode.BLOCK_ALL -> {
+                    sb.append("    echo \"-A \$CHAIN -p tcp -m owner --uid-owner \$UID_NOW -j REJECT --reject-with tcp-reset\"\n")
+                    sb.append("    echo \"-A \$CHAIN -m owner --uid-owner \$UID_NOW -j REJECT --reject-with \$icmp\"\n")
+                }
+                FirewallMode.BLOCK_WIFI -> {
+                    WIFI_IFACES.forEach { iface ->
+                        sb.append("    echo \"-A \$CHAIN -p tcp -o $iface -m owner --uid-owner \$UID_NOW -j REJECT --reject-with tcp-reset\"\n")
+                        sb.append("    echo \"-A \$CHAIN -o $iface -m owner --uid-owner \$UID_NOW -j REJECT --reject-with \$icmp\"\n")
+                    }
+                }
+                FirewallMode.BLOCK_CELLULAR -> {
+                    CELL_IFACES.forEach { iface ->
+                        sb.append("    echo \"-A \$CHAIN -p tcp -o $iface -m owner --uid-owner \$UID_NOW -j REJECT --reject-with tcp-reset\"\n")
+                        sb.append("    echo \"-A \$CHAIN -o $iface -m owner --uid-owner \$UID_NOW -j REJECT --reject-with \$icmp\"\n")
+                    }
+                }
+                FirewallMode.BLOCK_LAN -> {
+                    sb.append("    if [ \"\$v6\" = \"1\" ]; then\n")
+                    LAN_CIDRS_V6.forEach { cidr ->
+                        sb.append("      echo \"-A \$CHAIN -p tcp -d $cidr -m owner --uid-owner \$UID_NOW -j REJECT --reject-with tcp-reset\"\n")
+                        sb.append("      echo \"-A \$CHAIN -d $cidr -m owner --uid-owner \$UID_NOW -j REJECT --reject-with \$icmp\"\n")
+                    }
+                    sb.append("    else\n")
+                    LAN_CIDRS_V4.forEach { cidr ->
+                        sb.append("      echo \"-A \$CHAIN -p tcp -d $cidr -m owner --uid-owner \$UID_NOW -j REJECT --reject-with tcp-reset\"\n")
+                        sb.append("      echo \"-A \$CHAIN -d $cidr -m owner --uid-owner \$UID_NOW -j REJECT --reject-with \$icmp\"\n")
+                    }
+                    sb.append("    fi\n")
+                }
+                FirewallMode.ALLOW -> Unit
+            }
+            sb.append("  fi\n")
+        }
+        sb.append("  echo 'COMMIT'\n")
+        sb.append("}\n\n")
+        sb.append("emit_rules 0 icmp-port-unreachable | iptables-restore --noflush -w 5\n")
+        sb.append("while iptables -w 5 -D OUTPUT -j \$CHAIN 2>/dev/null; do :; done\n")
+        sb.append("iptables -w 5 -I OUTPUT 1 -j \$CHAIN\n")
+        sb.append("emit_rules 1 icmp6-port-unreachable | ip6tables-restore --noflush -w 5 2>/dev/null || true\n")
+        sb.append("while ip6tables -w 5 -D OUTPUT -j \$CHAIN 2>/dev/null; do :; done\n")
+        sb.append("ip6tables -w 5 -I OUTPUT 1 -j \$CHAIN 2>/dev/null || true\n")
+        return sb.toString()
+    }
+
+    fun applyAllFirewallRules(): ShellResult = synchronized(firewallLock) {
+        if (!isRootAvailable()) return@synchronized ShellResult(-1, "", "Root unavailable")
+
+        val records = readFirewallRecords()
         val workAirplane = LocalStorageManager.getInstance().getBoolean(LocalStorageManager.PREF_WORK_AIRPLANE_MODE, false)
         val workUserId = getWorkUserId()
 
-        val sb = StringBuilder()
-        listOf("iptables", "ip6tables").forEach { bin ->
-            sb.append("$bin -N $FW_CHAIN 2>/dev/null || true\n")
-            sb.append("$bin -F $FW_CHAIN\n")
-            sb.append("$bin -C OUTPUT -j $FW_CHAIN 2>/dev/null || $bin -I OUTPUT 1 -j $FW_CHAIN\n")
-
-            if (workAirplane && workUserId > 0) {
-                val uidStart = workUserId * 100000
-                val uidEnd = uidStart + 99999
-                sb.append("$bin -A $FW_CHAIN -m owner --uid-owner $uidStart-$uidEnd -j REJECT\n")
+        // Resolve live UIDs from /data/system/packages.list so app reinstalls never stale-out rules
+        val appIds = if (records.values.any { it.packageName.isNotBlank() }) loadPackageAppIds() else emptyMap()
+        var recordsChanged = false
+        val resolvedRules = mutableListOf<Pair<Int, FirewallMode>>()
+        records.entries.toList().forEach { (k, rec) ->
+            val liveUid = if (rec.packageName.isNotBlank() && appIds.containsKey(rec.packageName)) {
+                rec.userId * 100000 + appIds[rec.packageName]!!
+            } else {
+                rec.lastUid
             }
-
-            rules.forEach { (uid, mode) ->
-                when (mode) {
-                    FirewallMode.BLOCK_ALL -> {
-                        sb.append("$bin -A $FW_CHAIN -m owner --uid-owner $uid -j REJECT\n")
-                    }
-                    FirewallMode.BLOCK_WIFI -> {
-                        sb.append("$bin -A $FW_CHAIN -o wlan+ -m owner --uid-owner $uid -j REJECT\n")
-                    }
-                    FirewallMode.BLOCK_CELLULAR -> {
-                        sb.append("$bin -A $FW_CHAIN -o rmnet+ -m owner --uid-owner $uid -j REJECT\n")
-                        sb.append("$bin -A $FW_CHAIN -o ccmni+ -m owner --uid-owner $uid -j REJECT\n")
-                    }
-                    FirewallMode.BLOCK_LAN -> {
-                        if (bin == "iptables") {
-                            sb.append("$bin -A $FW_CHAIN -d 10.0.0.0/8 -m owner --uid-owner $uid -j REJECT\n")
-                            sb.append("$bin -A $FW_CHAIN -d 172.16.0.0/12 -m owner --uid-owner $uid -j REJECT\n")
-                            sb.append("$bin -A $FW_CHAIN -d 192.168.0.0/16 -m owner --uid-owner $uid -j REJECT\n")
-                        } else {
-                            sb.append("$bin -A $FW_CHAIN -d fc00::/7 -m owner --uid-owner $uid -j REJECT\n")
-                            sb.append("$bin -A $FW_CHAIN -d fe80::/10 -m owner --uid-owner $uid -j REJECT\n")
-                        }
-                    }
-                    FirewallMode.ALLOW -> Unit
+            if (liveUid >= 0) {
+                if (liveUid != rec.lastUid) {
+                    records[k] = rec.copy(lastUid = liveUid)
+                    recordsChanged = true
                 }
+                resolvedRules.add(liveUid to rec.mode)
             }
         }
-        return exec(sb.toString(), timeoutSec = 20, requireRoot = true)
+        if (recordsChanged) {
+            saveFirewallRecords(records)
+        }
+
+        val hasActiveRules = workAirplane || resolvedRules.isNotEmpty()
+        val v4Restore = buildRestoreRules(false, workAirplane, workUserId, resolvedRules)
+        val v6Restore = buildRestoreRules(true, workAirplane, workUserId, resolvedRules)
+
+        val applyScript = buildString {
+            append("set -e\n")
+            // Atomic IPv4 restore with xtables wait lock (-w 5)
+            append("iptables-restore --noflush -w 5 <<'CANOPY_V4_EOF'\n")
+            append(v4Restore)
+            append("CANOPY_V4_EOF\n")
+            append("while iptables -w 5 -D OUTPUT -j $FW_CHAIN 2>/dev/null; do :; done\n")
+            if (hasActiveRules) {
+                append("iptables -w 5 -I OUTPUT 1 -j $FW_CHAIN\n")
+            }
+
+            // Atomic IPv6 restore (non-fatal if kernel disables ip6tables)
+            append("if command -v ip6tables-restore >/dev/null 2>&1; then\n")
+            append("  ip6tables-restore --noflush -w 5 <<'CANOPY_V6_EOF' || true\n")
+            append(v6Restore)
+            append("CANOPY_V6_EOF\n")
+            append("  while ip6tables -w 5 -D OUTPUT -j $FW_CHAIN 2>/dev/null; do :; done\n")
+            if (hasActiveRules) {
+                append("  ip6tables -w 5 -I OUTPUT 1 -j $FW_CHAIN || true\n")
+            }
+            append("fi\n")
+
+            // Persist early-boot script for Magisk / KernelSU / APatch / FolkPatch
+            append("if [ -d /data/adb/service.d ]; then\n")
+            if (hasActiveRules) {
+                append("  cat <<'CANOPY_BOOT_EOF' > $BOOT_SCRIPT_PATH\n")
+                append(buildBootPersistenceScript(workAirplane, workUserId, records.values))
+                append("CANOPY_BOOT_EOF\n")
+                append("  chmod 755 $BOOT_SCRIPT_PATH\n")
+            } else {
+                append("  rm -f $BOOT_SCRIPT_PATH\n")
+            }
+            append("fi\n")
+        }
+
+        val applyRes = exec(applyScript, timeoutSec = 25, requireRoot = true)
+        if (!applyRes.ok) {
+            return@synchronized ShellResult(
+                applyRes.exitCode,
+                applyRes.stdout,
+                "Atomic iptables-restore failed: ${applyRes.stderr.ifBlank { applyRes.stdout }}"
+            )
+        }
+
+        // Kernel readback verification: prove OUTPUT jumps to LYTSO_CANOPY_FW and every UID is in the kernel
+        val verifyRes = exec(
+            "iptables -w 5 -S OUTPUT | head -n 5; echo '---CHAIN---'; iptables -w 5 -S $FW_CHAIN",
+            timeoutSec = 10,
+            requireRoot = true
+        )
+        if (!verifyRes.ok) {
+            return@synchronized ShellResult(1, verifyRes.stdout, "Firewall readback failed: ${verifyRes.stderr}")
+        }
+        val parts = verifyRes.stdout.split("---CHAIN---", limit = 2)
+        val outHead = parts.getOrNull(0).orEmpty()
+        val chainDump = parts.getOrNull(1).orEmpty()
+
+        if (hasActiveRules) {
+            if (!outHead.contains("-A OUTPUT -j $FW_CHAIN")) {
+                return@synchronized ShellResult(1, verifyRes.stdout, "Verification failed: OUTPUT does not jump to $FW_CHAIN")
+            }
+            val missingUids = resolvedRules.map { it.first }.distinct().filter { uid ->
+                !chainDump.contains("--uid-owner $uid ")
+            }
+            if (missingUids.isNotEmpty()) {
+                return@synchronized ShellResult(1, verifyRes.stdout, "Verification failed: missing UID rules $missingUids")
+            }
+        }
+        return@synchronized ShellResult(0, "verified (${resolvedRules.size} rules, airplane=$workAirplane)", "")
+    }
+
+    /**
+     * Reads real blocked packet counters per UID directly from IPv4 + IPv6 kernel netfilter chains.
+     */
+    fun getFirewallBlockedPackets(): Map<Int, Long> {
+        if (!isRootAvailable()) return emptyMap()
+        val res = exec(
+            "iptables -w 5 -L $FW_CHAIN -v -n -x 2>/dev/null; ip6tables -w 5 -L $FW_CHAIN -v -n -x 2>/dev/null",
+            timeoutSec = 10,
+            requireRoot = true
+        )
+        if (!res.ok && res.stdout.isBlank()) return emptyMap()
+        val totals = HashMap<Int, Long>()
+        val uidRegex = Regex("""owner UID match (\d+)\b""")
+        res.stdout.lines().forEach { line ->
+            val trimmed = line.trim()
+            val m = uidRegex.find(trimmed) ?: return@forEach
+            val uid = m.groupValues[1].toIntOrNull() ?: return@forEach
+            val pkts = trimmed.split(Regex("\\s+")).firstOrNull()?.toLongOrNull() ?: return@forEach
+            totals[uid] = (totals[uid] ?: 0L) + pkts
+        }
+        return totals
     }
 
     // ==================== AppOps & Standby Buckets ====================

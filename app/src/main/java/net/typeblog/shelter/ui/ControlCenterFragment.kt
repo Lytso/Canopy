@@ -552,8 +552,23 @@ class ControlCenterFragment : BaseFragment() {
 
     private fun bindPolicySwitch(view: View, id: Int, prefKey: String, settings: SettingsManager) {
         val sw = view.findViewById<SwitchMaterial>(id)
+        var reverting = false
         sw.isChecked = settings.getBooleanPolicy(prefKey, false)
-        sw.setOnCheckedChangeListener { _, checked -> settings.syncBooleanPolicy(prefKey, checked) }
+        sw.setOnCheckedChangeListener { btn, checked ->
+            if (reverting) return@setOnCheckedChangeListener
+            val svcWork = (activity as? MainActivity)?.getService(true)
+            val ok = settings.syncBooleanPolicyViaService(svcWork, prefKey, checked)
+            if (!ok) {
+                reverting = true
+                btn.isChecked = !checked
+                reverting = false
+                Toast.makeText(
+                    requireContext(),
+                    getString(R.string.toast_failed, "Android DPM"),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
     }
 
     private fun refreshTelemetry() {

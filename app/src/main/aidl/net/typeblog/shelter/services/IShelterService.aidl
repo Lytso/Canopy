@@ -70,6 +70,8 @@ interface IShelterService {
 
     // Security, Work Challenge, Batch Work Freeze, Customization, Clipboard Bridge & Telemetry
     void applyPoliciesNow();
+    boolean syncBooleanPolicy(String key, boolean value);
+    boolean syncAllBooleanPolicies(in List<String> keys, in boolean[] values);
     int freezeAllWorkApps();
     int unfreezeAllWorkApps();
     boolean isUsingUnifiedPassword();

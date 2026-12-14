@@ -284,7 +284,7 @@
     <string name="set_lock_unknown">Bloquear Fuentes Desconocidas</string>
     <string name="set_lock_accounts">Bloquear Cambios de Cuentas</string>
     <string name="set_lock_autofill">Desactivar Autocompletado</string>
-    <string name="set_lock_bt">Desactivar Bluetooth en Trabajo</string>
+    <string name="set_lock_bt">Bloquear Compartir por Bluetooth</string>
     <string name="set_lock_usb">Bloquear Transferencia USB</string>
     <string name="set_lock_debug">Bloquear Funciones de Depuración</string>
     <string name="set_lock_calls">Bloquear Llamadas Salientes y SMS</string>

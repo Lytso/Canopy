@@ -391,17 +391,28 @@ class SettingsFragment : Fragment() {
         bindPolicySwitch(view, R.id.sw_lock_unknown, LocalStorageManager.PREF_LOCK_UNKNOWN_SOURCES, false)
         bindPolicySwitch(view, R.id.sw_lock_accounts, LocalStorageManager.PREF_LOCK_MODIFY_ACCOUNTS, false)
         bindPolicySwitch(view, R.id.sw_lock_autofill, LocalStorageManager.PREF_LOCK_AUTOFILL, false)
-        bindPolicySwitch(view, R.id.sw_lock_bt, LocalStorageManager.PREF_LOCK_BLUETOOTH, false)
-        bindPolicySwitch(view, R.id.sw_lock_usb, LocalStorageManager.PREF_LOCK_USB_TRANSFER, false)
+        bindPolicySwitch(view, R.id.sw_lock_bt, LocalStorageManager.PREF_LOCK_BLUETOOTH, true)
         bindPolicySwitch(view, R.id.sw_lock_debug, LocalStorageManager.PREF_LOCK_DEBUGGING, false)
         bindPolicySwitch(view, R.id.sw_lock_calls, LocalStorageManager.PREF_LOCK_CALLS_SMS, false)
     }
 
     private fun bindPolicySwitch(view: View, id: Int, prefKey: String, default: Boolean) {
         view.findViewById<SwitchMaterial>(id).apply {
+            var reverting = false
             isChecked = manager.getBooleanPolicy(prefKey, default)
-            setOnCheckedChangeListener { _, checked ->
-                manager.syncBooleanPolicy(prefKey, checked)
+            setOnCheckedChangeListener { btn, checked ->
+                if (reverting) return@setOnCheckedChangeListener
+                val ok = manager.syncBooleanPolicyViaService(serviceWork, prefKey, checked)
+                if (!ok) {
+                    reverting = true
+                    btn.isChecked = !checked
+                    reverting = false
+                    Toast.makeText(
+                        requireContext(),
+                        getString(R.string.toast_failed, "Android DPM"),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
             }
         }
     }

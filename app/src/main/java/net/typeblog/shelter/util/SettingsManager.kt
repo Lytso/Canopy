@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import net.typeblog.shelter.BuildConfig
+import net.typeblog.shelter.services.IShelterService
 import net.typeblog.shelter.services.PaymentStubService
 import net.typeblog.shelter.ui.DummyActivity
 
@@ -55,6 +56,48 @@ class SettingsManager private constructor(private val context: Context) {
         storage.setBoolean(key, value)
         syncBool(key, value)
         AuditLogManager.log("POLICY", "WORK", "-", "$key = $value")
+    }
+
+    /**
+     * Synchronizes a boolean policy directly through the bound Work Profile Binder service
+     * with real confirmation. Falls back to signed cross-profile intent if unbound.
+     */
+    fun syncBooleanPolicyViaService(serviceWork: IShelterService?, key: String, value: Boolean): Boolean {
+        val prev = storage.getBoolean(key, defaultPolicyValue(key))
+        if (serviceWork != null && runCatching { serviceWork.asBinder().isBinderAlive }.getOrDefault(false)) {
+            val applied = runCatching { serviceWork.syncBooleanPolicy(key, value) }.getOrDefault(false)
+            if (applied) {
+                storage.setBoolean(key, value)
+                AuditLogManager.log("POLICY", "WORK", "-", "$key = $value (verified)")
+                return true
+            }
+            storage.setBoolean(key, prev)
+            AuditLogManager.log("POLICY_ERR", "WORK", "-", "$key = $value rejected by Android")
+            return false
+        }
+        syncBooleanPolicy(key, value)
+        return true
+    }
+
+    /**
+     * Pushes all local boolean policies to the Work Profile in one atomic Binder call
+     * so Main & Work never drift out of sync (e.g. after reboot or paused Work Profile).
+     */
+    fun pushAllPoliciesToWork(serviceWork: IShelterService?): Boolean {
+        if (serviceWork == null) return false
+        val keys = ALL_WORK_BOOLEAN_POLICIES
+        val values = BooleanArray(keys.size) { idx ->
+            storage.getBoolean(keys[idx], defaultPolicyValue(keys[idx]))
+        }
+        return runCatching { serviceWork.syncAllBooleanPolicies(keys, values) }.getOrDefault(false)
+    }
+
+    fun defaultPolicyValue(key: String): Boolean = when (key) {
+        LocalStorageManager.PREF_ALLOW_CROSS_SEND_INTENT,
+        LocalStorageManager.PREF_ALLOW_CROSS_BROWSER_INTENT,
+        LocalStorageManager.PREF_ALLOW_PARENT_APP_LINKING,
+        LocalStorageManager.PREF_LOCK_BLUETOOTH -> true
+        else -> false
     }
 
     fun getBooleanPolicy(key: String, default: Boolean = false): Boolean =
@@ -158,6 +201,29 @@ class SettingsManager private constructor(private val context: Context) {
     }
 
     companion object {
+        val ALL_WORK_BOOLEAN_POLICIES = listOf(
+            LocalStorageManager.PREF_BLOCK_CONTACTS_SEARCHING,
+            LocalStorageManager.PREF_BLOCK_CALLER_ID,
+            LocalStorageManager.PREF_BLOCK_BT_CONTACTS,
+            LocalStorageManager.PREF_BLOCK_CLIPBOARD_CROSS_PROFILE,
+            LocalStorageManager.PREF_BLOCK_SHARE_INTO_WORK,
+            LocalStorageManager.PREF_ALLOW_CROSS_SEND_INTENT,
+            LocalStorageManager.PREF_ALLOW_CROSS_BROWSER_INTENT,
+            LocalStorageManager.PREF_ALLOW_PARENT_APP_LINKING,
+            LocalStorageManager.PREF_DISABLE_CAMERA,
+            LocalStorageManager.PREF_DISABLE_SCREEN_CAPTURE,
+            LocalStorageManager.PREF_MUTE_PROFILE_AUDIO,
+            LocalStorageManager.PREF_DISABLE_LOCATION,
+            LocalStorageManager.PREF_LOCK_INSTALL_APPS,
+            LocalStorageManager.PREF_LOCK_UNINSTALL_APPS,
+            LocalStorageManager.PREF_LOCK_UNKNOWN_SOURCES,
+            LocalStorageManager.PREF_LOCK_MODIFY_ACCOUNTS,
+            LocalStorageManager.PREF_LOCK_DEBUGGING,
+            LocalStorageManager.PREF_LOCK_AUTOFILL,
+            LocalStorageManager.PREF_LOCK_BLUETOOTH,
+            LocalStorageManager.PREF_LOCK_CALLS_SMS
+        )
+
         @Volatile
         private var instance: SettingsManager? = null
 

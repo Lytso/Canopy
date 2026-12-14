@@ -401,6 +401,22 @@ class ShelterService : Service() {
             }
         }
 
+        override fun syncBooleanPolicy(key: String, value: Boolean): Boolean {
+            if (!isProfileOwner) return false
+            return PolicyController.applySingleBooleanPolicy(this@ShelterService, key, value)
+        }
+
+        override fun syncAllBooleanPolicies(keys: List<String>, values: BooleanArray): Boolean {
+            if (!isProfileOwner) return false
+            val storage = LocalStorageManager.getInstance()
+            val count = minOf(keys.size, values.size)
+            for (i in 0 until count) {
+                storage.setBoolean(keys[i], values[i])
+            }
+            PolicyController.enforceAllWorkPolicies(this@ShelterService)
+            return true
+        }
+
         override fun freezeAllWorkApps(): Int {
             requireProfileOwner()
             return PolicyController.freezeAllWorkApps(this@ShelterService)

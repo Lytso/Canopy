@@ -284,7 +284,7 @@
     <string name="set_lock_unknown">Block Sideloading (Unknown Sources)</string>
     <string name="set_lock_accounts">Lock Account Changes</string>
     <string name="set_lock_autofill">Disable Autofill Services</string>
-    <string name="set_lock_bt">Disable Bluetooth in Work</string>
+    <string name="set_lock_bt">Block Bluetooth Sharing in Work</string>
     <string name="set_lock_usb">Block USB File Transfer</string>
     <string name="set_lock_debug">Block Debugging Features</string>
     <string name="set_lock_calls">Block Outgoing Calls &amp; SMS</string>
